@@ -28,6 +28,7 @@ namespace Patria.Host
         private int meshesUsed;
         private RenderTexture current;
         private Material clearMaterial;
+        private Color? clearing;
 
         /// <summary>The game's back buffer; the host shows it.</summary>
         public RenderTexture BackBuffer { get; private set; }
@@ -41,6 +42,11 @@ namespace Patria.Host
         public void TextureCreated(XG.Texture2D texture)
         {
             //--- Made on first use: a render target's depth format is set after its base constructor runs, and most pictures loaded are never drawn.
+        }
+
+        public void TextureLoaded(XG.Texture2D texture)
+        {
+            TextureOf(texture);
         }
 
         public void TextureChanged(XG.Texture2D texture, X.Rectangle rect)
@@ -103,11 +109,8 @@ namespace Patria.Host
 
             if ((options & XG.ClearOptions.Target) != 0)
             {
-                //--- A drawn quad, not ClearRenderTarget: its colour would be converted in a linear project, and XNA's values are raw.
-                clearMaterial ??= new Material(Find("Patria/Clear"));
-                block.Clear();
-                block.SetVector("_ClearColor", new Vector4(color.X, color.Y, color.Z, color.W));
-                commands.DrawProcedural(Matrix4x4.identity, clearMaterial, 0, MeshTopology.Triangles, 3, 1, block);
+                //--- Held until something is drawn: the game often clears twice, and at 4K each one is eight million pixels.
+                clearing = new Color(color.X, color.Y, color.Z, color.W);
             }
 
             bool depthToo = (options & XG.ClearOptions.DepthBuffer) != 0 || (options & XG.ClearOptions.Stencil) != 0;
@@ -118,6 +121,38 @@ namespace Patria.Host
             }
         }
 
+        /// <summary>The colour asked for by the last Clear, put down now that the target is about to be drawn on, read or left.</summary>
+        private void FinishClear()
+        {
+            if (clearing == null)
+            {
+                return;
+            }
+
+            Color c = clearing.Value;
+            clearing = null;
+            commands.SetViewport(new Rect(0, 0, current.width, current.height));
+            commands.DisableScissorRect();
+
+            if (Whole(c.r) && Whole(c.g) && Whole(c.b))
+            {
+                //--- 0 and 1 are the same raw or converted, so the GPU's own fast clear does.
+                commands.ClearRenderTarget(false, true, c);
+                return;
+            }
+
+            //--- Any other colour is a drawn quad: ClearRenderTarget would convert it in a linear project, and XNA's values are raw.
+            clearMaterial ??= new Material(Find("Patria/Clear"));
+            block.Clear();
+            block.SetVector("_ClearColor", c);
+            commands.DrawProcedural(Matrix4x4.identity, clearMaterial, 0, MeshTopology.Triangles, 3, 1, block);
+        }
+
+        private static bool Whole(float channel)
+        {
+            return channel == 0f || channel == 1f;
+        }
+
         /// <summary>A picture drawn by the host in a picture's place (Church3D): it may record its own drawing first; null leaves the picture.</summary>
         public static Func<XG.Texture2D, CommandBuffer, Vector4, Texture> Replace;
 
@@ -125,6 +160,7 @@ namespace Patria.Host
 
         public void Draw(DrawCall call)
         {
+            FinishClear();
             replacing = null;
 
             if (Replace != null && call.Texture is XG.Texture2D picture && !(call.Texture is XG.RenderTarget2D))
@@ -190,6 +226,7 @@ namespace Patria.Host
 
         private void Flush()
         {
+            FinishClear();
             Graphics.ExecuteCommandBuffer(commands);
             commands.Clear();
             current = null;
@@ -199,6 +236,7 @@ namespace Patria.Host
         {
             if (target != current)
             {
+                FinishClear();
                 commands.SetRenderTarget(target);
                 current = target;
             }
@@ -697,12 +735,18 @@ namespace Patria.Host
         /// <summary>A picture's GPU copy, made from its CPU pixels: first row first, as XNA lays it out.</summary>
         private sealed class UnityTexture
         {
-            public readonly Texture2D Texture;
+            public Texture2D Texture { get; private set; }
             public bool Dirty = true;
+            private int uploads;
 
             public UnityTexture(XG.Texture2D picture)
             {
-                Texture = new Texture2D(picture.Width, picture.Height, TextureFormat.RGBA32, picture.LevelCount > 1, true)
+                Texture = Make(picture);
+            }
+
+            private static Texture2D Make(XG.Texture2D picture)
+            {
+                return new Texture2D(picture.Width, picture.Height, TextureFormat.RGBA32, picture.LevelCount > 1, true)
                 {
                     name = picture.Name ?? "Patria picture",
                     filterMode = FilterMode.Trilinear,
@@ -712,8 +756,15 @@ namespace Patria.Host
 
             public void Upload(XG.Texture2D picture)
             {
+                //--- Most pictures are sent once, and Unity's own CPU copy is let go then; one the game rewrites is made again and keeps it.
+                if (!Texture.isReadable)
+                {
+                    UnityEngine.Object.Destroy(Texture);
+                    Texture = Make(picture);
+                }
+
                 Texture.SetPixelData(picture.Pixels, 0);
-                Texture.Apply(Texture.mipmapCount > 1, false);
+                Texture.Apply(Texture.mipmapCount > 1, uploads++ == 0);
                 Dirty = false;
             }
         }

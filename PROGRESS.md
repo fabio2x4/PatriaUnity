@@ -141,3 +141,16 @@ still (EyeShift 0) until the plaza's ground is 3D, or the front slides off the f
 
 **Solution.** `com.unity.ide.visualstudio` 2.0.29 in the manifest; menu Patria > Make the Visual Studio solution (or `-executeMethod Patria.Host.Editor.SliceSetup.MakeSolution`) sets VS 2022 as the script editor and writes `PatriaUnity.sln` (git-ignored, Unity regenerates it).
 - `Assets/Patria/Host/Editor/PlainProjects.cs` (OnGeneratedCSProject) makes the generated projects plain C#: no Unity project type (VS without the Unity workload refused them, UpgradeLog.htm), 4.7.2 for the lookup, no System.IO.Compression shim (ZipArchive twice). `dotnet build PatriaUnity.sln` succeeds.
+
+**2026-12-25: smooth and quicker to load.** Measured on L2's walk at 3840x2160 on the UHD 770: 19.7 ms a frame with a late one several times
+a second, now 16.7 ms (worst about 19) after the first second.
+- **The step was 17 ms.** Unity's `TimeSpan.FromSeconds` rounds to whole milliseconds; `Polyfills.Seconds` keeps the ticks. Never use
+  `TimeSpan.FromSeconds` for a step. The player's trace is now the same as MonoGame's (41 lines differed: vx 168 for 169).
+- `PatriaHost.Updates`: the nearest whole step each frame, so jitter never skips one and then doubles.
+- The first window size is applied (`CreateDevice`), so the game opens at 85% of the desktop, not Unity's full screen. No MSAA: it only touched the
+  final full-window quad. The scene's camera is off in the player (its clear cost about a tenth of the GPU; `ClearFlags.Nothing` is worse).
+- `UnityGraphics.FinishClear`: a clear waits for the first draw, and black uses the GPU's own.
+- `PictureCache`: decoded pictures (.pix), in `Library/PatriaPictures` for the editor and `StreamingAssets/Pictures` in a build (about 510 MB more).
+  `--pixel-parity` checks them too: 452 the same, cache 0 wrong. Pictures go to the GPU as they load, not at their first draw.
+- MonoGame is not DPI aware: its "4K" frame is 2560x1439 here, Unity's is 3840x2159, so their GPU loads do not compare.
+- Open: one hitch of about 170 ms in the first second. The extra copy to the window costs about 5% of the GPU and was left.

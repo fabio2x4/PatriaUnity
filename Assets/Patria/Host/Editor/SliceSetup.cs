@@ -30,6 +30,8 @@ namespace Patria.Host.Editor
             PlayerSettings.productName = "Patria";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.runInBackground = true;
+            //--- The game sizes its own window, or goes full screen, as its settings say.
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             //--- Mono until Visual Studio's C++ workload is installed (FOR_FABIO.md); IL2CPP is what consoles need.
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             SetInputHandling(1);
@@ -68,12 +70,30 @@ namespace Patria.Host.Editor
                 options = BuildOptions.None,
             };
             var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                ShipPictures("Build/Windows/Patria_Data/StreamingAssets/Pictures");
+            }
+
             Debug.Log("[Patria] build " + report.summary.result + ", " + report.summary.totalSize / (1024 * 1024) + " MB, " + report.summary.totalErrors + " errors");
 
             if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
             {
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>Every picture decoded once into Library/PatriaPictures (only the changed ones next time) and copied beside the player's content.</summary>
+        private static void ShipPictures(string into)
+        {
+            var took = System.Diagnostics.Stopwatch.StartNew();
+            string cache = Path.GetFullPath("Library/PatriaPictures");
+            Patria.Xna.Backend.ContentRoot = Path.Combine(Application.streamingAssetsPath, "Content");
+            Patria.Xna.Backend.PictureCache = cache;
+            Patria.Xna.Backend.PictureCacheGrows = true;
+            int count = Microsoft.Xna.Framework.Content.ContentManager.CachePictures();
+            FileUtil.ReplaceDirectory(cache, into);
+            Debug.Log("[Patria] " + count + " pictures decoded for the player in " + took.ElapsedMilliseconds + " ms");
         }
 
         /// <summary>Player Settings' Active Input Handling: 0 the old Input Manager, 1 the Input System, 2 both. The editor restarts to apply it.</summary>

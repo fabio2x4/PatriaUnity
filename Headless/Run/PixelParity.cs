@@ -16,7 +16,8 @@ namespace Patria.Headless
             prebuilt.Remove("");
             string[] mipmapped = File.ReadAllLines(Path.Combine(images, "mipmapped.txt"));
             var mips = new System.Collections.Generic.HashSet<string>(mipmapped, StringComparer.OrdinalIgnoreCase);
-            int same = 0, differ = 0, absent = 0;
+            int same = 0, differ = 0, absent = 0, cacheWrong = 0;
+            long cached = 0;
 
             foreach (string png in Directory.EnumerateFiles(images, "*.png", SearchOption.AllDirectories))
             {
@@ -37,6 +38,19 @@ namespace Patria.Headless
                 {
                     ContentManager.Process(image.Pixels);
                 }
+
+                //--- The decoded copy the player loads instead must give back these very pixels.
+                string pix = Path.Combine(Path.GetTempPath(), "patria_parity.pix");
+                Patria.Xna.PictureCache.Write(pix, png, true, image);
+                Patria.Xna.Png.Image again = Patria.Xna.PictureCache.Read(pix, png, true, true);
+
+                if (again == null || again.Width != image.Width || again.Height != image.Height || !again.Pixels.AsSpan().SequenceEqual(image.Pixels))
+                {
+                    Console.WriteLine("CACHE " + relative);
+                    cacheWrong++;
+                }
+
+                cached += new FileInfo(pix).Length;
                 int expectLevels = mips.Contains(key) ? levels : 1;
                 int wrong = 0, worst = 0;
 
@@ -97,7 +111,8 @@ namespace Patria.Headless
             }
 
             Console.WriteLine(same + " the same, " + differ + " differ, " + absent + " with no xnb");
-            return differ == 0 ? 0 : 1;
+            Console.WriteLine("picture cache: " + cacheWrong + " wrong, " + (cached / (1024 * 1024)) + " MB");
+            return differ == 0 && cacheWrong == 0 ? 0 : 1;
         }
 
         private static (int, int, int, byte[]) ReadXnb(string path)

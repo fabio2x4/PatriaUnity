@@ -600,6 +600,7 @@ namespace Microsoft.Xna.Framework
 
             GraphicsDevice = new GraphicsDevice(PreferredBackBufferWidth, PreferredBackBufferHeight);
             game.Window.SetClientBounds(PreferredBackBufferWidth, PreferredBackBufferHeight);
+            ApplyChanges();
             DeviceCreated?.Invoke(this, EventArgs.Empty);
         }
 

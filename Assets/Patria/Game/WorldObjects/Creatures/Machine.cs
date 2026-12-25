@@ -460,7 +460,7 @@ namespace PMGuanabo2x4.Creatures
                     Trace(smoke.IsEmitting ? "opens its mouth: smoke" : "shuts its mouth: no smoke");
                 }
 
-                smoke.Update(new GameTime(TimeSpan.Zero, TimeSpan.FromSeconds(elapsed)));
+                smoke.Update(new GameTime(TimeSpan.Zero, Patria.Xna.Polyfills.Seconds(elapsed)));
             }
 
             for (int i = 0; i < patches.Count; i++)

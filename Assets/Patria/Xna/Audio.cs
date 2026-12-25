@@ -64,7 +64,7 @@ namespace Microsoft.Xna.Framework.Audio
             get
             {
                 int bytesPerSecond = SampleRate * Channels * Math.Max(1, BitsPerSample / 8);
-                return bytesPerSecond == 0 ? TimeSpan.Zero : TimeSpan.FromSeconds((double)Data.Length / bytesPerSecond);
+                return bytesPerSecond == 0 ? TimeSpan.Zero : Patria.Xna.Polyfills.Seconds((double)Data.Length / bytesPerSecond);
             }
         }
 

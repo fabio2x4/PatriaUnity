@@ -17,6 +17,12 @@ namespace Patria.Xna
             File.Move(from, to);
         }
 
+        /// <summary>TimeSpan.FromSeconds as .NET 8 has it, to the tick: Unity's rounds to whole milliseconds, which made the game's 1/60 s step 17 ms.</summary>
+        public static TimeSpan Seconds(double seconds)
+        {
+            return TimeSpan.FromTicks((long)(seconds * TimeSpan.TicksPerSecond));
+        }
+
         /// <summary>Split with RemoveEmptyEntries and TrimEntries.</summary>
         public static string[] SplitTrimmed(string text, char separator)
         {

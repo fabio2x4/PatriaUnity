@@ -164,13 +164,52 @@ namespace Microsoft.Xna.Framework.Content
                 return new Texture2D(Device, 1, 1) { Name = key };
             }
 
-            Png.Image image = Png.Read(path);
-            if (!Listed(ref prebuilt, "prebuilt.txt").Contains(key))
+            Png.Image image = Picture(key, path);
+            var picture = new Texture2D(Device, image.Width, image.Height, Mipmapped(key), image.Pixels) { Name = key };
+            Backend.Graphics.TextureLoaded(picture);
+            return picture;
+        }
+
+        /// <summary>A picture's final pixels: from Backend.PictureCache when it holds them, otherwise from the PNG (and kept there, where the cache may grow).</summary>
+        private static Png.Image Picture(string key, string path)
+        {
+            bool process = !Listed(ref prebuilt, "prebuilt.txt").Contains(key);
+            string pix = Backend.PictureCache == null ? null : Path.Combine(Backend.PictureCache, key.Replace('/', Path.DirectorySeparatorChar) + ".pix");
+            Png.Image image = pix == null ? null : PictureCache.Read(pix, path, process, Backend.PictureCacheGrows);
+
+            if (image != null)
+            {
+                return image;
+            }
+
+            image = Png.Read(path);
+
+            if (process)
             {
                 Process(image.Pixels);
             }
 
-            return new Texture2D(Device, image.Width, image.Height, Mipmapped(key), image.Pixels) { Name = key };
+            if (pix != null && Backend.PictureCacheGrows)
+            {
+                PictureCache.Write(pix, path, process, image);
+            }
+
+            return image;
+        }
+
+        /// <summary>Fills Backend.PictureCache with every picture in the content that it lacks, for a player's build.</summary>
+        public static int CachePictures()
+        {
+            string root = Path.GetFullPath(Backend.ContentRoot);
+            string[] files = Directory.GetFiles(Path.Combine(root, "Images"), "*.png", SearchOption.AllDirectories);
+            Listed(ref prebuilt, "prebuilt.txt");
+
+            System.Threading.Tasks.Parallel.ForEach(files, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 6 }, file =>
+            {
+                Picture(Path.ChangeExtension(file.Substring(root.Length + 1), null).Replace('\\', '/'), file);
+            });
+
+            return files.Length;
         }
 
         /// <summary>

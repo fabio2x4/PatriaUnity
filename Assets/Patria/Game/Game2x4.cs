@@ -473,7 +473,7 @@ namespace PMGuanabo2x4
             // Wave 1 depends on knowing which of these is in force.
             graphics.SynchronizeWithVerticalRetrace = true;
             IsFixedTimeStep = true;
-            TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60.0);
+            TargetElapsedTime = Patria.Xna.Polyfills.Seconds(1.0 / 60.0);
 
             //--- Turbo runs as fast as the machine allows; a hidden run never sleeps for being out of focus.
             if (turbo > 1)

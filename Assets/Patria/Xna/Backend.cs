@@ -9,6 +9,9 @@ namespace Patria.Xna
     {
         void TextureCreated(Texture2D texture);
 
+        /// <summary>A picture came from the content with its final pixels: the time to put it on the GPU, not in the middle of play.</summary>
+        void TextureLoaded(Texture2D texture);
+
         /// <summary>The CPU pixels of level 0 changed in this rectangle; upload them.</summary>
         void TextureChanged(Texture2D texture, Rectangle rect);
 
@@ -68,12 +71,19 @@ namespace Patria.Xna
 
         /// <summary>Where the game writes (saves, settings, crash log, shots).</summary>
         public static string DataRoot = ".";
+
+        /// <summary>Where decoded pictures are kept (PictureCache); null reads the PNGs every time.</summary>
+        public static string PictureCache;
+
+        /// <summary>True in the editor, which writes what the cache lacks and checks the PNG's time; a player's cache came whole with its build.</summary>
+        public static bool PictureCacheGrows;
     }
 
     /// <summary>Draws nothing; textures keep only their CPU pixels.</summary>
     public sealed class NullBackend : IGraphicsBackend
     {
         public void TextureCreated(Texture2D texture) { }
+        public void TextureLoaded(Texture2D texture) { }
         public void TextureChanged(Texture2D texture, Rectangle rect) { }
         public void TextureDisposed(Texture2D texture) { }
         public void ReadBack(RenderTarget2D target, Rectangle rect, Color[] into) { }

@@ -21,7 +21,8 @@ namespace Patria.Host
         private UnityGraphics graphics;
         private UnityAudio sound;
         private Material present;
-        private double clock;
+        private double drift;
+        private bool started;
         private int width;
         private int height;
         private bool fixedSize;
@@ -48,6 +49,9 @@ namespace Patria.Host
             Backend.ContentRoot = Path.Combine(Application.streamingAssetsPath, "Content");
             //--- In the editor the repo's Saved folder (git-ignored), as the headless runner; a player writes where players write.
             Backend.DataRoot = Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "..")) : Application.persistentDataPath;
+            //--- Decoded pictures: the editor keeps its own in Library as it meets them, a player's come with its build (SliceSetup.BuildWindows).
+            Backend.PictureCache = Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Library", "PatriaPictures")) : Path.Combine(Application.streamingAssetsPath, "Pictures");
+            Backend.PictureCacheGrows = Application.isEditor;
             graphics = new UnityGraphics();
             Backend.Graphics = graphics;
             sound = new UnityAudio(this);
@@ -74,6 +78,15 @@ namespace Patria.Host
                 UnityGraphics.Replace = church.Replace;
             }
 
+            //--- The scene's camera is only there so the editor's Game view has one: it draws nothing, and at 4K its clear costs a tenth of an integrated GPU.
+            if (!Application.isEditor)
+            {
+                foreach (Camera camera in Camera.allCameras)
+                {
+                    camera.enabled = false;
+                }
+            }
+
             game = new Game2x4(args);
             game.Start();
             Resize(Screen.width, Screen.height);
@@ -93,16 +106,7 @@ namespace Patria.Host
 
             UnityInput.Read();
             double step = game.TargetElapsedTime.TotalSeconds;
-            clock = Math.Min(clock + Time.unscaledDeltaTime, game.MaxElapsedTime.TotalSeconds);
-            int updates = (int)(clock / step);
-
-            //--- A frame a hair short of the step still takes it, so vsync jitter around 60 Hz never draws twice or skips.
-            if (updates == 0 && clock > step * 0.9)
-            {
-                updates = 1;
-            }
-
-            clock -= updates * step;
+            int updates = Updates(Time.unscaledDeltaTime, step);
             played += updates * step;
 
             if (screenPath != null && played >= screenAt)
@@ -134,6 +138,32 @@ namespace Patria.Host
                 Application.Quit();
 #endif
             }
+        }
+
+        /// <summary>
+        /// The fixed steps this frame takes. Frame times jitter by milliseconds round a 60 Hz screen's steady beat, so the nearest whole step is
+        /// taken and what is left over fades: one step a frame, never none and then two. Other rates, and frames truly missed, still keep real time.
+        /// </summary>
+        private int Updates(double elapsed, double step)
+        {
+            if (!started)
+            {
+                //--- The load's own time is not played.
+                started = true;
+                return 1;
+            }
+
+            drift += Math.Min(elapsed, game.MaxElapsedTime.TotalSeconds);
+            int updates = Math.Max(0, (int)Math.Floor((drift / step) + 0.5));
+
+            //--- A frame a shade early or late is still one step, up to nearly a step of drift.
+            if (elapsed > step * 0.6 && elapsed < step * 1.4 && drift > step * 0.1 && drift < step * 1.9)
+            {
+                updates = 1;
+            }
+
+            drift = (drift - (updates * step)) * 0.98;
+            return updates;
         }
 
         private void OnGUI()

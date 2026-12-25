@@ -1,7 +1,7 @@
 {
     "name": "Patria.Host.Editor",
     "rootNamespace": "",
-    "references": ["Patria.Host"],
+    "references": ["Patria.Host", "Patria.Xna"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
