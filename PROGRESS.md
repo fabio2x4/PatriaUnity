@@ -171,3 +171,22 @@ to the frame before this). `--church-flat` and `--church-eye` are gone.
   16.7 ms a frame, worst about 22 after the first second. The headless runner's camera y is 1 px off the player's, in both modes.
 - **Open:** the people, pigeons and things cast no shadow of the light yet (PLAN.md wants the people and pigeons); from far off the front looks
   wide, as a true lens has it; the nave is flat.
+
+**2026-12-25: GO. Fabio: continue with the Unity plan** (the shadow decided it).
+
+**Both games measured on the same stretch.** L2 from 7000,492, Right held to the church door, seed 7, 3840x2160 full screen, UHD 770, one at a time;
+both end at 9389,457. MonoGame is `bin/Verify`, run DPI aware (`__COMPAT_LAYER=HighDpiAware`), or it draws 2560x1439. Task Manager's memory once
+settled (it includes the GPU's, which has no memory of its own here):
+
+| | MonoGame | Unity `--flat` | Unity 3D |
+|---|---|---|---|
+| Memory settled / peak | about 1.73 / 2.20 GB | 2.47 / 2.80 GB | about 2.57 / 2.98 GB |
+| of it the GPU's | 1.18 GB | 1.24 GB | 1.34 GB |
+| CPU, cores | 0.03-0.18 | 0.21-0.35 | 0.22-0.40 |
+| GPU busy | 68-78% | 75-82% | 86-96% |
+| Frame | 16.7 ms | 16.7 ms | 16.7 ms |
+
+- The gap is mostly not the 3D (about 0.1 GB) but Unity's side: `Texture2D` keeps every picture's CPU pixels beside the GPU's copy. Likely most of it, not proven;
+  only 19 places in the game call GetData. Next: let the CPU copy go after upload and read it back from the .pix when asked.
+- At 4K the 3D leaves little GPU to spare on this machine: watch it as more becomes 3D.
+- `Build/measure.ps1` (git-ignored) is the sampler. Compile outputs under `Headless/` are no longer tracked.

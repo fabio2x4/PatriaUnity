@@ -9,6 +9,8 @@ game until the slice says otherwise.
 **Decided 2026-12-24:** a new repo on D: (`D:\source\repos\PatriaUnity`, GitHub), the MonoGame repo never altered, the code copied
 rather than shared; the whole church span; the people, the pigeons and Martí cast shadows on the 3D floor.
 
+**Decided 2026-12-25: go.** With the square and church front in 3D and Martí's shadow on them, Fabio chose to continue with Unity.
+
 ## What the slice has to answer
 
 Two questions, each only answerable by Fabio with the slice in his hands:

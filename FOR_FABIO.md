@@ -37,7 +37,7 @@ What only Fabio can do or decide, gathered so the work does not stop for each on
    `shots/church3d_over_bp780.png` (the 3D faces, outlined red, lying exactly on your drawing).~~
    **Decided 2026-12-24: B, elevations.**
 
-2. **Go or no go on Unity** (`PLAN.md`, Step 3), now that a stretch is finished to judge by. Play the square to the church door, then the same flat:
+2. ~~**Go or no go on Unity**~~ **Decided 2026-12-25: GO**, the shadow decided it (`PLAN.md`, Step 3), now that a stretch is finished to judge by. Play the square to the church door, then the same flat:
    ```powershell
    D:\source\repos\PatriaUnity\Build\Windows\Patria.exe --level L2 --start 7000,492
    D:\source\repos\PatriaUnity\Build\Windows\Patria.exe --level L2 --start 7000,492 --flat
