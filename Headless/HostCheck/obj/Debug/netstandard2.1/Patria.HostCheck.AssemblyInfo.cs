@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Patria.HostCheck")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c979a442c5f14ef5cdffda01b68724eaa2aa0fa2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3dac86200743276f986e805f9e1747ff30c164a0")]
 [assembly: System.Reflection.AssemblyProductAttribute("Patria.HostCheck")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Patria.HostCheck")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

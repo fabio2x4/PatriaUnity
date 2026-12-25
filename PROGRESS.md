@@ -107,3 +107,20 @@ as JSON); then, once Unity runs, the camera and these meshes in a scene.
 **Pixel parity, final:** after `--fix`, `PatriaHeadless --pixel-parity ...` reports **452 the same, 0 differ** (Release build, 11 s;
 `traces/pixel_parity.txt`). Build the runner with `-c Release`. A `--pixel-parity` run once hung on exit, because `Environment.Exit`
 was called inside the module initializer with an exit handler already registered; fixed in `Setup.cs`.
+
+**2026-12-24 evening: Unity runs the game.** Licence active (Personal). First import compiled Patria.Xna/Game/Host/Host.Editor with no
+errors, the Input System branch included; System.Text.Json loads, no duplicate Unsafe.dll. `SliceSetup.BuildWindows` (batch) made
+`Build/Windows/Patria.exe` (Mono: VS 2022 lacks the C++ workload IL2CPP needs, FOR_FABIO 5). The player takes the game's flags.
+Same `--level L2 --start 7000,492 --seed 7 --seconds 4 --hidden --shot ... --shot-at 3` in both builds:
+**96.5% of pixels identical, 0.04% differ by more than 8, mean 0.07/255**. The remainder sits on animated things (the figure at
+the doorway, a palm), so it is animation phase, not drawing. Right way up, colours exact. Shots in `shots/parity/` (`*_h.png`,
+`diff_h.png`). `--hidden` in the host fixes the frame at 1366x768 as MonoGame does; without it each renders at its window size.
+
+**B decided (elevations), and drawn.** `tools/church_elevations.py`: church.py's six cards run again with a flat lens per face. It keeps
+the ops lying on that face; ops built in picture space, or on a corner line, go to their card's own face. Drawn by build.draw (imported).
+Eight faces in `Assets/StreamingAssets/Content/Church/Elevations/*.png` + `elevations.json` (each face's rectangle). The west front
+(tower, bells, espadaña, portal and leaf, pilasters, lichen), the south wall with merlons, buttress fronts and sides, tower side.
+`shots/elevations.png`. Full run about 2.5 minutes.
+
+**Next:** a Unity scene with the church built from church3d.json and these elevations, seen through church.py's camera (untilted,
+lens shift), beside the game's frame; then the ground from plane.py.

@@ -4,12 +4,12 @@ What only Fabio can do or decide, gathered so the work does not stop for each on
 
 ## To do
 
-1. **Sign in and activate the free licence** (Unity runs nothing without it):
+1. ~~**Sign in and activate the free licence** (Unity runs nothing without it):
    ```powershell
    unity auth login
    unity license --help        # then activate a Personal licence as it shows
    ```
-   or in Unity Hub: **Preferences > Licenses > Add > Get a free personal license**.
+   or in Unity Hub: **Preferences > Licenses > Add > Get a free personal license**.~~ Done 2026-12-24 (Personal, active).
 2. **Create the GitHub repo** when you want it pushed:
    ```powershell
    gh repo create PatriaUnity --private --source D:\source\repos\PatriaUnity --remote origin
@@ -24,10 +24,15 @@ What only Fabio can do or decide, gathered so the work does not stop for each on
 4. **GitHub LFS room:** the art and audio are LFS (about 300 MB for L2 alone, the whole game several GB). Check the LFS storage and
    bandwidth on your GitHub plan before the first push of the whole game; L2 alone fits a free account.
 
+5. **The C++ workload for IL2CPP** (needed for consoles, and for faster Windows builds; Mono builds meanwhile): in the Visual Studio
+   Installer, Visual Studio Community 2022 > Modify > **Desktop development with C++**. Several GB; the installer lets you put the
+   shared parts on D: only on a first install, so check C: has room (it had 21 GB free).
+
 ## To decide
 
-1. **The church's art in 3D** (`PLAN.md`, "Two ways"): Claude recommends **B, elevations** (each wall drawn flat and wrapped on it), since
+1. ~~**The church's art in 3D** (`PLAN.md`, "Two ways"): Claude recommends **B, elevations** (each wall drawn flat and wrapped on it), since
    the MonoGame 3D prototype showed the front's south wall picture running out as he reaches the door. Say B, or A first.
    *New, 2026-12-24:* B is cheaper than it sounded. `tools/church3d.py` showed that every stroke of the front sits on a known face
    in 3D, so the elevations are your same strokes put through a flat lens per face, not a redrawing. See
-   `shots/church3d_over_bp780.png` (the 3D faces, outlined red, lying exactly on your drawing).
+   `shots/church3d_over_bp780.png` (the 3D faces, outlined red, lying exactly on your drawing).~~
+   **Decided 2026-12-24: B, elevations.**

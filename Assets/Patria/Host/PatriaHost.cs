@@ -24,6 +24,7 @@ namespace Patria.Host
         private double clock;
         private int width;
         private int height;
+        private bool fixedSize;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -55,7 +56,10 @@ namespace Patria.Host
             Microsoft.Xna.Framework.Graphics.GraphicsAdapter.Desktop = new Microsoft.Xna.Framework.Graphics.DisplayMode(desktop.width, desktop.height);
             Microsoft.Xna.Framework.Graphics.GraphicsAdapter.DefaultAdapter.Description = SystemInfo.graphicsDeviceName;
 
-            game = new Game2x4(CommandLine());
+            string[] args = CommandLine();
+            //--- --hidden, as in MonoGame's headless runs: the frame at the game's own size (1366x768), whatever the window is.
+            fixedSize = Array.IndexOf(args, "--hidden") >= 0;
+            game = new Game2x4(args);
             game.Start();
             Resize(Screen.width, Screen.height);
         }
@@ -132,6 +136,14 @@ namespace Patria.Host
         {
             width = w;
             height = h;
+
+            if (fixedSize && GraphicsDeviceManager.Current != null)
+            {
+                w = GraphicsDeviceManager.Current.PreferredBackBufferWidth;
+                h = GraphicsDeviceManager.Current.PreferredBackBufferHeight;
+            }
+
+            Debug.Log("[Patria] frame " + w + "x" + h + " in a window of " + width + "x" + height);
             graphics.ResizeBackBuffer(w, h);
             game.GraphicsDevice?.Resize(w, h);
             game.Window.SetClientBounds(w, h);

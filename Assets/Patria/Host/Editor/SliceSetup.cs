@@ -30,8 +30,8 @@ namespace Patria.Host.Editor
             PlayerSettings.productName = "Patria";
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.runInBackground = true;
-            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
-            PlayerSettings.allowUnsafeCode = true;
+            //--- Mono until Visual Studio's C++ workload is installed (FOR_FABIO.md); IL2CPP is what consoles need.
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             SetInputHandling(1);
             AssetDatabase.SaveAssets();
             Debug.Log("[Patria] slice set up: " + ScenePath);

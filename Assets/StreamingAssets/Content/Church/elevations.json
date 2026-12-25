@@ -1,0 +1,98 @@
+{
+ "s=300.0": {
+  "Picture": "Church/Elevations/s_300_0",
+  "Axis": "s",
+  "At": 300.0,
+  "U0": 0.0,
+  "V1": 1046.0,
+  "Margin": 24,
+  "Size": [
+   1563,
+   1094
+  ]
+ },
+ "s=-296.0": {
+  "Picture": "Church/Elevations/s_-296_0",
+  "Axis": "s",
+  "At": -296.0,
+  "U0": 0.0,
+  "V1": 1366.0,
+  "Margin": 24,
+  "Size": [
+   218,
+   424
+  ]
+ },
+ "s=118.0": {
+  "Picture": "Church/Elevations/s_118_0",
+  "Axis": "s",
+  "At": 118.0,
+  "U0": 0.0,
+  "V1": 1300.0,
+  "Margin": 24,
+  "Size": [
+   82,
+   178
+  ]
+ },
+ "s=356.0": {
+  "Picture": "Church/Elevations/s_356_0",
+  "Axis": "s",
+  "At": 356.0,
+  "U0": 220.0,
+  "V1": 660.0,
+  "Margin": 24,
+  "Size": [
+   1042,
+   708
+  ]
+ },
+ "t=0.0": {
+  "Picture": "Church/Elevations/t_0_0",
+  "Axis": "t",
+  "At": 0.0,
+  "U0": -468.684,
+  "V1": 1474.0,
+  "Margin": 24,
+  "Size": [
+   844,
+   1526
+  ]
+ },
+ "t=1140.0": {
+  "Picture": "Church/Elevations/t_1140_0",
+  "Axis": "t",
+  "At": 1140.0,
+  "U0": 300.0,
+  "V1": 800.0,
+  "Margin": 24,
+  "Size": [
+   104,
+   848
+  ]
+ },
+ "t=220.0": {
+  "Picture": "Church/Elevations/t_220_0",
+  "Axis": "t",
+  "At": 220.0,
+  "U0": 300.0,
+  "V1": 800.0,
+  "Margin": 24,
+  "Size": [
+   104,
+   848
+  ]
+ },
+ "t=680.0": {
+  "Picture": "Church/Elevations/t_680_0",
+  "Axis": "t",
+  "At": 680.0,
+  "U0": 300.0,
+  "V1": 800.0,
+  "Margin": 24,
+  "Size": [
+   104,
+   848
+  ]
+ }
+}

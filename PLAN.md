@@ -148,7 +148,7 @@ that, the slice makes these real:
 | **The nave** | Walls and vault behind, the columns in front as real shafts carrying `BP794`'s drawing, the choir loft. The fallen ceiling, roof jam, tribune and bell stay cards at first. |
 | **The houses round the square** | Boxes with the drawn fronts on them, only if the cards look flat beside the 3D church (decided from shots). |
 
-**Two ways to put his drawings on the church**, tried in order (open question 2 below):
+**Two ways to put his drawings on the church** (decided 2026-12-24: **B, elevations**, made by reprojecting church.py's own ops per face, `tools/church3d.py`):
 
 - **A. Projection (no new art):** project today's drawings onto the faces from the place `church.py`'s camera stood, as a slide
   projector would. Exact from there; it stretches the further the view moves from that place.
@@ -231,5 +231,5 @@ Other chapters, water (`Water.fx`), the menus, saves, settings, Steam, consoles,
 
 ## Open, for Fabio
 
-1. Install Unity Hub and Unity 6.3 LTS, and activate a Personal licence (`README.md`), then create the empty GitHub repo.
-2. The church's art in 3D: projection first (A), elevations only if it stretches (B); or straight to B.
+1. ~~Install Unity and activate a Personal licence~~ (done 2026-12-24: 6000.7.1f1, Personal). The GitHub repo is still to create.
+2. ~~The church's art in 3D~~: decided 2026-12-24, straight to B (elevations).

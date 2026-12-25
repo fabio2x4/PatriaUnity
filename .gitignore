@@ -34,3 +34,7 @@ __pycache__/
 /ThirdParty/
 /Saved/
 /Build/
+
+# dotnet build output of the headless projects
+/Headless/**/bin/
+/Headless/**/obj/
