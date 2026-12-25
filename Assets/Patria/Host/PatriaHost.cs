@@ -25,6 +25,9 @@ namespace Patria.Host
         private int width;
         private int height;
         private bool fixedSize;
+        private string screenPath;
+        private double screenAt;
+        private double played;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
@@ -59,6 +62,18 @@ namespace Patria.Host
             string[] args = CommandLine();
             //--- --hidden, as in MonoGame's headless runs: the frame at the game's own size (1366x768), whatever the window is.
             fixedSize = Array.IndexOf(args, "--hidden") >= 0;
+            //--- --screen PATH: the window's own picture, as Unity shows it, at --shot-at seconds of play (the game's --shot is its frame before that).
+            screenPath = Value(args, "--screen");
+            screenAt = double.TryParse(Value(args, "--shot-at"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double at) ? at : 3.0;
+            //--- The church in 3D in BP780's place unless --church-flat; --church-eye N moves church.py's eye N pixels east for shots.
+            Church3D church = Array.IndexOf(args, "--church-flat") < 0 ? Church3D.Load(Backend.ContentRoot) : null;
+
+            if (church != null)
+            {
+                church.EyeShift = float.TryParse(Value(args, "--church-eye"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float shift) ? shift : 0f;
+                UnityGraphics.Replace = church.Replace;
+            }
+
             game = new Game2x4(args);
             game.Start();
             Resize(Screen.width, Screen.height);
@@ -88,6 +103,14 @@ namespace Patria.Host
             }
 
             clock -= updates * step;
+            played += updates * step;
+
+            if (screenPath != null && played >= screenAt)
+            {
+                ScreenCapture.CaptureScreenshot(screenPath);
+                Debug.Log("[Patria] screen to " + screenPath);
+                screenPath = null;
+            }
 
             try
             {
@@ -117,6 +140,8 @@ namespace Patria.Host
         {
             if (Event.current.type == EventType.Repaint && graphics?.BackBuffer != null)
             {
+                //--- IMGUI draws with sRGB writes off in a Linear project, so the bytes go straight through; decoded only if they are on.
+                present.SetFloat("_Decode", GL.sRGBWrite ? 1f : 0f);
                 Graphics.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), graphics.BackBuffer, present);
             }
         }
@@ -128,6 +153,7 @@ namespace Patria.Host
 
         private void OnDestroy()
         {
+            UnityGraphics.Replace = null;
             game?.Dispose();
         }
 
@@ -155,6 +181,12 @@ namespace Patria.Host
             {
                 Screen.SetResolution(w, h, fullScreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
             }
+        }
+
+        private static string Value(string[] args, string flag)
+        {
+            int i = Array.IndexOf(args, flag);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
         /// <summary>The player's own flags when it was started with any; otherwise Arguments.</summary>

@@ -118,8 +118,25 @@ namespace Patria.Host
             }
         }
 
+        /// <summary>A picture drawn by the host in a picture's place (Church3D): it may record its own drawing first; null leaves the picture.</summary>
+        public static Func<XG.Texture2D, CommandBuffer, Vector4, Texture> Replace;
+
+        private Texture replacing;
+
         public void Draw(DrawCall call)
         {
+            replacing = null;
+
+            if (Replace != null && call.Texture is XG.Texture2D picture && !(call.Texture is XG.RenderTarget2D))
+            {
+                replacing = Replace(picture, commands, ClipValues());
+
+                if (replacing != null)
+                {
+                    current = null;
+                }
+            }
+
             RenderTexture target = Target(call.Target);
             Bind(target);
             Mesh mesh = Build(call);
@@ -485,13 +502,18 @@ namespace Patria.Host
             return shader;
         }
 
+        private static Vector4 ClipValues()
+        {
+            bool reversed = SystemInfo.usesReversedZBuffer;
+            bool openGl = SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLCore || SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3;
+            return new Vector4(FlipY, reversed ? -1f : (openGl ? 2f : 1f), reversed ? 1f : (openGl ? -1f : 0f), 0f);
+        }
+
         private void SetValues(DrawCall call)
         {
             //--- Depth: XNA's 0 near to 1 far, to this device's clip depth; and rows top first.
-            bool reversed = SystemInfo.usesReversedZBuffer;
-            bool openGl = SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLCore || SystemInfo.graphicsDeviceType == GraphicsDeviceType.OpenGLES3;
-            block.SetVector("_XnaClip", new Vector4(FlipY, reversed ? -1f : (openGl ? 2f : 1f), reversed ? 1f : (openGl ? -1f : 0f), 0f));
-            block.SetTexture("_MainTex", TextureOf(call.Texture));
+            block.SetVector("_XnaClip", ClipValues());
+            block.SetTexture("_MainTex", replacing ?? TextureOf(call.Texture));
             EffectValues vertex = call.VertexValues ?? call.Values;
 
             if (call.Effect is XG.BasicEffect)

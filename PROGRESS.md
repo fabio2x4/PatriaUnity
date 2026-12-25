@@ -124,3 +124,19 @@ Eight faces in `Assets/StreamingAssets/Content/Church/Elevations/*.png` + `eleva
 
 **Next:** a Unity scene with the church built from church3d.json and these elevations, seen through church.py's camera (untilted,
 lens shift), beside the game's frame; then the ground from plane.py.
+
+**2026-12-24 night: too dark on screen, fixed.** Fabio saw the player darker than MonoGame. The game's frame was right (the parity
+shots read it), but Present decoded sRGB for a target that never encoded it: IMGUI draws with sRGB writes off in a Linear project. Present
+now decodes only when `GL.sRGBWrite` is on. New `--screen PATH` (at `--shot-at`) saves the window's own picture through ScreenCapture:
+**byte-identical to the frame**, and 96.5% identical to MonoGame's as before. (A desktop grab of the window comes back blank on this Intel
+GPU, which puts it on an overlay plane; use `--screen`.)
+
+**The church as real faces.** `Assets/Patria/Host/Church3D.cs` + `Face.shader`: each plane in `elevations.json` is a quad carrying its
+elevation, rendered through church.py's lens (`church3d.json` Camera: a point P lands at C + (P - C) 1600 / (1600 - Z) in world, so
+s = 0 is 1:1) into a target the size of BP780. `UnityGraphics.Replace` swaps it in where the game draws BP780, so draw order, fades and
+`Outside` stay the game's. On by default; `--church-flat` shows the picture, `--church-eye N` moves the eye N px east. Shots
+`shots/church3d/three.png` (flat, 3D at rest, eye +400): at rest it lines up with the drawing. Open: the strokes read a little softer
+and lighter than BP780's (1 px per unit on a face that comes 1.23x near, and double filtering); elevations at 2x next. The eye stays
+still (EyeShift 0) until the plaza's ground is 3D, or the front slides off the flags as Front turns did on 2026-11-20.
+
+**Solution.** `com.unity.ide.visualstudio` 2.0.29 in the manifest; menu Patria > Make the Visual Studio solution (or `-executeMethod Patria.Host.Editor.SliceSetup.MakeSolution`) sets VS 2022 as the script editor and writes `PatriaUnity.sln` (git-ignored, Unity regenerates it).

@@ -1,4 +1,4 @@
-// The back buffer to the window: flipped once (its memory row 0 is the top), and raw values decoded so an sRGB window shows them as XNA did.
+// The back buffer to the window: flipped once (its memory row 0 is the top), raw values decoded only where the target encodes sRGB on write.
 Shader "Patria/Present"
 {
     Properties
@@ -20,6 +20,7 @@ Shader "Patria/Present"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
+            float _Decode;
 
             struct v2f
             {
@@ -44,9 +45,7 @@ Shader "Patria/Present"
             float4 frag(v2f i) : SV_Target
             {
                 float4 c = tex2D(_MainTex, i.uv);
-            #ifndef UNITY_COLORSPACE_GAMMA
-                c.rgb = ToLinear(c.rgb);
-            #endif
+                c.rgb = _Decode > 0.5 ? ToLinear(c.rgb) : c.rgb;
                 return float4(c.rgb, 1.0);
             }
             ENDHLSL

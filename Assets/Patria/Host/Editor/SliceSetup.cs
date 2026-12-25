@@ -37,6 +37,21 @@ namespace Patria.Host.Editor
             Debug.Log("[Patria] slice set up: " + ScenePath);
         }
 
+        /// <summary>Visual Studio as the script editor and PatriaUnity.sln written; the solution is Unity's to regenerate, never kept in git.</summary>
+        [MenuItem("Patria/Make the Visual Studio solution")]
+        public static void MakeSolution()
+        {
+            const string devenv = @"C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\devenv.exe";
+
+            if (File.Exists(devenv))
+            {
+                Unity.CodeEditor.CodeEditor.SetExternalScriptEditor(devenv);
+            }
+
+            Unity.CodeEditor.CodeEditor.CurrentEditor.SyncAll();
+            Debug.Log("[Patria] solution: " + Path.GetFullPath("PatriaUnity.sln") + (File.Exists("PatriaUnity.sln") ? "" : " (not written)"));
+        }
+
         [MenuItem("Patria/Build Windows player")]
         public static void BuildWindows()
         {

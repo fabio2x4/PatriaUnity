@@ -23,6 +23,8 @@
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.AudioModule.dll" Private="false" />
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.ScreenCaptureModule.dll" Private="false" />
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.UICommonModule.dll" Private="false" />
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.UnityWebRequestModule.dll" Private="false" />
