@@ -154,3 +154,20 @@ a second, now 16.7 ms (worst about 19) after the first second.
   `--pixel-parity` checks them too: 452 the same, cache 0 wrong. Pictures go to the GPU as they load, not at their first draw.
 - MonoGame is not DPI aware: its "4K" frame is 2560x1439 here, Unity's is 3840x2159, so their GPU loads do not compare.
 - Open: one hitch of about 170 ms in the first second. The extra copy to the window costs about 5% of the GPU and was left.
+
+**2026-12-25, later: the square and the church front in 3D (the short stretch Fabio asked to finish).** x 7200 to 9475: the ground a plane in
+perspective, the church's faces on it, one light, Martí's shadow. On by default; `--flat` draws everything as MonoGame does (byte-identical
+to the frame before this). `--church-flat` and `--church-eye` are gone.
+- **The lens** (`Game/Level.Square.cs`, `SquareStage`): church.py's (1600 away, 588 over the ground), its eye 1230 west of the view's middle and
+  going with it. There a line into the ground has exactly oblique.py's slant, so his tread is laid back on the plane with no new drawing, and
+  his line (Z 0) never moves. It eases in over view middles 6300-7100, in the street, and out over 9475-9700, inside the church.
+- **Drawn** by `Host/Square3D.cs` + `Stage.shader` (were Church3D, Face) in place of each picture's own draw (`UnityGraphics.Substitute`), straight
+  into the frame at its own pixels. Order, fades and the threshold's cut stay the game's. Planks and near jamb are thrown on the faces.
+- **What stands on it goes with its flag** (`SquareStage.Slide`): the people, pigeons, gargoyle, palm, two lamps. The houses still go by their Depth.
+- **The light** stays put, upper left and before him. Behind him, his shadow ran along the flags' joints and read as one more. The shadow is his
+  figure alone (`Level.DrawCast`) looked up along the light, no shadow map; it bends up the plinth and planks. His contact blot is at half.
+- **Elevations at 2x** (`PRINT`, `SUPER` in `tools/church_elevations.py`), the same strokes printed finer.
+- **Checked:** 3D and `--flat` traces identical over the square and through the door (planks, threshold, nave); 3840x2160 on the UHD 770
+  16.7 ms a frame, worst about 22 after the first second. The headless runner's camera y is 1 px off the player's, in both modes.
+- **Open:** the people, pigeons and things cast no shadow of the light yet (PLAN.md wants the people and pigeons); from far off the front looks
+  wide, as a true lens has it; the nave is flat.

@@ -8,3 +8,4 @@ D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check
 D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.csproj.CoreCompileInputs.cache
 D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.dll
 D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.pdb
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.sourcelink.json

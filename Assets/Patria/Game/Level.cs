@@ -853,6 +853,7 @@ namespace PMGuanabo2x4
             }
 
             StepFaults();
+            StepSquare(gameTime);
             WarpTurned();
             RollSkins();
             spriteBatch.Begin(transformMatrix: VirtualScreen.Frame);

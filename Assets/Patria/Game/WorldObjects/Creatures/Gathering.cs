@@ -496,6 +496,7 @@ namespace PMGuanabo2x4.Creatures
             float s = Scale;
             RigFile r = p.Rig;
             Vector2 feet = Root + p.At;
+            feet.X += SquareStage.Slide(feet.X, feet.Y);
             Vector2 W(Vector2 local) { return feet + new Vector2(local.X * p.Facing, local.Y); }
 
             float lean = p.Lean.Value;

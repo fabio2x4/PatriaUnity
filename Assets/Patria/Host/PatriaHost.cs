@@ -69,13 +69,13 @@ namespace Patria.Host
             //--- --screen PATH: the window's own picture, as Unity shows it, at --shot-at seconds of play (the game's --shot is its frame before that).
             screenPath = Value(args, "--screen");
             screenAt = double.TryParse(Value(args, "--shot-at"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double at) ? at : 3.0;
-            //--- The church in 3D in BP780's place unless --church-flat; --church-eye N moves church.py's eye N pixels east for shots.
-            Church3D church = Array.IndexOf(args, "--church-flat") < 0 ? Church3D.Load(Backend.ContentRoot) : null;
+            //--- L2's square and church front in 3D, with its light and his shadow, unless --flat: then every picture as MonoGame draws it.
+            Square3D square = Array.IndexOf(args, "--flat") < 0 ? Square3D.Load(Backend.ContentRoot) : null;
 
-            if (church != null)
+            if (square != null)
             {
-                church.EyeShift = float.TryParse(Value(args, "--church-eye"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float shift) ? shift : 0f;
-                UnityGraphics.Replace = church.Replace;
+                SquareStage.Hosted = true;
+                UnityGraphics.Substitute = square.Draw;
             }
 
             //--- The scene's camera is only there so the editor's Game view has one: it draws nothing, and at 4K its clear costs a tenth of an integrated GPU.
@@ -183,7 +183,8 @@ namespace Patria.Host
 
         private void OnDestroy()
         {
-            UnityGraphics.Replace = null;
+            UnityGraphics.Substitute = null;
+            SquareStage.Hosted = false;
             game?.Dispose();
         }
 

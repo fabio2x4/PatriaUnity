@@ -153,35 +153,16 @@ namespace Patria.Host
             return channel == 0f || channel == 1f;
         }
 
-        /// <summary>A picture drawn by the host in a picture's place (Church3D): it may record its own drawing first; null leaves the picture.</summary>
-        public static Func<XG.Texture2D, CommandBuffer, Vector4, Texture> Replace;
+        /// <summary>The host's own drawing in a picture's place (Square3D), into the target already bound; false leaves the picture.</summary>
+        public delegate bool Substitution(DrawCall call, Texture picture, CommandBuffer commands, Matrix4x4 matrix, Vector4 xnaClip, RenderTexture target);
 
-        private Texture replacing;
+        public static Substitution Substitute;
 
         public void Draw(DrawCall call)
         {
             FinishClear();
-            replacing = null;
-
-            if (Replace != null && call.Texture is XG.Texture2D picture && !(call.Texture is XG.RenderTarget2D))
-            {
-                replacing = Replace(picture, commands, ClipValues());
-
-                if (replacing != null)
-                {
-                    current = null;
-                }
-            }
-
             RenderTexture target = Target(call.Target);
             Bind(target);
-            Mesh mesh = Build(call);
-
-            if (mesh == null)
-            {
-                return;
-            }
-
             X.Rectangle vp = call.Viewport.Bounds;
             commands.SetViewport(Pixels(vp, target));
 
@@ -192,6 +173,19 @@ namespace Patria.Host
             else
             {
                 commands.DisableScissorRect();
+            }
+
+            if (Substitute != null && !(call.Texture is XG.RenderTarget2D) && call.Effect is XG.SpriteEffect
+                && Substitute(call, TextureOf(call.Texture), commands, MatrixOf(call), ClipValues(), target))
+            {
+                return;
+            }
+
+            Mesh mesh = Build(call);
+
+            if (mesh == null)
+            {
+                return;
             }
 
             Material material = MaterialFor(call);
@@ -551,8 +545,7 @@ namespace Patria.Host
         {
             //--- Depth: XNA's 0 near to 1 far, to this device's clip depth; and rows top first.
             block.SetVector("_XnaClip", ClipValues());
-            block.SetTexture("_MainTex", replacing ?? TextureOf(call.Texture));
-            EffectValues vertex = call.VertexValues ?? call.Values;
+            block.SetTexture("_MainTex", TextureOf(call.Texture));
 
             if (call.Effect is XG.BasicEffect)
             {
@@ -560,14 +553,7 @@ namespace Patria.Host
                 return;
             }
 
-            if (vertex != null && vertex.Values.TryGetValue("MatrixTransform", out object m) && m is X.Matrix matrix)
-            {
-                block.SetMatrix("_XnaMatrix", Unity(matrix));
-            }
-            else
-            {
-                block.SetMatrix("_XnaMatrix", Matrix4x4.identity);
-            }
+            block.SetMatrix("_XnaMatrix", MatrixOf(call));
 
             if (call.VertexValues != null && call.Values != null)
             {
@@ -576,6 +562,13 @@ namespace Patria.Host
                     Set(pair.Key, pair.Value);
                 }
             }
+        }
+
+        /// <summary>The matrix a sprite's corners are drawn with: the batch's transform and the frame's projection.</summary>
+        private static Matrix4x4 MatrixOf(DrawCall call)
+        {
+            EffectValues vertex = call.VertexValues ?? call.Values;
+            return vertex != null && vertex.Values.TryGetValue("MatrixTransform", out object m) && m is X.Matrix matrix ? Unity(matrix) : Matrix4x4.identity;
         }
 
         private void SetBasic(EffectValues values)

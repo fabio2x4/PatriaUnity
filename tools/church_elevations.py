@@ -9,7 +9,8 @@ out level because slant() reads W too, as a wall seen straight on has them.
 
     py -3 -I tools/church_elevations.py [face ...]     faces as church3d.py names them: t=0.0, s=300.0, ...
 writes Assets/StreamingAssets/Content/Church/Elevations/<face>.png and elevations.json (each face's rectangle: picture pixel
-(u, v) = (s or t - U0 + MARGIN, V1 - v + MARGIN), one pixel to a world pixel at the portal).
+(u, v) = (s or t - U0 + MARGIN, V1 - v + MARGIN)). Size is in world pixels at the portal; the PNG has PRINT pixels to each, the same strokes
+printed finer (the pen draws at SUPER), since the eye moves and the near faces come close at 4K. Faces can be drawn side by side, a run each.
 """
 import json
 import sys
@@ -28,6 +29,7 @@ from countryside import plain  # noqa: E402
 
 CARDS = [("south_wall", 7806), ("front_wall", 7801), ("front_leaf", 7803), ("front_dressed", 7802), ("front_lichen", 7805), ("front_bells", 7804)]
 MARGIN = 24
+PRINT, SUPER = 2, 4
 #--- A point lies on the face within this many pixels: buttress fronts stand 56 out from the wall, so far less than that.
 ON = 0.6
 _W = church.W
@@ -129,7 +131,7 @@ def elevation(key, axis, at, u0, u1, v0, v1):
             if not ops:
                 continue
             doc = {k: v for k, v in plain(card).items() if k not in ("Size", "Ops")}
-            doc.update({"Size": size, "Ops": plain(ops)})
+            doc.update({"Size": size, "Print": [size[0] * PRINT, size[1] * PRINT], "Supersample": SUPER, "Ops": plain(ops)})
             part = f"{key.replace('=', '_').replace('.', '_')}_{name}"
             SCRATCH.mkdir(parents=True, exist_ok=True)
             (SCRATCH / f"{part}.json").write_text(json.dumps(doc), encoding="utf-8")
@@ -164,7 +166,10 @@ def main() -> int:
         image.save(OUT / f"{name}.png")
         index[key] = {"Picture": f"Church/Elevations/{name}", "Axis": axis, "At": at, "U0": u0, "V1": v1, "Margin": MARGIN, "Size": size}
         print(f"{key}: {size[0]}x{size[1]}, {kept} ops kept, {dropped} on other faces, {time.time() - started:.0f} s")
-    index_path.write_text(json.dumps(index, indent=1), encoding="utf-8")
+    #--- Only when a face's rectangle changed, so runs side by side do not write over each other.
+    text = json.dumps(index, indent=1)
+    if not index_path.exists() or index_path.read_text(encoding="utf-8") != text:
+        index_path.write_text(text, encoding="utf-8")
     return 0
 
 

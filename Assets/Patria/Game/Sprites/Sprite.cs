@@ -434,7 +434,7 @@ namespace PMGuanabo2x4.Sprites
 
             //--- Falls away rather than disappearing: still readable at the top of a jump.
             float shadowScale = BaseShadowScale * MathHelper.Lerp(1.0f, 0.55f, away);
-            float alpha = MathHelper.Lerp(0.5f, 0.15f, away);
+            float alpha = MathHelper.Lerp(0.5f, 0.15f, away) * ContactShadow;
 
             float width = Game2x4.DropShadow.Width * shadowScale;
             float shadowHeight = Game2x4.DropShadow.Height * shadowScale;
@@ -448,6 +448,9 @@ namespace PMGuanabo2x4.Sprites
         }
 
         private const float BaseShadowScale = 0.12f;
+
+        /// <summary>How strong the blot under its feet is, 1 unless something else shows its shadow too.</summary>
+        protected virtual float ContactShadow { get { return 1.0f; } }
 
         public virtual void UpdateHorizontalState() { }
 

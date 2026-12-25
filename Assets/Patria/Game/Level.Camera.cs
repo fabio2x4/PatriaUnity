@@ -782,6 +782,8 @@ namespace PMGuanabo2x4
                 }
             }
 
+            ActivateSquare(viewportWorldWithOffset);
+
             // enemies
             for (int i = 0; i < EnemySprites.Count(); i++)
             {

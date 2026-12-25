@@ -361,7 +361,7 @@ namespace PMGuanabo2x4
             }
 
             Texture2D picture = Warped ?? textureImage;
-            Vector2 corner = position - new Vector2(Warped != null ? WarpMargin * scale : 0.0f, 0.0f);
+            Vector2 corner = position + new Vector2(Slide - (Warped != null ? WarpMargin * scale : 0.0f), 0.0f);
             Rectangle? source = CutSource(picture, corner);
 
             if (source.HasValue && source.Value.Width <= 0)
@@ -383,6 +383,9 @@ namespace PMGuanabo2x4
 
         /// <summary>A passable plant's give in the wind (Services/Presentation/Breeze.cs), or null.</summary>
         public BendModel Bend { get; set; }
+
+        /// <summary>How far it is drawn from its place this frame, to stay on its flag of a ground in 3D (Level.Square.cs). Drawing only.</summary>
+        public float Slide { get; set; }
 
         /// <summary>A turn's Id (Level.Turns.cs), or null; and its picture as seen this frame, wider by WarpMargin each side, or null.</summary>
         public string TurnId { get; set; }

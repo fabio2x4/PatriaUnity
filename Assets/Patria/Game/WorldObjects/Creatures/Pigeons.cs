@@ -558,7 +558,8 @@ namespace PMGuanabo2x4.Creatures
             bool flying = b.Doing == Doing.Fly;
             float legs = (r["Leg", "FootAt"].Y - r["Leg", "Origin"].Y) * s;
             float puff = 1.0f + (0.12f * b.Puff);
-            Vector2 hip = b.At + new Vector2(0.0f, -legs - b.Height);
+            float slide = SquareStage.Slide(b.At.X, b.Ground);
+            Vector2 hip = b.At + new Vector2(slide, -legs - b.Height);
             Vector2 OnBody(string point) { return hip + W(Turn(r.From("Body", point) * s * puff, b.Pitch)); }
             Color ink = Color.White;
             Color far = Color.Lerp(ink, Color.Black, 0.3f);
@@ -569,7 +570,7 @@ namespace PMGuanabo2x4.Creatures
             if (lift < 0.98f)
             {
                 Vector2 sh = r["Shadow", "Origin"];
-                batch.Draw(b.Shadow, new Vector2(b.At.X, b.Ground), null, Color.White * (0.85f * (1.0f - lift)), 0.0f, sh, s * (1.0f - (0.5f * lift)), SpriteEffects.None,
+                batch.Draw(b.Shadow, new Vector2(b.At.X + slide, b.Ground), null, Color.White * (0.85f * (1.0f - lift)), 0.0f, sh, s * (1.0f - (0.5f * lift)), SpriteEffects.None,
                            Gathering.LayerAt(b.Ground) + 0.0000004f);
             }
 

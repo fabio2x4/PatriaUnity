@@ -164,11 +164,19 @@ namespace PMGuanabo2x4
             this.Darkness = MathHelper.Clamp(model.Darkness ?? (Depth - 1.0f) * 2.5f, 0.0f, 1.0f);
         }
 
+        /// <summary>For one standing on a ground in 3D (Level.Square.cs), how far it is drawn from its place this frame instead of by its Depth; or null.</summary>
+        public float? Slide { get; set; }
+
         /// <summary>Where it is drawn, in world pixels: exactly where it was authored while the view is centred on it, sliding by the difference in depth as the view moves off.</summary>
         public Rectangle Apparent(Vector2 camera)
         {
             Vector2 centred = new Vector2(position.X + (texture.Width * scale * 0.5f) - (ViewWidth * 0.5f), 0.0f);
             Vector2 at = position + ((camera - centred) * (1.0f - Depth));
+
+            if (Slide.HasValue)
+            {
+                at.X = position.X + Slide.Value;
+            }
 
             if (Grounded)
             {

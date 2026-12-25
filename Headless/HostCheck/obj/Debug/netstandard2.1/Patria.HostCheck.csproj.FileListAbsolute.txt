@@ -8,3 +8,4 @@ D:\source\repos\PatriaUnity\Headless\HostCheck\bin\Debug\netstandard2.1\Patria.H
 D:\source\repos\PatriaUnity\Headless\HostCheck\bin\Debug\netstandard2.1\Patria.HostCheck.pdb
 D:\source\repos\PatriaUnity\Headless\HostCheck\obj\Debug\netstandard2.1\Patria.HostCheck.dll
 D:\source\repos\PatriaUnity\Headless\HostCheck\obj\Debug\netstandard2.1\Patria.HostCheck.pdb
+D:\source\repos\PatriaUnity\Headless\HostCheck\obj\Debug\netstandard2.1\Patria.HostCheck.sourcelink.json

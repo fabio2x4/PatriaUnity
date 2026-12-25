@@ -36,3 +36,10 @@ What only Fabio can do or decide, gathered so the work does not stop for each on
    in 3D, so the elevations are your same strokes put through a flat lens per face, not a redrawing. See
    `shots/church3d_over_bp780.png` (the 3D faces, outlined red, lying exactly on your drawing).~~
    **Decided 2026-12-24: B, elevations.**
+
+2. **Go or no go on Unity** (`PLAN.md`, Step 3), now that a stretch is finished to judge by. Play the square to the church door, then the same flat:
+   ```powershell
+   D:\source\repos\PatriaUnity\Build\Windows\Patria.exe --level L2 --start 7000,492
+   D:\source\repos\PatriaUnity\Build\Windows\Patria.exe --level L2 --start 7000,492 --flat
+   ```
+   The two questions: does it still feel like Patria, and does your ink survive 3D.

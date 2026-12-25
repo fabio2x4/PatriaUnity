@@ -472,13 +472,16 @@ namespace PMGuanabo2x4.Sprites
         private void DrawShadow(SpriteBatch spriteBatch)
         {
             //--- Afloat there is no ground under him to cast on, only water.
-            if (InWater)
+            if (InWater || (CurrentLevel != null && CurrentLevel.Casting))
             {
                 return;
             }
 
             DrawGroundShadow(spriteBatch);
         }
+
+        /// <summary>Lighter where the light throws his own shadow (Level.Square.cs), but there: in a jump it is how he reads where he lands.</summary>
+        protected override float ContactShadow { get { return MathHelper.Lerp(1.0f, 0.5f, SquareStage.Share); } }
 
         public void Move(float elapsed)
         {

@@ -1,0 +1,194 @@
+using System;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using PMGuanabo2x4.Models;
+
+namespace PMGuanabo2x4
+{
+    /// <summary>
+    /// The square before L2's church as a plane in 3D (PLAN.md Step 2): the numbers the game and the host share. The host draws the ground and the
+    /// church as faces seen by an eye that goes with the view; here is where that eye stands, and how far what stands on the ground moves with it.
+    ///
+    /// The lens is church.py's: a point (X, Y, Z toward the eye) is seen at X + f (X - eye X), Y + f (Y - eye Y), f = Z / (Distance - Z), so his own
+    /// line, Z 0, is never moved and nothing he touches is either. The eye stands Offset west of the view's middle: there a line into the ground
+    /// has the very slant the flags are drawn with (oblique.RUN), so in the view's middle the ground is the drawing, stroke for stroke.
+    /// </summary>
+    public static class SquareStage
+    {
+        /// <summary>His line on the square, church.py's GROUND.</summary>
+        public const float Line = 660.0f;
+
+        /// <summary>church.py's lens: its distance from his line, and the eye's height over the ground.</summary>
+        public const float Distance = 1600.0f;
+        public const float EyeOver = 588.260870f;
+
+        /// <summary>How far west of the view's middle the eye stands, and the slant that gives a line into the ground: px across for each px down.</summary>
+        public const float Offset = 1230.0f;
+        public const float Run = Offset / EyeOver;
+
+        /// <summary>The view's middle over which the plane comes on, in the street, and goes, inside the church, where the floor is still flat.</summary>
+        private const float On0 = 6300.0f, On1 = 7100.0f, Off0 = 9475.0f, Off1 = 9700.0f;
+
+        /// <summary>Set by a host that can draw it; false leaves every picture as the MonoGame game draws it.</summary>
+        public static bool Hosted;
+
+        /// <summary>How much of the plane's depth is on this frame, 0 to 1, and the view's middle in world x.</summary>
+        public static float Share { get; private set; }
+        public static float Middle { get; private set; }
+
+        /// <summary>His figure this frame, alone on clear, for the shadow; and the square of the world it covers.</summary>
+        public static RenderTarget2D Cast;
+        public static Vector2 CastAt;
+        public const float CastSize = 360.0f;
+        public const int CastPixels = 540;
+
+        internal static void Step(bool here, float middle)
+        {
+            Middle = middle;
+            Share = Hosted && here ? Ease((middle - On0) / (On1 - On0)) * (1.0f - Ease((middle - Off0) / (Off1 - Off0))) : 0.0f;
+        }
+
+        private static float Ease(float t)
+        {
+            t = MathHelper.Clamp(t, 0.0f, 1.0f);
+            return t * t * (3.0f - (2.0f * t));
+        }
+
+        /// <summary>How far something standing on the ground at (x, y), as the flat picture has it, is moved to stay on its own flag.</summary>
+        public static float Slide(float x, float y)
+        {
+            float down = y - Line;
+            return Share * (x - (Run * down) - Middle) * down / EyeOver;
+        }
+    }
+
+    /// <summary>The square's plane in the level: who stands on it, and his figure for the shadow.</summary>
+    public partial class Level
+    {
+        /// <summary>Pictures that stand on the square's flags back from his line, by Id, with the world y their foot stands at.</summary>
+        private static readonly (string Id, float Foot)[] OnSquare = { ("the gargoyle", 582.0f), (SquarePalm, 535.0f) };
+
+        /// <summary>The palm at the square's back, behind the people (0.145-0.1475): flat, none of them ever stood where it is; on the plane they pass before it.</summary>
+        private const string SquarePalm = "square palm";
+        private const float SquarePalmDepth = 0.148f;
+
+        private const string SquareGround = "the square ground";
+
+        /// <summary>The pieces of ground on the plane, with their treads, by how their Ids begin.</summary>
+        private static readonly string[] SquareGrounds = { "the second street ground", SquareGround, "the church ground 0" };
+
+        private const string SquareLamps = "square lamp";
+        private const string SquareChurch = "the church front";
+
+        /// <summary>The furthest a picture is moved or, for the church, reaches west of its flat picture, with the view drawn back: kept drawn that much sooner.</summary>
+        private const int SquareReach = 380;
+
+        private bool? hasSquare;
+
+        /// <summary>True while his figure is drawn for its shadow: no contact blot in it.</summary>
+        public bool Casting { get; private set; }
+
+        private bool HasSquare
+        {
+            get
+            {
+                hasSquare ??= StillObjects.Exists(s => s.Id == SquareGround);
+                return hasSquare.Value;
+            }
+        }
+
+        /// <summary>Once a frame, the camera settled and nothing drawn yet. Drawing only: nothing simulated reads any of it.</summary>
+        private void StepSquare(GameTime gameTime)
+        {
+            SquareStage.Step(HasSquare, cameraPosition + (viewport.Width * 0.5f));
+
+            if (!SquareStage.Hosted || !HasSquare)
+            {
+                return;
+            }
+
+            foreach ((string id, float foot) in OnSquare)
+            {
+                StillObject still = StillObjects.Find(s => s.Id == id);
+
+                if (still != null)
+                {
+                    still.Slide = SquareStage.Slide(still.PictureRectangle.Center.X, foot);
+
+                    if (id == SquarePalm)
+                    {
+                        still.DrawDepth = SquarePalmDepth;
+                    }
+                }
+            }
+
+            for (int i = 0; i < depthProps.Count; i++)
+            {
+                DepthProp prop = depthProps[i];
+
+                if (prop.Id != null && prop.Id.StartsWith(SquareLamps, StringComparison.Ordinal))
+                {
+                    Vector2 foot = prop.Position + (new Vector2(prop.Picture.Width * 0.5f, prop.Picture.Height) * prop.Scale);
+                    prop.Slide = SquareStage.Share > 0.0f ? SquareStage.Slide(foot.X, foot.Y) : (float?)null;
+                }
+            }
+
+            if (SquareStage.Share > 0.0f)
+            {
+                DrawCast(gameTime);
+            }
+        }
+
+        /// <summary>Keeps on what the plane brings into view before its flat picture would be.</summary>
+        private void ActivateSquare(Rectangle view)
+        {
+            if (SquareStage.Share <= 0.0f)
+            {
+                return;
+            }
+
+            view.Inflate(SquareReach, 0);
+
+            foreach (StillObject still in StillObjects)
+            {
+                if (!still.ActiveInScreen && still.Id != null && (still.Id == SquareChurch || OfSquareGround(still.Id) || Array.Exists(OnSquare, o => o.Id == still.Id)) && view.Intersects(still.PictureRectangle))
+                {
+                    still.ActiveInScreen = true;
+                    visibleSolids.Add(still);
+                }
+            }
+        }
+
+        private static bool OfSquareGround(string id)
+        {
+            return id != null && Array.Exists(SquareGrounds, g => id.StartsWith(g, StringComparison.Ordinal));
+        }
+
+        /// <summary>Him alone, whatever he holds and wears, in a target of his own: the host lays its outline on the ground and the walls as his shadow.</summary>
+        private void DrawCast(GameTime gameTime)
+        {
+            SquareStage.Cast ??= new RenderTarget2D(GraphicsDevice, SquareStage.CastPixels, SquareStage.CastPixels, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+            Rectangle body = Player.CollisionRectangle;
+            SquareStage.CastAt = new Vector2(body.Center.X, body.Center.Y) - new Vector2(SquareStage.CastSize * 0.5f);
+            RenderTargetBinding[] previous = GraphicsDevice.GetRenderTargets();
+            GraphicsDevice.SetRenderTarget(SquareStage.Cast);
+            GraphicsDevice.Clear(Color.Transparent);
+            float density = SquareStage.CastPixels / SquareStage.CastSize;
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
+                Matrix.CreateTranslation(-SquareStage.CastAt.X, -SquareStage.CastAt.Y, 0.0f) * Matrix.CreateScale(density, density, 1.0f));
+            Casting = true;
+            Player.Draw(gameTime, spriteBatch);
+            Casting = false;
+            spriteBatch.End();
+
+            if (previous.Length > 0)
+            {
+                GraphicsDevice.SetRenderTargets(previous);
+            }
+            else
+            {
+                GraphicsDevice.SetRenderTarget(null);
+            }
+        }
+    }
+}
