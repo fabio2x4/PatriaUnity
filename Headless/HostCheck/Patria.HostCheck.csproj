@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles Assets/Patria/Host against the installed editor's Unity DLLs, so the host is checked before Unity ever opens the project.
+       The Input System is a source package, so its code (under ENABLE_INPUT_SYSTEM) is left to Unity; the legacy path is compiled here. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);UNITY_EDITOR</DefineConstants>
+    <NoWarn>$(NoWarn);CS0414;CS0169;CS0649;CS1591;CS0618</NoWarn>
+    <UnityManaged>D:\Unity\Editors\6000.7.1f1\Editor\Data\Managed</UnityManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Patria/Xna/**/*.cs" />
+    <Compile Include="../../Assets/Patria/Game/**/*.cs" />
+    <Compile Include="../../Assets/Patria/Host/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.UICommonModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.UnityWebRequestModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.UnityWebRequestAudioModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.ScriptingModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEngine.ManagedKernelModule.dll" Private="false" />
+    <Reference Include="$(UnityManaged)\UnityEngine\UnityEditor.CoreModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

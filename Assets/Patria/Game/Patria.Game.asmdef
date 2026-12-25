@@ -1,0 +1,14 @@
+{
+    "name": "Patria.Game",
+    "rootNamespace": "",
+    "references": ["Patria.Xna"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

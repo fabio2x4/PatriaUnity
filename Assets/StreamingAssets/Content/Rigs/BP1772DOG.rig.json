@@ -1,0 +1,136 @@
+{
+ "Note": "FarmDog.cs's rig: each part's pivot (Origin) and where the next one hangs, in that part's own pixels (Density times the size seen); the legs jointed at KneeAt; its paces in px a second. Written by tools/ballpen/beasts.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    162,
+    225
+   ],
+   "NeckAt": [
+    270,
+    57
+   ],
+   "TailAt": [
+    39,
+    57
+   ],
+   "HindAt": [
+    66,
+    102
+   ],
+   "ForeAt": [
+    246,
+    111
+   ],
+   "FarHindAt": [
+    84,
+    102
+   ],
+   "FarForeAt": [
+    228,
+    108
+   ],
+   "CollarAt": [
+    294,
+    45
+   ]
+  },
+  "Neck": {
+   "Origin": [
+    48,
+    102
+   ],
+   "HeadAt": [
+    96,
+    39
+   ],
+   "CollarAt": [
+    72,
+    69
+   ]
+  },
+  "Head": {
+   "Origin": [
+    42,
+    57
+   ],
+   "EarAt": [
+    45,
+    36
+   ],
+   "FarEarAt": [
+    57,
+    33
+   ],
+   "MouthAt": [
+    138,
+    78
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    36,
+    66
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    99,
+    30
+   ]
+  },
+  "Collar": {
+   "Origin": [
+    57,
+    33
+   ]
+  },
+  "Foreleg": {
+   "Origin": [
+    45,
+    45
+   ],
+   "KneeAt": [
+    42,
+    114
+   ]
+  },
+  "ForeLow": {
+   "Origin": [
+    33,
+    24
+   ],
+   "FootAt": [
+    39,
+    63
+   ]
+  },
+  "Hindleg": {
+   "Origin": [
+    57,
+    45
+   ],
+   "KneeAt": [
+    42,
+    114
+   ]
+  },
+  "HindLow": {
+   "Origin": [
+    33,
+    24
+   ],
+   "FootAt": [
+    42,
+    75
+   ]
+  }
+ },
+ "Walk": 60,
+ "Run": 400,
+ "Flee": 400,
+ "ForeFold": 1.2,
+ "HindFold": 0.9,
+ "Scale": 1.0,
+ "Density": 3
+}

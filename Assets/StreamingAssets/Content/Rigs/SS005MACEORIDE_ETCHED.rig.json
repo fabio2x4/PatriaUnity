@@ -1,0 +1,18 @@
+{
+ "Note": "Maceo astride: his hip in the picture's pixels, drawn Density times the size seen, as his sheet is; Far is his far leg, drawn behind the horse; Hand where the reins are held; Foot the ball of his near foot, in the stirrup. Written by tools/sprites/rider.py.",
+ "Hip": [
+  78,
+  239
+ ],
+ "Hand": [
+  232.5,
+  176.9
+ ],
+ "Foot": [
+  181.8,
+  479
+ ],
+ "Density": 3,
+ "Tall": 1.28,
+ "Far": "SS005MACEORIDEFAR_ETCHED"
+}

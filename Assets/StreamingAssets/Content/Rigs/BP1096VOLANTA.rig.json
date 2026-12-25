@@ -1,0 +1,39 @@
+{
+ "Note": "A carriage's places in its body's own pixels (twice the size seen): its axles, wheels' radii, where the shafts leave and the horse's middle stands, the passengers' and the coachman's hips. Written by tools/ballpen/havana_vehicles.py.",
+ "Kind": "volanta",
+ "Density": 2,
+ "Body": "BP1096VOLANTA",
+ "Origin": [
+  40,
+  230
+ ],
+ "Wheels": [
+  {
+   "At": [
+    40,
+    230
+   ],
+   "R": 148
+  }
+ ],
+ "ShaftAt": [
+  300,
+  196
+ ],
+ "Passenger": [
+  [
+   170,
+   132
+  ]
+ ],
+ "Seat": null,
+ "HorseAt": [
+  700,
+  152
+ ],
+ "Rider": true,
+ "Pace": [
+  150,
+  220
+ ]
+}

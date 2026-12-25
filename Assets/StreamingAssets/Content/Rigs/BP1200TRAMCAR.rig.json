@@ -1,0 +1,87 @@
+{
+ "Note": "The tram's places in its body's own pixels: its axles, the platform, the driver's stool, the fares' hips. Written by tools/ballpen/havana_ways.py.",
+ "Kind": "tram",
+ "Density": 0.8,
+ "Body": "BP1200TRAMCAR",
+ "Origin": [
+  150,
+  318
+ ],
+ "Wheels": [
+  {
+   "At": [
+    150,
+    318
+   ],
+   "R": 44
+  },
+  {
+   "At": [
+    550,
+    318
+   ],
+   "R": 44
+  }
+ ],
+ "ShaftAt": [
+  688,
+  250
+ ],
+ "Passenger": [
+  [
+   230,
+   240
+  ],
+  [
+   330,
+   240
+  ],
+  [
+   430,
+   240
+  ],
+  [
+   530,
+   240
+  ]
+ ],
+ "Seat": [
+  654,
+  262
+ ],
+ "HorseAt": [
+  890,
+  120
+ ],
+ "Rider": false,
+ "Pace": [
+  90,
+  110
+ ],
+ "Standing": [
+  [
+   628,
+   250
+  ],
+  [
+   330,
+   20
+  ],
+  [
+   430,
+   20
+  ],
+  [
+   530,
+   20
+  ],
+  [
+   285,
+   258
+  ],
+  [
+   485,
+   258
+  ]
+ ]
+}

@@ -1,0 +1,14 @@
+{
+    "name": "Patria.Host.Editor",
+    "rootNamespace": "",
+    "references": ["Patria.Host"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

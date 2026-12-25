@@ -1,0 +1,61 @@
+{
+ "Note": "Each part's pivot (Origin) and where the next one hangs, in that part's own pixels. Written by tools/ballpen/square.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    54,
+    54
+   ],
+   "NeckAt": [
+    76,
+    24
+   ],
+   "ShoulderAt": [
+    48,
+    24
+   ],
+   "FarLegAt": [
+    48,
+    52
+   ],
+   "LegAt": [
+    56,
+    54
+   ]
+  },
+  "Head": {
+   "Origin": [
+    20,
+    48
+   ],
+   "BeakAt": [
+    44,
+    16
+   ]
+  },
+  "Wing": {
+   "Origin": [
+    40,
+    74
+   ]
+  },
+  "Leg": {
+   "Origin": [
+    7,
+    2
+   ],
+   "FootAt": [
+    7,
+    20
+   ]
+  },
+  "Shadow": {
+   "Origin": [
+    40,
+    8
+   ]
+  }
+ },
+ "Leg": "BP864PALOMALEG",
+ "Shadow": "BP864PALOMASHADOW"
+}

@@ -31,3 +31,6 @@ __pycache__/
 # Shots, traces and other run output
 /shots/
 /traces/
+/ThirdParty/
+/Saved/
+/Build/

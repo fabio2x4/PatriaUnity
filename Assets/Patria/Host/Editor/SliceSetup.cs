@@ -1,0 +1,85 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Patria.Host.Editor
+{
+    /// <summary>
+    /// Makes the slice's scene and settings, and builds the Windows player. Menu Patria, or in batch mode:
+    /// Unity.exe -batchmode -quit -projectPath D:\source\repos\PatriaUnity -executeMethod Patria.Host.Editor.SliceSetup.BuildWindows
+    /// </summary>
+    public static class SliceSetup
+    {
+        private const string ScenePath = "Assets/Scenes/Slice.unity";
+
+        [MenuItem("Patria/Set up the slice")]
+        public static void SetUp()
+        {
+            Directory.CreateDirectory("Assets/Scenes");
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.cullingMask = 0;
+            new GameObject("Patria").AddComponent<PatriaHost>();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+
+            PlayerSettings.companyName = "Patria";
+            PlayerSettings.productName = "Patria";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
+            PlayerSettings.allowUnsafeCode = true;
+            SetInputHandling(1);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Patria] slice set up: " + ScenePath);
+        }
+
+        [MenuItem("Patria/Build Windows player")]
+        public static void BuildWindows()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                SetUp();
+            }
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = "Build/Windows/Patria.exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None,
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            Debug.Log("[Patria] build " + report.summary.result + ", " + report.summary.totalSize / (1024 * 1024) + " MB, " + report.summary.totalErrors + " errors");
+
+            if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                EditorApplication.Exit(1);
+            }
+        }
+
+        /// <summary>Player Settings' Active Input Handling: 0 the old Input Manager, 1 the Input System, 2 both. The editor restarts to apply it.</summary>
+        private static void SetInputHandling(int value)
+        {
+            var settings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+
+            if (settings.Length == 0)
+            {
+                return;
+            }
+
+            var serialized = new SerializedObject(settings[0]);
+            SerializedProperty property = serialized.FindProperty("activeInputHandler");
+
+            if (property != null && property.intValue != value)
+            {
+                property.intValue = value;
+                serialized.ApplyModifiedProperties();
+                Debug.Log("[Patria] Active Input Handling set to the Input System; restart the editor if it asks.");
+            }
+        }
+    }
+}

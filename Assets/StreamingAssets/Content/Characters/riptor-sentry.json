@@ -1,0 +1,45 @@
+{
+  "TextureName": "Riptor",
+  "FrameSize": [
+    90,
+    130
+  ],
+  "SheetSize": [
+    0,
+    1
+  ],
+  "Scale": 1.3,
+  "Intent": "EvolvedFoe",
+  "MillisecondsPerFrame": 90,
+  "TakeHitCueName": "Growl05",
+  "JumpCueName": "Growl04",
+  "AttackCueName": "ThrowFire3",
+  "DieCueName": "Growl01",
+  "ThrowLowCueName": "Growl06",
+  "ActionCueName": "",
+  "MaxBlood": 50,
+  "Brain": {
+    "Behaviors": [
+      {
+        "Kind": "RangedAttack",
+        "Range": 500,
+        "VerticalSlack": 100000,
+        "CooldownMilliseconds": 1999,
+        "Attacks": [
+          "Throw",
+          "ThrowLow",
+          "Jump"
+        ]
+      },
+      {
+        "Kind": "Watch",
+        "Range": 850,
+        "VerticalSlack": 300,
+        "Signal": "riptor.sees"
+      },
+      {
+        "Kind": "Patrol"
+      }
+    ]
+  }
+}

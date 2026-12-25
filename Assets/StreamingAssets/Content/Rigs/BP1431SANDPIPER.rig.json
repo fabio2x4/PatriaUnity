@@ -1,0 +1,65 @@
+{
+ "Note": "Each part's pivot (Origin) and where the next one hangs, in that part's own pixels. Written by tools/ballpen/shorebirds.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    54,
+    50
+   ],
+   "NeckAt": [
+    76,
+    30
+   ],
+   "ShoulderAt": [
+    50,
+    26
+   ],
+   "FarLegAt": [
+    50,
+    48
+   ],
+   "LegAt": [
+    58,
+    50
+   ]
+  },
+  "Head": {
+   "Origin": [
+    18,
+    44
+   ],
+   "BeakAt": [
+    80,
+    30
+   ]
+  },
+  "Wing": {
+   "Origin": [
+    40,
+    74
+   ]
+  },
+  "Leg": {
+   "Origin": [
+    7,
+    2
+   ],
+   "FootAt": [
+    7,
+    32
+   ]
+  },
+  "Shadow": {
+   "Origin": [
+    40,
+    8
+   ]
+  }
+ },
+ "Leg": "BP1432SANDPIPERLEG",
+ "Shadow": "BP1432SANDPIPERSHADOW",
+ "Bob": 0,
+ "Display": 0,
+ "Pace": 2.4,
+ "Steps": 9.0
+}

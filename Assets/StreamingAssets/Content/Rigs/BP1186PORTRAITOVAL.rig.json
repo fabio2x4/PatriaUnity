@@ -1,0 +1,17 @@
+{
+ "Note": "A portrait carried as a flag is: its grip at the pivot, held up over the heads (High). Written by tools/ballpen/havana_ways.py.",
+ "Parts": {
+  "Flag": {
+   "Origin": [
+    97.5,
+    450.0
+   ],
+   "TopAt": [
+    97.5,
+    9.0
+   ]
+  }
+ },
+ "Density": 1.5,
+ "High": 1
+}

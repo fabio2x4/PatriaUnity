@@ -1,0 +1,13 @@
+{
+  "Note": "The game's close, after L14 (Fabio, 2026-12-04): the garden at the Quinta de los Molinos printed as an ICAIC poster in greens, plate by plate, the three riders of La Mejorana on it (tools/title/poster.py, PosterPicture.cs); then Martí's verse, Versos sencillos XXV, which he picked over 'Cultivo una rosa blanca'.",
+  "Picture": "Poster",
+  "Seconds": 29.0,
+  "FadeIn": 1.5,
+  "FadeOut": 2.5,
+  "Beats": [
+    { "At": 12.5, "Caption": "Yo quiero, cuando me muera,", "Seconds": 3.8 },
+    { "At": 16.0, "Caption": "sin patria, pero sin amo,", "Seconds": 3.8 },
+    { "At": 19.5, "Caption": "tener en mi losa un ramo", "Seconds": 3.8 },
+    { "At": 23.0, "Caption": "de flores, ¡y una bandera!", "Seconds": 4.2 }
+  ]
+}

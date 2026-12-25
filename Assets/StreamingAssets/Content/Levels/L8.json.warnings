@@ -1,0 +1,72 @@
+BackGroundList[0]: no layer texture "Layer0_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[5]: no layer texture "LayerIn0_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[5]: no layer texture "LayerIn0_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[5]: no layer texture "LayerIn0_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[5]: no layer texture "LayerIn0_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[6]: no layer texture "LayerIn1_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[6]: no layer texture "LayerIn1_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[6]: no layer texture "LayerIn1_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[6]: no layer texture "LayerIn1_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[7]: no layer texture "Layer0_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[7]: no layer texture "Layer0_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[7]: no layer texture "Layer0_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[7]: no layer texture "Layer0_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[8]: no layer texture "Layer1_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[8]: no layer texture "Layer1_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[8]: no layer texture "Layer1_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[8]: no layer texture "Layer1_3" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[10]: no layer texture "Layer2_0" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[10]: no layer texture "Layer2_1" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[10]: no layer texture "Layer2_2" in Images\Backdrops\0015 or in Images\Backdrops
+BackGroundList[10]: no layer texture "Layer2_3" in Images\Backdrops\0015 or in Images\Backdrops
+WorldObjects[0] BP959EARTHMJA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[0] BP959EARTHMJA surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[1] BP962EARTHMJB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[1] BP962EARTHMJB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[2] BP965EARTHMJC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP965EARTHMJC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP968EARTHMJD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP968EARTHMJD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP971EARTHMJE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP971EARTHMJE surface 0: segment 21 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP974EARTHMJF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP974EARTHMJF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP977EARTHMJG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP977EARTHMJG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[7] BP980EARTHMJH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[7] BP980EARTHMJH surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[8] BP983EARTHMJI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[8] BP983EARTHMJI surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[9] BP986EARTHMJJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[9] BP986EARTHMJJ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[10] BP989EARTHMJK surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[10] BP989EARTHMJK surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[11] BP992EARTHMJL surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[11] BP992EARTHMJL surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[12] BP995EARTHMJM surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[12] BP995EARTHMJM surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[13] BP998EARTHMJN surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[13] BP998EARTHMJN surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[14] BP1001EARTHMJO surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[14] BP1001EARTHMJO surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[255] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+Reactions[0]: has no effect
+WorldObjects[255] WakesOn: nothing publishes "mejorana.marabu.2.cut"
+WorldObjects[255] BreakSignal: nothing subscribes to "potrero nest.down"
+WorldObjects[256] HurtSignal: nothing subscribes to "mejorana.marabu.1.hurt"
+WorldObjects[257] HurtSignal: nothing subscribes to "mejorana.marabu.2.hurt"
+WorldObjects[258] HurtSignal: nothing subscribes to "mejorana.marabu.3.hurt"
+WorldObjects[259] HurtSignal: nothing subscribes to "mejorana.guao.1.hurt"
+WorldObjects[260] HurtSignal: nothing subscribes to "mejorana.guao.2.hurt"
+WorldObjects[261] HurtSignal: nothing subscribes to "mejorana.guao.3.hurt"

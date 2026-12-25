@@ -1,0 +1,270 @@
+{
+  "LevelContentLocation": "0001",
+  "LevelName": "Dos Rios",
+  "Chapter": {
+    "Place": "Dos Rios",
+    "Date": "19 de mayo de 1895",
+    "Epigraph": "",
+    "SignatureInk": "rojo",
+    "CardSeconds": 3.6,
+    "CombatEnabled": true,
+    "Carries": [ "backpack", "oar", "revolver" ],
+    "Next": "L22"
+  },
+  "PlayerStart": [ 200, 500 ],
+  "Framing": 640,
+  "Checkpoints": [
+    [ 7100, 500 ],
+    [ 12500, 500 ],
+    [ 18900, 500 ],
+    [ 20500, 120 ],
+    [ 23900, 500 ]
+  ],
+  "DeathY": 980,
+  "Reveals": [ { "From": 2130, "To": 2890, "Zoom": 0.55, "Above": 1250 } ],
+  "EveryGapIsAPit": true,
+  "Haze": "#EFE7D6",
+  "Triggers": [
+    {
+      "Position": [ 7075, 698 ],
+      "Size": [ 130, 16 ],
+      "TextureName": "GR019",
+      "OnEnter": "gate1.open",
+      "Once": true
+    },
+    {
+      "Position": [ 7931, 698 ],
+      "Size": [ 130, 16 ],
+      "TextureName": "GR019",
+      "Requires": "Pushable",
+      "OnEnter": "gate2.open",
+      "OnExit": "gate2.close"
+    },
+    {
+      "Position": [ 8723, 698 ],
+      "Size": [ 140, 16 ],
+      "TextureName": "GR019",
+      "OnEnter": "spikes.off",
+      "Once": true
+    },
+    { "Position": [ 19720, 560 ], "Size": [ 110, 152 ], "OnUse": "cistern.opens", "Once": true },
+    { "Position": [ 25700, -1200 ], "Size": [ 120, 2600 ], "OnEnter": "display.ends", "Once": true }
+  ],
+  "Reactions": [
+    {
+      "On": "trough.knocks",
+      "Cue": "smw_thud",
+      "Shake": 1.5
+    },
+    {
+      "On": "aura.pecks",
+      "Cue": "Hurt01",
+      "Flinch": true
+    },
+    {
+      "On": "aura.arrives",
+      "Delay": 18.0,
+      "Publish": "aura.leaves"
+    },
+    {
+      "On": "gate1.open",
+      "Cue": "HT017DK",
+      "Shake": 4.0
+    },
+    {
+      "On": "gate2.open",
+      "Cue": "HT017DK"
+    },
+    {
+      "On": "block.falls",
+      "Shake": 2.0
+    },
+    {
+      "On": "block.lands",
+      "Cue": "smw_thud",
+      "Shake": 5.0
+    },
+    {
+      "On": "wall.breaks",
+      "Cue": "HT005MK3",
+      "Shake": 3.0
+    },
+    {
+      "On": "trap.snaps",
+      "Cue": "HT005MK3",
+      "Shake": 4.0
+    },
+    {
+      "On": "trap.frees",
+      "Cue": "HT017DK"
+    },
+    { "On": "cistern.opens", "Cue": "smw_thud", "Shake": 2.0 },
+    { "On": "platform.arrives", "Cue": "smw_thud", "Shake": 1.0 },
+    { "On": "display.ends", "Delay": 2.5, "EndsChapter": true }
+  ],
+  "Emitters": [
+    {
+      "Name": "block dust",
+      "Position": [ 9803, 710 ],
+      "Shape": "Irregular",
+      "DurationMs": 900,
+      "Interval": [ 8, 20 ],
+      "VelocityX": [ -1.2, 1.2 ],
+      "VelocityY": [ -1.1, -0.2 ],
+      "RotationSpeed": [ -0.09, 0.09 ],
+      "Drag": 0.96,
+      "FadeOut": true,
+      "ScaleFrom": 0.6,
+      "ScaleTo": 0.12,
+      "ScaleStartMs": 100,
+      "BurstsOn": "block.lands"
+    }
+  ],
+  "CueName": "Super_Metroid_Maridia_Sandy_Desert",
+  "BackGroundList": [
+    { "ScrollRate": 0.25, "TexturesNames": [ "Layer0_0", "Layer0_1", "Layer0_2" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.42 },
+    { "ScrollRate": 0.5, "TexturesNames": [ "Layer1_0", "Layer1_1", "Layer1_2" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.3 },
+    { "ScrollRate": 0.7, "TexturesNames": [ "Layer2_0", "Layer2_1", "Layer2_2" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.2 },
+    { "ScrollRate": 0.96, "TexturesNames": [ "Layer4_0", "Layer4_1", "Layer4_2" ], "Type": "Bottom", "Scale": 0, "StretchToDesignWidth": false, "Below": 51 }
+  ],
+  "WorldSprites": [
+    {
+      "SheetSize": [ 4, 1 ],
+      "FrameSize": [ 50, 57 ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP003DKB",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "SheetSize": [ 8, 1 ],
+      "FrameSize": [ 50, 50 ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP008DK",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "Character": { "Base": "aura", "IsForDebug": true },
+      "SheetSize": [ 11, 1 ],
+      "FrameSize": [ 65, 92 ],
+      "CollisionCueName": "Growl09",
+      "MillisecondsPerFrame": 60,
+      "Positions": [ [ 17700, 360 ] ],
+      "TextureName": "SM003VULT",
+      "Scale": 0.7,
+      "Intent": "EvolvedFoe"
+    }
+  ],
+  "WorldObjects": [
+    { "kind": "still", "Id": "display ground 1", "Position": [ 100, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 2", "Position": [ 2110, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 3", "Position": [ 4120, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 4", "Position": [ 7025, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 5", "Position": [ 9035, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 6", "Position": [ 11045, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "display ground 7", "Position": [ 13055, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "spare ground 1", "Position": [ 15065, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "spare ground 2", "Position": [ 17075, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+
+    { "kind": "still", "Id": "near fronds", "Position": [ 15150, 620 ], "TextureName": "PR020FRONDS", "Scale": 1, "Intent": "Still", "Depth": 1.3 },
+    { "kind": "sloped", "Id": "forest tread", "Position": [ 15600, 684 ], "Surfaces": [ { "Vertices": [ [ 0, 28 ], [ 960, 28 ] ] } ], "TextureName": "PR022TREAD", "FrontTexture": "PR023TREADLIP", "Scale": 1, "Intent": "Sloped" },
+    { "kind": "still", "Id": "lift landing", "Position": [ 15350, 305 ], "TextureName": "GR011", "Scale": 0.35, "Intent": "Still" },
+    { "kind": "still", "Id": "canopy deck", "Position": [ 15650, 250 ], "TextureName": "GR014", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "hanging vines", "Position": [ 16000, -10 ], "TextureName": "PR021VINES", "Scale": 1.2, "Intent": "Still", "Depth": 1.15 },
+    { "kind": "still", "Id": "rope ledge", "Position": [ 16230, 120 ], "TextureName": "GR026", "Scale": 1, "Intent": "Still" },
+
+    { "kind": "creature", "Id": "the spider grinding machine", "Species": "Machine", "Position": [ 630, 212 ], "TextureName": "HeadMillBase", "Scale": 1, "Count": 4, "Intent": "Creature" },
+    { "kind": "pushable", "Id": "the spider grinding machine ball 1", "Position": [ 1016, 548 ], "TextureName": "HeadMillBall", "Scale": 1, "Intent": "Pushable", "Round": true, "Weight": 0.8, "Hangs": true, "Toughness": 60, "BreaksInto": "Shards", "Cracked": "HeadMillBallCracked", "PassesLedges": true, "Sinks": 2.5, "Thuds": true },
+    { "kind": "pushable", "Id": "the spider grinding machine ball 2", "Position": [ 1016, 548 ], "TextureName": "HeadMillBall", "Scale": 1, "Intent": "Pushable", "Round": true, "Weight": 0.8, "Hangs": true, "Toughness": 60, "BreaksInto": "Shards", "Cracked": "HeadMillBallCracked", "PassesLedges": true, "Sinks": 2.5, "Thuds": true },
+    { "kind": "pushable", "Id": "the spider grinding machine ball 3", "Position": [ 1016, 548 ], "TextureName": "HeadMillBall", "Scale": 1, "Intent": "Pushable", "Round": true, "Weight": 0.8, "Hangs": true, "Toughness": 60, "BreaksInto": "Shards", "Cracked": "HeadMillBallCracked", "PassesLedges": true, "Sinks": 2.5, "Thuds": true },
+    { "kind": "pushable", "Id": "the spider grinding machine ball 4", "Position": [ 1016, 548 ], "TextureName": "HeadMillBall", "Scale": 1, "Intent": "Pushable", "Round": true, "Weight": 0.8, "Hangs": true, "Toughness": 60, "BreaksInto": "Shards", "Cracked": "HeadMillBallCracked", "PassesLedges": true, "Sinks": 2.5, "Thuds": true },
+    { "kind": "creature", "Id": "display wood head", "Species": "Machine", "Position": [ 1360, 345 ], "TextureName": "WoodHeadBase", "Scale": 1.3, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display beecat", "Species": "BeeCat", "Position": [ 1942, 330 ], "TextureName": "BeeCatBody", "Scale": 0.5, "MinX": 1400, "MaxX": 2500, "Pace": 260, "Hits": 4, "Damage": 12, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display guitar head", "Species": "Machine", "Position": [ 2329, -447 ], "TextureName": "GuitarBase", "Scale": 1, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display fish", "Species": "Hooked", "Position": [ 2989, 411 ], "TextureName": "FishTrunk", "Scale": 1, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display dorado", "Species": "Swimmer", "Position": [ 3999, 380 ], "TextureName": "DoradoBody", "Scale": 0.8, "MinX": 3849, "MaxX": 4149, "Rise": 45, "Pace": 110, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display tree", "Species": "Machine", "Position": [ 4799, 127 ], "TextureName": "WindTreeBase", "Scale": 1, "Intent": "Creature" },
+    { "kind": "creature", "Id": "display flower machine", "Species": "Machine", "Position": [ 5639, 86 ], "TextureName": "FlowerMachineBase", "Scale": 1, "Intent": "Creature" },
+
+    { "kind": "water", "Id": "the pool", "Position": [ 6125, 714 ], "Size": [ 900, 250 ], "Bed": true, "Look": "Clear", "Hue": "Blue", "Face": 30, "Reflect": 0.75, "Foam": 0.35, "TextureName": "GR019", "Scale": 1, "Intent": "Water" },
+    { "kind": "pushable", "Id": "raft", "Position": [ 6465, 640 ], "TextureName": "PR008CAR", "Scale": 1, "Intent": "Pushable", "Floats": true, "Weight": 1.4 },
+
+    { "kind": "door", "Id": "gate 1", "Position": [ 7325, 480 ], "TextureName": "GR033", "Scale": 0.25, "Intent": "Door", "OpensOn": "gate1.open", "StartsOpenIf": "gate1.open", "StartsOpen": false },
+
+    { "kind": "crate", "Id": "river crate", "Position": [ 7581, 615 ], "TextureName": "GR032", "Scale": 0.2, "Intent": "Pushable", "MinX": 7481, "MaxX": 8011, "Needed": true },
+    { "kind": "door", "Id": "gate 2", "Position": [ 8231, 480 ], "TextureName": "GR033", "Scale": 0.25, "Intent": "Door", "OpensOn": "gate2.open", "ClosesOn": "gate2.close", "StartsOpenIf": "gate2.open", "StartsOpen": false },
+
+    { "kind": "still", "Id": "cane press wall", "Position": [ 8387, 564 ], "TextureName": "PR001WALL", "Scale": 1, "Intent": "Still", "Toughness": 50, "BreakSignal": "wall.breaks" },
+
+    { "kind": "still", "Id": "wire rig", "Position": [ 8557, 534 ], "TextureName": "PR004RIG", "Scale": 1, "Intent": "Still", "Passable": true },
+    { "kind": "still", "Id": "live wire", "Position": [ 8617, 590 ], "TextureName": "PR002ARC", "Scale": 1, "Intent": "Still", "Passable": true, "Hurts": 15, "OnSeconds": 0.9, "OffSeconds": 1.3, "PhaseSeconds": 0.9 },
+
+    { "kind": "still", "Id": "spikes", "Position": [ 8923, 674 ], "TextureName": "PR003SPIKE", "Scale": 1, "Intent": "Still", "Passable": true, "Hurts": 20, "DisarmsOn": "spikes.off" },
+
+    { "kind": "still", "Id": "bear trap", "Position": [ 9233, 670 ], "TextureName": "PR005TRAP", "ShutTexture": "PR006TRAPSHUT", "Scale": 1, "Intent": "Still", "Passable": true, "HoldsFor": 2.2, "SnapSignal": "trap.snaps", "FreedSignal": "trap.frees" },
+
+    { "kind": "still", "Id": "pulley wheel", "Position": [ 9453, 340 ], "TextureName": "PR009WHEEL", "Scale": 1, "Intent": "Still", "Passable": true },
+    { "kind": "pulley", "Id": "near car", "Position": [ 9383, 620 ], "Ropes": "far car", "Wheel": [ 9488, 380 ], "Rise": 90, "Drop": 90, "Speed": 70, "TextureName": "PR008CAR", "Scale": 1, "Intent": "Pulley" },
+    { "kind": "pulley", "Id": "far car", "Position": [ 9543, 620 ], "Rise": 90, "Drop": 90, "TextureName": "PR008CAR", "Scale": 1, "Intent": "Pulley" },
+
+    { "kind": "crate", "Id": "hung crate", "Position": [ 9713, 300 ], "TextureName": "Crate02", "Scale": 0.35, "Intent": "Pushable", "Hangs": true, "Hurts": 30, "ReleaseSignal": "block.falls", "ImpactSignal": "block.lands" },
+
+    { "kind": "pendulum", "Id": "swinging crate", "Pivot": [ 10176, 340 ], "Length": 260, "Swing": 46, "Period": 3.4, "ActiveForMotion": true, "TextureName": "Crate01", "Scale": 0.3, "Intent": "Pendulum", "Hurts": 25 },
+
+    { "kind": "rope", "Id": "rope", "Pivot": [ 10557, 380 ], "Length": 200, "Angle": 30, "TextureName": "Rope01", "Scale": 0.3, "Intent": "Rope" },
+
+    { "kind": "still", "Id": "forest mushroom", "Position": [ 10707, 600 ], "TextureName": "PR026MUSHROOM", "Scale": 1, "Intent": "Still", "Give": 14, "GiveBounce": 0.6, "GiveSquash": 0.5, "GiveReturn": 1.0 },
+    { "kind": "still", "Id": "low branch", "Position": [ 10957, 480 ], "TextureName": "PR024BRANCH", "Scale": 1, "Intent": "Still", "OneWay": true },
+    { "kind": "still", "Id": "high branch", "Position": [ 11187, 360 ], "TextureName": "PR024BRANCH", "Scale": 1, "Intent": "Still", "OneWay": true },
+    { "kind": "climbable", "Id": "canopy vine", "Position": [ 11367, 255 ], "Size": [ 60, 457 ], "TextureName": "PR025VINE", "Scale": 1, "Intent": "Climbable" },
+
+    { "kind": "crate", "Id": "canopy crate", "Position": [ 11477, 622 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable", "BreakSignal": "canopy crate.open" },
+    { "kind": "pickup", "Id": "canopy coconut", "Position": [ 11505, 667 ], "TextureName": "PR012COCONUT", "Scale": 1, "Intent": "Pickup", "Health": 20, "HiddenUntil": "canopy crate.open" },
+
+    { "kind": "pushable", "Id": "rock", "Position": [ 11623, 622 ], "TextureName": "Rock01", "Scale": 0.25, "Intent": "Pushable", "Rolls": 100, "Weight": 1.6 },
+    { "kind": "pushable", "Id": "moon", "Position": [ 11763, 592 ], "TextureName": "Moon01", "Scale": 0.15, "Intent": "Pushable", "Round": true, "Weight": 2.5 },
+
+    { "kind": "moving", "Id": "dos rios lift", "Speed": [ 0, 70 ], "Position": [ 11933, 638 ], "DisplacementTo": [ 11933, 188 ], "ActiveForMotion": true, "TextureName": "GR006", "Scale": 1, "Intent": "Moving" },
+
+    { "kind": "still", "Id": "responsive ledge", "Position": [ 12273, 562 ], "TextureName": "GR005", "Scale": 0.89, "Intent": "Responsive" },
+
+    { "kind": "still", "Id": "spout rock", "Position": [ 12543, 90 ], "TextureName": "BP1018SPOUTROCK", "Scale": 1, "Intent": "Still", "Passable": true },
+    { "kind": "spring", "Id": "trough spring", "Position": [ 12781, 154 ], "Velocity": [ 230, -10 ], "Flow": 420, "Thickness": 14, "Intent": "Spring" },
+    { "kind": "trough", "Id": "high trough", "Pivot": [ 13001, 538 ], "Pin": [ 270, 44 ], "Rim": 26, "FarRim": 14, "Bed": 48, "Belly": 64, "Ends": [ 10, 530 ], "Angle": -20, "MaxTilt": 20, "Lean": -8, "TextureName": "BP1014TROUGH", "NearTexture": "BP1014TROUGHNEAR", "StandTexture": "BP1016HORCONTALL", "StandPin": [ 40, 34 ], "KnockSignal": "trough.knocks", "Scale": 1, "Intent": "Trough" },
+    { "kind": "trough", "Id": "low trough", "Pivot": [ 13546, 584 ], "Pin": [ 270, 44 ], "Rim": 26, "FarRim": 14, "Bed": 48, "Belly": 64, "Ends": [ 10, 530 ], "Angle": -24, "MaxTilt": 24, "Lean": -8, "WaterWeight": 0.42, "Closed": "West", "TextureName": "BP1015TROUGHKNOT", "NearTexture": "BP1015TROUGHKNOTNEAR", "StandTexture": "BP1017HORCONLOW", "StandPin": [ 40, 34 ], "KnockSignal": "trough.knocks", "Scale": 1, "Intent": "Trough" },
+    { "kind": "still", "Id": "trough shelf", "Position": [ 13861, 250 ], "TextureName": "GR014", "Scale": 0.6, "Intent": "Still" },
+    { "kind": "pickup", "Id": "trough coconut", "Position": [ 13996, 202 ], "TextureName": "PR012COCONUT", "Scale": 1, "Intent": "Pickup", "Health": 20 },
+
+    { "kind": "still", "Id": "beat cistern floor", "Position": [ 18320, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "crate", "Id": "beat cistern crate", "Position": [ 19360, 622 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable", "Needed": true },
+    { "kind": "still", "Id": "beat cistern", "Position": [ 19308, 14 ], "TextureName": "BP1380CISTERN", "Scale": 1, "Intent": "Still", "Box": [ 952, 268, 60, 430 ] },
+    { "kind": "still", "Id": "beat cistern lever", "Position": [ 19695, 615 ], "TextureName": "BP1383LEVERUP", "Scale": 1, "Intent": "Still", "Passable": true, "BreaksOn": "cistern.opens", "BreaksInto": "Vanish" },
+    { "kind": "still", "Id": "beat cistern lever thrown", "Position": [ 19695, 615 ], "TextureName": "BP1384LEVERDOWN", "Scale": 1, "Intent": "Still", "Passable": true, "HiddenUntil": "cistern.opens" },
+    { "kind": "water", "Id": "beat cistern water", "Position": [ 19560, 708 ], "Size": [ 700, 4 ], "Bed": true, "Look": "Plane", "Lens": [ 19560, 712, -1230.0, 1600.0, 588.261 ], "Across": [ -237.4, 170.1 ], "RisesTo": 420, "RiseSpeed": 40, "PourFrom": [ -207.4, 372, 560 ], "HiddenUntil": "cistern.opens", "TextureName": "GR019", "Scale": 1, "Intent": "Water" },
+    { "kind": "rope", "Id": "beat cistern rope", "TextureName": "Rope01", "Pivot": [ 20228, 162 ], "Length": 168, "Angle": 0, "Scale": 0.3, "Intent": "Rope" },
+    { "kind": "still", "Id": "beat cistern west wall", "Position": [ 19308, 306 ], "TextureName": "BP1381CISTERNWEST", "Scale": 1, "Intent": "Still", "Box": [ 192, 74, 60, 332 ], "FrontTexture": "BP1382CISTERNWESTNEAR" },
+    { "kind": "still", "Id": "beat west walkway", "Position": [ 20320, 282 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "beat gantry", "Position": [ 22266, 10 ], "TextureName": "BP1387GANTRY", "Scale": 1, "Intent": "Still", "Passable": true },
+    { "kind": "carriage", "Id": "beat platform", "Position": [ 22798, 291 ], "Box": [ 12, 20, 220, 22 ], "TextureName": "BP1388CAR", "Reach": 480, "Slope": 0.06, "Girder": [ 22296, 34 ], "TrolleyTexture": "BP1389TROLLEY", "ChainTexture": "BP1391CHAIN", "TrolleyWheels": 20, "Hooks": [ 10, 66, 41 ], "Eyes": [ 30, 214, 13 ], "Link": [ 0, 12, 10, 18 ], "Arrives": "platform.arrives", "Scale": 1, "Intent": "Carriage" },
+    { "kind": "wheel", "Id": "beat wheel", "Hub": [ 22200, 191 ], "StandHub": [ 40, 26 ], "TextureName": "BP1386WINCHSTAND", "WheelTexture": "BP1385WHEEL", "Drives": "beat platform", "Sheave": [ 22296, 34 ], "Drum": 12, "Scale": 1, "Intent": "Wheel" },
+    { "kind": "still", "Id": "beat east walkway", "Position": [ 23040, 311 ], "TextureName": "GR014", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "beat east walkway 2", "Position": [ 23539, 311 ], "TextureName": "GR014", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "beat fence ground", "Position": [ 23700, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "beat fence ground 2", "Position": [ 25700, 712 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "fence", "Id": "beat fence", "Position": [ 24517, 320 ], "Box": [ 180, 62, 6, 330 ], "TextureName": "BP1393FENCE", "FrontTexture": "BP1394FENCENEAR", "Scale": 1, "Intent": "Fence" },
+    { "kind": "grass", "Id": "beat grass 1", "TextureName": "BP1680GRASSBLADES", "Scale": 1, "Intent": "Grass", "Line": [ [ 320, 712 ], [ 1500, 712 ] ], "Far": 40, "Near": 40, "Density": 14, "Height": [ 24, 44 ], "Seed": 1 },
+    { "kind": "grass", "Id": "beat grass 2", "TextureName": "BP1680GRASSBLADES", "Scale": 1, "Intent": "Grass", "Line": [ [ 23760, 712 ], [ 24600, 712 ] ], "Far": 40, "Near": 40, "Density": 14, "Height": [ 24, 44 ], "Seed": 2 },
+    { "kind": "grass", "Id": "beat grass 3", "TextureName": "BP1680GRASSBLADES", "Scale": 1, "Intent": "Grass", "Line": [ [ 24800, 712 ], [ 25120, 712 ] ], "Far": 40, "Near": 40, "Density": 14, "Height": [ 24, 44 ], "Seed": 3 },
+    { "kind": "grass", "Id": "beat grass 4", "TextureName": "BP1680GRASSBLADES", "Scale": 1, "Intent": "Grass", "Line": [ [ 25400, 712 ], [ 25660, 712 ] ], "Far": 40, "Near": 40, "Density": 14, "Height": [ 24, 44 ], "Seed": 4 },
+    { "kind": "grass", "Id": "beat grass single", "TextureName": "BP1680GRASSBLADES", "Scale": 1, "Intent": "Grass", "Line": [ [ 14831, 712 ], [ 14876, 712 ] ], "Far": 20, "Near": 20, "Density": 1, "Fade": 0, "Blades": [ 8, 8 ], "Height": [ 24, 44 ], "Seed": 1 },
+    { "kind": "grass", "Id": "beat creeper", "TextureName": "BP1840CREEPER", "Scale": 1, "Intent": "Grass", "Line": [ [ 15300, 712 ], [ 15950, 712 ] ], "Far": 40, "Near": 40, "Seed": 5, "Density": 6, "Height": [ 34, 58 ], "Blades": [ 2, 4 ] },
+    { "kind": "grass", "Id": "beat mimosa", "TextureName": "BP1841MIMOSA", "Scale": 1, "Intent": "Grass", "Line": [ [ 16100, 712 ], [ 16750, 712 ] ], "Far": 40, "Near": 40, "Seed": 5, "Density": 7, "Height": [ 26, 42 ], "Blades": [ 3, 5 ], "Seeds": 0.12 },
+    { "kind": "grass", "Id": "beat creeper single", "TextureName": "BP1840CREEPER", "Scale": 1, "Intent": "Grass", "Line": [ [ 14631, 712 ], [ 14676, 712 ] ], "Far": 20, "Near": 20, "Density": 1, "Height": [ 34, 58 ], "Blades": [ 2, 4 ], "Fade": 0, "Seed": 1 },
+    { "kind": "grass", "Id": "beat mimosa single", "TextureName": "BP1841MIMOSA", "Scale": 1, "Intent": "Grass", "Line": [ [ 15031, 712 ], [ 15076, 712 ] ], "Far": 20, "Near": 20, "Density": 1, "Height": [ 26, 42 ], "Blades": [ 3, 5 ], "Seeds": 0.12, "Fade": 0, "Seed": 1 },
+    { "kind": "fence", "Id": "beat vine", "Position": [ 25051, 301 ], "Box": [ 196, 91, 6, 320 ], "TextureName": "BP1682VINE", "FrontTexture": "BP1683VINENEAR", "Leaves": "BP1682VINE", "Scale": 1, "Intent": "Fence" }
+  ],
+  "LevelActors": []
+}

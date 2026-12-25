@@ -1,0 +1,12 @@
+{
+ "Note": "Each part's pivot (Origin) and where the next one hangs, in that part's own pixels. Written by tools/ballpen/havana_people.py.",
+ "Parts": {
+  "Parasol": {
+   "Origin": [
+    90.0,
+    240.0
+   ]
+  }
+ },
+ "Density": 1.5
+}

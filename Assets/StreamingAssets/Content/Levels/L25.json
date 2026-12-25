@@ -1,0 +1,92 @@
+{
+  "LevelContentLocation": "0008",
+  "LevelName": "Taller",
+  "Chapter": {
+    "Place": "Taller",
+    "Date": "Fases",
+    "Epigraph": "Banco de pruebas de las fases.",
+    "SignatureInk": "ocre",
+    "CardSeconds": 0,
+    "CombatEnabled": true,
+    "IsFinal": true
+  },
+
+  "PlayerStart": [ 200, 500 ],
+  "DeathY": 900,
+  "TopY": -700,
+  "Framing": 640,
+  "Pits": [ { "X": 2000, "Width": 200 } ],
+  "Checkpoints": [ [ 2600, 500 ] ],
+  "Haze": "#EFE7D6",
+
+  "Triggers": [
+    { "Position": [ 7080, 200 ], "Size": [ 70, 320 ], "OnEnter": "sandbox.end", "Once": true },
+    { "Position": [ 4900, 300 ], "Size": [ 150, 356 ], "Requires": "Stone", "OnEnter": "bed.target" }
+  ],
+
+  "Reactions": [
+    { "On": "sandbox.end", "EndsChapter": true },
+    { "On": "bed.target", "Cue": "smw_break_block" }
+  ],
+
+  "BackGroundList": [
+    { "ScrollRate": 0.12, "TexturesNames": [ "Layer0_0", "Layer0_1" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.22 },
+    { "ScrollRate": 0.38, "TexturesNames": [ "Layer1_0", "Layer1_1" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.10 },
+    { "ScrollRate": 0.6, "TexturesNames": [ "Layer2_0", "Layer2_1" ], "Type": "Top", "Scale": 0, "StretchToDesignWidth": false, "Fade": 0.04 }
+  ],
+
+  "WorldSprites": [],
+
+  "WorldObjects": [
+    { "kind": "still", "Id": "ground west", "Position": [ 0, 725 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "give plank", "Position": [ 500, 620 ], "TextureName": "GR014", "Scale": 0.5, "Intent": "Still", "Give": 8 },
+    { "kind": "crate", "Id": "plank crate", "Position": [ 690, 520 ], "TextureName": "GR032", "Scale": 0.13, "Intent": "Pushable" },
+    { "kind": "still", "Id": "give cap", "Position": [ 950, 560 ], "TextureName": "GR026", "Scale": 0.4, "Intent": "Still", "Give": 14, "GiveBounce": 0.6, "GiveSquash": 0.5, "GiveReturn": 1.0 },
+    { "kind": "still", "Id": "branch a", "Position": [ 1250, 610 ], "TextureName": "PR024BRANCH", "Scale": 1, "Intent": "Still", "OneWay": true },
+    { "kind": "still", "Id": "branch b", "Position": [ 1420, 490 ], "TextureName": "PR024BRANCH", "Scale": 1, "Intent": "Still", "OneWay": true },
+    { "kind": "still", "Id": "branch c", "Position": [ 1250, 370 ], "TextureName": "PR024BRANCH", "Scale": 1, "Intent": "Still", "OneWay": true },
+    { "kind": "climbable", "Id": "the vine", "Position": [ 1690, 90 ], "Size": [ 60, 520 ], "TextureName": "PR025VINE", "Scale": 1, "Intent": "Climbable" },
+    { "kind": "still", "Id": "high shelf", "Position": [ 1760, 120 ], "TextureName": "GR014", "Scale": 0.6, "Intent": "Still" },
+    { "kind": "crate", "Id": "high crate", "Position": [ 1900, 25 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable", "BreakSignal": "high crate.open" },
+    { "kind": "pickup", "Id": "high coconut", "Position": [ 1930, 70 ], "TextureName": "PR012COCONUT", "Scale": 1, "Intent": "Pickup", "Health": 20, "HiddenUntil": "high crate.open" },
+
+    { "kind": "still", "Id": "ground east", "Position": [ 2200, 725 ], "TextureName": "GR001", "Scale": 1, "Intent": "Still" },
+
+    { "kind": "crate", "Id": "old crate", "Position": [ 2400, 637 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable", "BreakSignal": "old crate.open" },
+    { "kind": "pickup", "Id": "coconut", "Position": [ 2440, 680 ], "TextureName": "PR012COCONUT", "Scale": 1, "Intent": "Pickup", "Health": 20, "HiddenUntil": "old crate.open" },
+
+    { "kind": "still", "Id": "crate shelf", "Position": [ 2900, 600 ], "TextureName": "GR014", "Scale": 0.5, "Intent": "Still" },
+    { "kind": "crate", "Id": "shelf crate", "Position": [ 3040, 510 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable" },
+
+    { "kind": "still", "Id": "ledge step", "Position": [ 3195, 626 ], "TextureName": "PR016CRATE", "Scale": 1.1, "Intent": "Still" },
+    { "kind": "still", "Id": "ledge pillar", "Position": [ 3300, 466 ], "TextureName": "GR032", "Scale": 0.6, "Intent": "Still" },
+    { "kind": "still", "Id": "boards", "Position": [ 3580, 575 ], "TextureName": "PR017BOARDS", "Scale": 1, "Intent": "Still", "Toughness": 60 , "BreaksInto": "Planks" },
+
+    { "kind": "still", "Id": "low lid", "Position": [ 3720, 597 ], "TextureName": "GR014", "Scale": 0.78, "Intent": "Still" },
+    { "kind": "still", "Id": "wall over the lid", "Position": [ 3720, 341 ], "TextureName": "GR032", "Scale": 0.6, "Intent": "Still" },
+    { "kind": "pickup", "Id": "stone heap", "Position": [ 4225, 610 ], "TextureName": "BP006STONEPILE", "Scale": 1, "Intent": "Pickup", "Stone": true, "Endless": true },
+    { "kind": "creature", "Id": "bed watcher", "Species": "Watcher", "Intent": "Creature", "Position": [ 4400, 656 ], "MinX": 4350, "MaxX": 4650, "WakeSignal": "seen.bed", "Damage": 10, "TextureName": "SS002KL", "Scale": 1.3 },
+    { "kind": "still", "Id": "low cover", "Position": [ 4750, 566 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Still", "Hides": true },
+
+    { "kind": "still", "Id": "far palm", "Position": [ 4380, 140 ], "TextureName": "Palm01", "Scale": 0.55, "Intent": "Still", "Depth": 0.82 },
+    { "kind": "sloped", "Id": "boardwalk", "Position": [ 4200, 628 ], "Surfaces": [ { "Vertices": [ [ 0, 28 ], [ 960, 28 ] ] } ], "TextureName": "PR022TREAD", "FrontTexture": "PR023TREADLIP", "Scale": 1, "Intent": "Sloped" },
+    { "kind": "still", "Id": "near fronds", "Position": [ 4420, 540 ], "TextureName": "PR020FRONDS", "Scale": 1, "Intent": "Still", "Depth": 1.3 },
+    { "kind": "still", "Id": "near vines", "Position": [ 4820, -10 ], "TextureName": "PR021VINES", "Scale": 1.2, "Intent": "Still", "Depth": 1.15 },
+    { "kind": "still", "Id": "pool west bank", "Position": [ 5160, 520 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "pool west bank 2", "Position": [ 5400, 520 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "pool ceiba behind", "Position": [ 5700, 60 ], "TextureName": "PR192CEIBA", "Scale": 1, "Intent": "Still", "Depth": 0.9 },
+    { "kind": "still", "Id": "pool palm behind", "Position": [ 6250, 40 ], "TextureName": "Palm01", "Scale": 0.6, "Intent": "Still", "Depth": 0.8 },
+    { "kind": "still", "Id": "pool rock behind", "Position": [ 6420, 260 ], "TextureName": "Rock01", "Scale": 0.8, "Intent": "Still", "Depth": 0.95 },
+    { "kind": "still", "Id": "wading floor", "Position": [ 5679, 610 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "wading floor 2", "Position": [ 5721, 610 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" },
+    { "kind": "water", "Id": "the shallows", "Position": [ 5679, 540 ], "Size": [ 321, 70 ], "Look": "Clear", "Hue": "Blue", "Shore": true, "Wade": true, "Face": 20, "TextureName": "GR019", "Scale": 1, "Intent": "Water" },
+    { "kind": "water", "Id": "the pool", "Position": [ 6000, 540 ], "Size": [ 600, 200 ], "Bed": true, "Look": "Clear", "Hue": "Blue", "Shore": true, "TextureName": "GR019", "Scale": 1, "Intent": "Water" },
+    { "kind": "still", "Id": "pool bed", "Position": [ 6000, 740 ], "TextureName": "GR014", "Scale": 1.2, "Intent": "Still" },
+    { "kind": "falls", "Id": "pool fall", "Position": [ 6440, 130 ], "Size": [ 90, 420 ], "Intent": "Falls" },
+    { "kind": "falls", "Id": "far fall", "Position": [ 5880, 40 ], "Size": [ 60, 400 ], "Depth": 0.7, "Intent": "Falls" },
+    { "kind": "falls", "Id": "bank fall", "Position": [ 5300, 60 ], "Size": [ 80, 460 ], "Front": true, "Intent": "Falls" },
+    { "kind": "crate", "Id": "pool crate", "Position": [ 6250, 440 ], "TextureName": "PR016CRATE", "Scale": 1, "Intent": "Pushable", "Floats": true },
+    { "kind": "still", "Id": "pool east bank", "Position": [ 6600, 520 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" },
+    { "kind": "still", "Id": "pool east bank 2", "Position": [ 6879, 520 ], "TextureName": "GR032", "Scale": 1, "Intent": "Still" }
+  ]
+}

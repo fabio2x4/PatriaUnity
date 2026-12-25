@@ -1,0 +1,35 @@
+{
+ "Note": "A horse and its rider and no carriage: the escort in the Cerro (Street vehicle Kind \"rider\"). Written by tools/ballpen/havana_greet.py.",
+ "Kind": "rider",
+ "Density": 1.0,
+ "Body": "BP1265RIDERCLEAR",
+ "Origin": [
+  0,
+  0
+ ],
+ "Wheels": [
+  {
+   "At": [
+    0,
+    0
+   ],
+   "R": 1
+  }
+ ],
+ "ShaftAt": [
+  0,
+  0
+ ],
+ "Passenger": [],
+ "Seat": null,
+ "HorseAt": [
+  0,
+  0
+ ],
+ "Rider": true,
+ "Pace": [
+  150,
+  190
+ ],
+ "Parts": {}
+}

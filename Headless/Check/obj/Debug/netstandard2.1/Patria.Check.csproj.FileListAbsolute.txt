@@ -1,0 +1,10 @@
+D:\source\repos\PatriaUnity\Headless\Check\bin\Debug\netstandard2.1\Patria.Check.deps.json
+D:\source\repos\PatriaUnity\Headless\Check\bin\Debug\netstandard2.1\Patria.Check.dll
+D:\source\repos\PatriaUnity\Headless\Check\bin\Debug\netstandard2.1\Patria.Check.pdb
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.csproj.AssemblyReference.cache
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.GeneratedMSBuildEditorConfig.editorconfig
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.AssemblyInfoInputs.cache
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.AssemblyInfo.cs
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.csproj.CoreCompileInputs.cache
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.dll
+D:\source\repos\PatriaUnity\Headless\Check\obj\Debug\netstandard2.1\Patria.Check.pdb

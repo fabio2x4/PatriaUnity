@@ -1,0 +1,1748 @@
+{
+  "LevelContentLocation": "0001",
+  "LevelName": "Enceladus",
+  "Chapter": {
+    "Place": "Enceladus",
+    "SignatureInk": "turquesa",
+    "CardSeconds": 2.6,
+    "Next": "L23"
+  },
+  "Checkpoints": [
+    [ 5100, 500 ],
+    [ 7874, 133 ],
+    [ 13253, 133 ]
+  ],
+  "Triggers": [
+    {
+      "Position": [ 4560, 698 ],
+      "Size": [ 130, 16 ],
+      "TextureName": "GR019",
+      "Requires": "Pushable",
+      "OnEnter": "door.open",
+      "OnExit": "door.close",
+      "Once": false
+    },
+    {
+      "Position": [ 5250, 698 ],
+      "Size": [ 130, 16 ],
+      "TextureName": "GR019",
+      "OnEnter": "lift.call",
+      "After": "door.open",
+      "Once": true
+    }
+  ],
+  "Reactions": [
+    {
+      "On": "lift.call",
+      "Delay": 1.2,
+      "Cue": "smw_thud",
+      "Shake": 6.0,
+      "Publish": "lift.go"
+    },
+    {
+      "On": "door.open",
+      "Cue": "HT017DK"
+    },
+    {
+      "On": "riptor.sees",
+      "Cue": "Growl05",
+      "Shake": 3.0
+    },
+    {
+      "On": "door.open",
+      "Once": true,
+      "Remember": true,
+      "FocusX": 4900,
+      "FocusSeconds": 1.2
+    }
+  ],
+  "Emitters": [
+    {
+      "Name": "crate dust",
+      "Position": [ 800, 430 ],
+      "Follows": "mound crate",
+      "Shape": "Irregular",
+      "DurationMs": 1200,
+      "Interval": [ 90, 170 ],
+      "VelocityX": [ -0.25, 0.25 ],
+      "VelocityY": [ -0.35, -0.1 ],
+      "RotationSpeed": [ -0.03, 0.03 ],
+      "Drag": 0.95,
+      "FadeIn": true,
+      "FadeOut": true,
+      "ScaleFrom": 0.06,
+      "ScaleTo": 0.22,
+      "ScaleStartMs": 150,
+      "Opacity": 190,
+      "Always": true
+    },
+    {
+      "Name": "vent",
+      "Position": [ 4750, 714 ],
+      "Shape": "Smoke",
+      "DurationMs": 2999,
+      "Interval": [ 100, 200 ],
+      "VelocityX": [ -0.082, 0.082 ],
+      "VelocityY": -0.6,
+      "RotationSpeed": [ -0.008, 0.008 ],
+      "Acceleration": [ 0.004, 0 ],
+      "FadeIn": true,
+      "FadeOut": true,
+      "ScaleFrom": 0.15,
+      "ScaleTo": 0.7,
+      "ScaleStartMs": 400,
+      "Always": true
+    },
+    {
+      "Name": "lift smoke",
+      "Position": [ 5730, 420 ],
+      "Follows": "lift",
+      "Shape": "Smoke",
+      "DurationMs": 1400,
+      "Interval": [ 120, 240 ],
+      "VelocityX": [ -0.12, 0.12 ],
+      "VelocityY": [ 0.1, 0.35 ],
+      "RotationSpeed": [ -0.01, 0.01 ],
+      "Drag": 0.97,
+      "FadeIn": true,
+      "FadeOut": true,
+      "ScaleFrom": 0.1,
+      "ScaleTo": 0.4,
+      "ScaleStartMs": 200,
+      "Opacity": 150,
+      "Always": true
+    },
+    {
+      "Name": "door dust",
+      "Position": [ 4950, 706 ],
+      "Shape": "Irregular",
+      "DurationMs": 900,
+      "Interval": [ 8, 20 ],
+      "VelocityX": [ -0.5, 0.5 ],
+      "VelocityY": [ -0.9, -0.2 ],
+      "RotationSpeed": [ -0.09, 0.09 ],
+      "Drag": 0.96,
+      "FadeOut": true,
+      "ScaleFrom": 0.5,
+      "ScaleTo": 0.12,
+      "ScaleStartMs": 100,
+      "BurstsOn": "door.open"
+    }
+  ],
+  "CueName": "Super_Metroid_Maridia_Sandy_Desert",
+  "BackGroundList": [
+    {
+      "ScrollRate": 0.25,
+      "TexturesNames": [
+        "Layer0_0",
+        "Layer0_1",
+        "Layer0_2"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Fade": 0.42
+    },
+    {
+      "ScrollRate": 0.5,
+      "TexturesNames": [
+        "Layer1_0",
+        "Layer1_1",
+        "Layer1_2"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Fade": 0.3
+    },
+    {
+      "ScrollRate": 0.7,
+      "TexturesNames": [
+        "Layer2_0",
+        "Layer2_1",
+        "Layer2_2"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Fade": 0.2
+    },
+    {
+      "ScrollRate": 0.9,
+      "TexturesNames": [
+        "LayerCld_0",
+        "LayerCld_1",
+        "LayerCld_2",
+        "LayerCld_3"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Fade": 0.1
+    },
+    {
+      "ScrollRate": 0.96,
+      "TexturesNames": [
+        "Layer4_0",
+        "Layer4_1",
+        "Layer4_2"
+      ],
+      "Type": "Bottom",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Below": 51
+    },
+    {
+      "ScrollRate": 0.99,
+      "TexturesNames": [
+        "Layer5_0",
+        "Layer5_1",
+        "Layer5_2"
+      ],
+      "Type": "Bottom",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Below": 132
+    }
+  ],
+  "WorldSprites": [
+    {
+      "SheetSize": [
+        4,
+        1
+      ],
+      "FrameSize": [
+        50,
+        57
+      ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP003DKB",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        50,
+        50
+      ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP008DK",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "SheetSize": [
+        7,
+        1
+      ],
+      "FrameSize": [
+        100,
+        96
+      ],
+      "CollisionCueName": "HT015MK",
+      "MillisecondsPerFrame": 133,
+      "Positions": [
+        [
+          1189,
+          532
+        ]
+      ],
+      "TextureName": "ESP007DK",
+      "Scale": 1.3,
+      "Intent": "Foe"
+    },
+    {
+      "SheetSize": [
+        7,
+        1
+      ],
+      "FrameSize": [
+        50,
+        128
+      ],
+      "CollisionCueName": "HT009MKSK",
+      "MillisecondsPerFrame": 99,
+      "Positions": [
+        [
+          3212,
+          333
+        ],
+        [
+          7479,
+          382
+        ]
+      ],
+      "TextureName": "ESP006MK",
+      "Scale": 1.3,
+      "Intent": "Foe"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        76,
+        127
+      ],
+      "CollisionCueName": "HT014MK",
+      "MillisecondsPerFrame": 133,
+      "Positions": [
+        [
+          4253,
+          133
+        ],
+        [
+          8753,
+          530
+        ]
+      ],
+      "TextureName": "ESP003DK",
+      "Scale": 1.3,
+      "Intent": "Foe"
+    },
+    {
+      "SheetSize": [
+        10,
+        2
+      ],
+      "FrameSize": [
+        101,
+        134
+      ],
+      "CollisionCueName": "HT016HWK",
+      "MillisecondsPerFrame": 50,
+      "Positions": [
+        [
+          11800,
+          509
+        ]
+      ],
+      "TextureName": "ESP001MET",
+      "Scale": 0.82,
+      "Intent": "Foe"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        56,
+        93
+      ],
+      "CollisionCueName": "HT015MK",
+      "MillisecondsPerFrame": 133,
+      "Positions": [
+        [
+          6480,
+          453
+        ],
+        [
+          9210,
+          499
+        ],
+        [
+          12249,
+          333
+        ]
+      ],
+      "TextureName": "ESP009DHA",
+      "Scale": 1.5,
+      "Intent": "Foe"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        64,
+        109
+      ],
+      "CollisionCueName": "HT015MK",
+      "MillisecondsPerFrame": 99,
+      "Positions": [
+        [
+          17860,
+          549
+        ]
+      ],
+      "TextureName": "ESP011GLA",
+      "Scale": 1.3,
+      "Intent": "Foe"
+    },
+    {
+      "Character": "riptor-sentry",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          5449,
+          530
+        ],
+        [
+          14600,
+          500
+        ]
+      ],
+      "TextureName": "Riptor",
+      "Scale": 1.3,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "Character": "riptor2",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          16521,
+          333
+        ],
+        [
+          19353,
+          333
+        ]
+      ],
+      "TextureName": "Riptor2",
+      "Scale": 1.5,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "Character": "riptor3",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          9621,
+          400
+        ],
+        [
+          9782,
+          400
+        ],
+        [
+          10085,
+          400
+        ]
+      ],
+      "TextureName": "Riptor3",
+      "Scale": 0.9,
+      "Intent": "EvolvedFoe"
+    }
+  ],
+  "WorldObjects": [
+    {
+      "kind": "still",
+      "Position": [
+        1060,
+        702
+      ],
+      "TextureName": "GR002",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        2150,
+        702
+      ],
+      "TextureName": "GR011",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        2799,
+        602
+      ],
+      "TextureName": "GR004",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        3100,
+        474
+      ],
+      "TextureName": "GR013",
+      "Scale": 0.82,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        3532,
+        712
+      ],
+      "TextureName": "GR001",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "crate",
+      "Position": [
+        5620,
+        300
+      ],
+      "TextureName": "GR032",
+      "Scale": 0.2,
+      "Intent": "Pushable",
+      "MinX": 0,
+      "MaxX": 0
+    },
+    {
+      "kind": "crate",
+      "Id": "mound crate",
+      "Position": [
+        760,
+        360
+      ],
+      "TextureName": "GR032",
+      "Scale": 0.2,
+      "Intent": "Pushable",
+      "MinX": 700,
+      "MaxX": 880
+    },
+    {
+      "kind": "crate",
+      "Position": [
+        4400,
+        645
+      ],
+      "TextureName": "GR032",
+      "Scale": 0.2,
+      "Intent": "Pushable",
+      "MinX": 4300,
+      "MaxX": 4640, "Needed": true
+    },
+    {
+      "kind": "door",
+      "Position": [
+        4900,
+        480
+      ],
+      "TextureName": "GR033",
+      "Scale": 0.25,
+      "Intent": "Door",
+      "OpensOn": "door.open",
+      "ClosesOn": "door.close",
+      "StartsOpenIf": "door.open",
+      "StartsOpen": false
+    },
+    {
+      "kind": "still",
+      "Position": [
+        3703,
+        606
+      ],
+      "TextureName": "GR017",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        3799,
+        367
+      ],
+      "TextureName": "GR017",
+      "Scale": 0.49,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        3923,
+        365
+      ],
+      "TextureName": "GR016",
+      "Scale": 0.82,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        4230,
+        374
+      ],
+      "TextureName": "GR003",
+      "Scale": 0.82,
+      "Intent": "Responsive"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        5933,
+        583
+      ],
+      "TextureName": "GR003",
+      "Scale": 0.69,
+      "Intent": "Responsive"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        6309,
+        706
+      ],
+      "TextureName": "GR011",
+      "Scale": 0.53,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        7379,
+        556
+      ],
+      "TextureName": "GR003",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        7663,
+        656
+      ],
+      "TextureName": "GR004",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        8611,
+        702
+      ],
+      "TextureName": "GR004",
+      "Scale": 0.59,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        8422,
+        702
+      ],
+      "TextureName": "GR004",
+      "Scale": 0.59,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        8800,
+        702
+      ],
+      "TextureName": "GR004",
+      "Scale": 0.59,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        9100,
+        629
+      ],
+      "TextureName": "GR005",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        9333,
+        553
+      ],
+      "TextureName": "GR005",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        9600,
+        553
+      ],
+      "TextureName": "GR006",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        9999,
+        553
+      ],
+      "TextureName": "GR006",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        10367,
+        553
+      ],
+      "TextureName": "GR006",
+      "Scale": 0.69,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        10677,
+        553
+      ],
+      "TextureName": "GR006",
+      "Scale": 0.49,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        10900,
+        453
+      ],
+      "TextureName": "GR017",
+      "Scale": 0.69,
+      "Intent": "Responsive"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        10929,
+        553
+      ],
+      "TextureName": "GR006",
+      "Scale": 0.32,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        11111,
+        686
+      ],
+      "TextureName": "GR018",
+      "Scale": 0.99,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        11410,
+        656
+      ],
+      "TextureName": "GR018",
+      "Scale": 0.99,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        11753,
+        602
+      ],
+      "TextureName": "GR018",
+      "Scale": 0.99,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        13532,
+        702
+      ],
+      "TextureName": "GR011",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        14199,
+        702
+      ],
+      "TextureName": "GR009",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        14230,
+        651
+      ],
+      "TextureName": "GR017",
+      "Scale": 0.89,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        15086,
+        706
+      ],
+      "TextureName": "GR014",
+      "Scale": 0.63,
+      "Intent": "Responsive"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        15405,
+        702
+      ],
+      "TextureName": "GR009",
+      "Scale": 0.82,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        16072,
+        606
+      ],
+      "TextureName": "GR009",
+      "Scale": 0.53,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        16482,
+        506
+      ],
+      "TextureName": "GR009",
+      "Scale": 0.49,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        16882,
+        606
+      ],
+      "TextureName": "GR009",
+      "Scale": 0.49,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        17632,
+        712
+      ],
+      "TextureName": "GR001",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        49,
+        0
+      ],
+      "Position": [
+        1699,
+        674
+      ],
+      "DisplacementTo": [
+        1833,
+        674
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR003",
+      "Scale": 0.69,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        0,
+        53
+      ],
+      "Position": [
+        3959,
+        386
+      ],
+      "DisplacementTo": [
+        3959,
+        635
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR006",
+      "Scale": 0.49,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "moving",
+      "Id": "lift",
+      "Speed": [
+        0,
+        82
+      ],
+      "Position": [
+        5582,
+        386
+      ],
+      "DisplacementTo": [
+        5582,
+        656
+      ],
+      "ActiveForMotion": false,
+      "StartsOn": "lift.go",
+      "TextureName": "GR003",
+      "Scale": 0.69,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        0,
+        82
+      ],
+      "Position": [
+        6682,
+        656
+      ],
+      "DisplacementTo": [
+        6682,
+        386
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR003",
+      "Scale": 0.69,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        0,
+        82
+      ],
+      "Position": [
+        6999,
+        386
+      ],
+      "DisplacementTo": [
+        6999,
+        656
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR003",
+      "Scale": 0.69,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        49,
+        0
+      ],
+      "Position": [
+        7985,
+        685
+      ],
+      "DisplacementTo": [
+        8199,
+        685
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR004",
+      "Scale": 0.69,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        99,
+        449
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              19,
+              110
+            ],
+            [
+              66,
+              54
+            ],
+            [
+              131,
+              20
+            ],
+            [
+              204,
+              20
+            ],
+            [
+              267,
+              63
+            ],
+            [
+              322,
+              127
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS01",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        599,
+        409
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              26,
+              115
+            ],
+            [
+              59,
+              61
+            ],
+            [
+              154,
+              15
+            ],
+            [
+              261,
+              26
+            ],
+            [
+              331,
+              60
+            ],
+            [
+              376,
+              112
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS02",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        12149,
+        449
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              26,
+              115
+            ],
+            [
+              59,
+              61
+            ],
+            [
+              154,
+              15
+            ],
+            [
+              261,
+              26
+            ],
+            [
+              331,
+              60
+            ],
+            [
+              376,
+              112
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS02",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        12632,
+        409
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              19,
+              110
+            ],
+            [
+              66,
+              54
+            ],
+            [
+              131,
+              20
+            ],
+            [
+              204,
+              20
+            ],
+            [
+              267,
+              63
+            ],
+            [
+              322,
+              127
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS01",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        13109,
+        449
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              17,
+              156
+            ],
+            [
+              63,
+              75
+            ],
+            [
+              149,
+              24
+            ],
+            [
+              268,
+              30
+            ],
+            [
+              337,
+              69
+            ],
+            [
+              387,
+              141
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS03",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        19682,
+        317
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              24,
+              439
+            ],
+            [
+              60,
+              419
+            ],
+            [
+              250,
+              421
+            ],
+            [
+              291,
+              409
+            ],
+            [
+              329,
+              383
+            ],
+            [
+              471,
+              359
+            ],
+            [
+              661,
+              204
+            ],
+            [
+              735,
+              164
+            ],
+            [
+              1020,
+              198
+            ],
+            [
+              1104,
+              204
+            ],
+            [
+              1184,
+              353
+            ],
+            [
+              1224,
+              427
+            ]
+          ]
+        },
+        {
+          "Vertices": [
+            [
+              2124,
+              399
+            ],
+            [
+              2329,
+              220
+            ],
+            [
+              2411,
+              196
+            ],
+            [
+              2449,
+              208
+            ],
+            [
+              2545,
+              140
+            ],
+            [
+              2625,
+              128
+            ],
+            [
+              2713,
+              164
+            ],
+            [
+              2810,
+              248
+            ],
+            [
+              2860,
+              301
+            ],
+            [
+              2898,
+              339
+            ],
+            [
+              2912,
+              385
+            ],
+            [
+              2996,
+              365
+            ],
+            [
+              3036,
+              387
+            ],
+            [
+              3076,
+              379
+            ],
+            [
+              3218,
+              419
+            ],
+            [
+              3339,
+              429
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS20",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "slopedMoving",
+      "Speed": [
+        0,
+        82
+      ],
+      "Position": [
+        20930,
+        102
+      ],
+      "DisplacementTo": [
+        20930,
+        223
+      ],
+      "ActiveForMotion": true,
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              113,
+              190
+            ],
+            [
+              295,
+              42
+            ],
+            [
+              414,
+              81
+            ],
+            [
+              502,
+              42
+            ],
+            [
+              779,
+              203
+            ],
+            [
+              795,
+              231
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS21",
+      "Scale": 1,
+      "Intent": "SlopedMoving"
+    },
+    {
+      "kind": "slopedMoving",
+      "Speed": [
+        0,
+        99
+      ],
+      "Position": [
+        20930,
+        523
+      ],
+      "DisplacementTo": [
+        20930,
+        402
+      ],
+      "ActiveForMotion": true,
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              36,
+              62
+            ],
+            [
+              109,
+              68
+            ],
+            [
+              222,
+              28
+            ],
+            [
+              543,
+              25
+            ],
+            [
+              697,
+              56
+            ],
+            [
+              793,
+              74
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS22",
+      "Scale": 1,
+      "Intent": "SlopedMoving"
+    },
+    {
+      "kind": "slopedMoving",
+      "Speed": [
+        0,
+        109
+      ],
+      "Position": [
+        23130,
+        623
+      ],
+      "DisplacementTo": [
+        23130,
+        202
+      ],
+      "ActiveForMotion": true,
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              17,
+              108
+            ],
+            [
+              62,
+              95
+            ],
+            [
+              156,
+              111
+            ],
+            [
+              370,
+              110
+            ],
+            [
+              447,
+              47
+            ],
+            [
+              494,
+              45
+            ],
+            [
+              518,
+              96
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GR022",
+      "Scale": 1,
+      "Intent": "SlopedMoving"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        23730,
+        0
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              24,
+              223
+            ],
+            [
+              134,
+              201
+            ],
+            [
+              270,
+              249
+            ],
+            [
+              415,
+              336
+            ],
+            [
+              705,
+              434
+            ],
+            [
+              859,
+              634
+            ],
+            [
+              1238,
+              640
+            ],
+            [
+              1717,
+              691
+            ],
+            [
+              1929,
+              673
+            ],
+            [
+              2219,
+              677
+            ],
+            [
+              2766,
+              424
+            ],
+            [
+              2825,
+              488
+            ],
+            [
+              3018,
+              377
+            ],
+            [
+              3170,
+              413
+            ],
+            [
+              3259,
+              521
+            ],
+            [
+              3344,
+              569
+            ],
+            [
+              3391,
+              655
+            ]
+          ]
+        }
+      ],
+      "TextureName": "BP264FALLENLOG",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        27230,
+        0
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              15,
+              782
+            ],
+            [
+              30,
+              757
+            ],
+            [
+              144,
+              744
+            ],
+            [
+              169,
+              667
+            ],
+            [
+              214,
+              643
+            ],
+            [
+              300,
+              559
+            ],
+            [
+              397,
+              525
+            ],
+            [
+              482,
+              499
+            ],
+            [
+              583,
+              598
+            ],
+            [
+              639,
+              592
+            ],
+            [
+              694,
+              549
+            ],
+            [
+              836,
+              568
+            ],
+            [
+              1147,
+              594
+            ],
+            [
+              1648,
+              682
+            ],
+            [
+              1822,
+              682
+            ],
+            [
+              2062,
+              615
+            ],
+            [
+              2347,
+              534
+            ],
+            [
+              2428,
+              564
+            ],
+            [
+              2503,
+              649
+            ],
+            [
+              2668,
+              679
+            ],
+            [
+              2816,
+              652
+            ],
+            [
+              2962,
+              598
+            ],
+            [
+              3080,
+              557
+            ],
+            [
+              3127,
+              564
+            ],
+            [
+              3258,
+              536
+            ]
+          ]
+        },
+        {
+          "Vertices": [
+            [
+              3258,
+              780
+            ],
+            [
+              3346,
+              688
+            ],
+            [
+              3427,
+              675
+            ],
+            [
+              3581,
+              718
+            ],
+            [
+              3656,
+              757
+            ],
+            [
+              3772,
+              774
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS24",
+      "Scale": 1,
+      "Intent": "Sloped"
+    }
+  ],
+  "LevelActors": [
+    {
+      "SheetSize": [
+        10,
+        2
+      ],
+      "FrameSize": [
+        52,
+        101
+      ],
+      "CollisionCueName": "",
+      "MillisecondsPerFrame": 189,
+      "Positions": [
+        [
+          13762,
+          549
+        ]
+      ],
+      "TextureName": "SP006ND",
+      "Scale": 1.7,
+      "Intent": "Friend"
+    },
+    {
+      "SheetSize": [
+        6,
+        1
+      ],
+      "FrameSize": [
+        46,
+        97
+      ],
+      "CollisionCueName": "",
+      "MillisecondsPerFrame": 120,
+      "Positions": [
+        [
+          30800,
+          489
+        ]
+      ],
+      "TextureName": "SP008ORCH",
+      "Scale": 1.5,
+      "Intent": "Friend"
+    }
+  ]
+}

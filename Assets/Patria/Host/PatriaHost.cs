@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Microsoft.Xna.Framework;
+using Patria.Xna;
+using PMGuanabo2x4;
+using UnityEngine;
+
+namespace Patria.Host
+{
+    /// <summary>
+    /// Runs the MonoGame game's own code in Unity: sets the backends, makes Game2x4 with the game's command line, steps it at
+    /// MonoGame's fixed 1/60 s and shows its back buffer over everything. Any scene gets one on Play if it has none.
+    /// </summary>
+    public sealed class PatriaHost : MonoBehaviour
+    {
+        [Tooltip("The game's own flags when the player has none of its own, as in RUN.md: --level L2 --start 7000,492 and so on.")]
+        public string Arguments = "--level L2 --start 7000,492";
+
+        private Game2x4 game;
+        private UnityGraphics graphics;
+        private UnityAudio sound;
+        private Material present;
+        private double clock;
+        private int width;
+        private int height;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Boot()
+        {
+            if (FindAnyObjectByType<PatriaHost>() == null)
+            {
+                new GameObject("Patria").AddComponent<PatriaHost>();
+            }
+        }
+
+        private void Awake()
+        {
+            DontDestroyOnLoad(gameObject);
+            Application.targetFrameRate = -1;
+            QualitySettings.vSyncCount = 1;
+            Application.runInBackground = true;
+
+            Backend.ContentRoot = Path.Combine(Application.streamingAssetsPath, "Content");
+            //--- In the editor the repo's Saved folder (git-ignored), as the headless runner; a player writes where players write.
+            Backend.DataRoot = Application.isEditor ? Path.GetFullPath(Path.Combine(Application.dataPath, "..")) : Application.persistentDataPath;
+            graphics = new UnityGraphics();
+            Backend.Graphics = graphics;
+            sound = new UnityAudio(this);
+            AudioBackend.Current = sound;
+            UnityInput.Install();
+            GraphicsDeviceManager.Apply = ApplyWindow;
+            present = new Material(Shader.Find("Patria/Present"));
+            Resolution desktop = Screen.currentResolution;
+            Microsoft.Xna.Framework.Graphics.GraphicsAdapter.Desktop = new Microsoft.Xna.Framework.Graphics.DisplayMode(desktop.width, desktop.height);
+            Microsoft.Xna.Framework.Graphics.GraphicsAdapter.DefaultAdapter.Description = SystemInfo.graphicsDeviceName;
+
+            game = new Game2x4(CommandLine());
+            game.Start();
+            Resize(Screen.width, Screen.height);
+        }
+
+        private void Update()
+        {
+            if (game == null)
+            {
+                return;
+            }
+
+            if (Screen.width != width || Screen.height != height)
+            {
+                Resize(Screen.width, Screen.height);
+            }
+
+            UnityInput.Read();
+            double step = game.TargetElapsedTime.TotalSeconds;
+            clock = Math.Min(clock + Time.unscaledDeltaTime, game.MaxElapsedTime.TotalSeconds);
+            int updates = (int)(clock / step);
+
+            //--- A frame a hair short of the step still takes it, so vsync jitter around 60 Hz never draws twice or skips.
+            if (updates == 0 && clock > step * 0.9)
+            {
+                updates = 1;
+            }
+
+            clock -= updates * step;
+
+            try
+            {
+                game.Tick(updates);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                game = null;
+                return;
+            }
+
+            sound.Step();
+
+            if (game.Exited)
+            {
+                game = null;
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type == EventType.Repaint && graphics?.BackBuffer != null)
+            {
+                Graphics.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), graphics.BackBuffer, present);
+            }
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            game?.SetActive(focused);
+        }
+
+        private void OnDestroy()
+        {
+            game?.Dispose();
+        }
+
+        /// <summary>The window's size is the game's: device, back buffer and GameWindow (whose ClientSizeChanged the game listens to).</summary>
+        private void Resize(int w, int h)
+        {
+            width = w;
+            height = h;
+            graphics.ResizeBackBuffer(w, h);
+            game.GraphicsDevice?.Resize(w, h);
+            game.Window.SetClientBounds(w, h);
+        }
+
+        private static void ApplyWindow(int w, int h, bool fullScreen)
+        {
+            if (!Application.isEditor)
+            {
+                Screen.SetResolution(w, h, fullScreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+            }
+        }
+
+        /// <summary>The player's own flags when it was started with any; otherwise Arguments.</summary>
+        private string[] CommandLine()
+        {
+            string[] given = Environment.GetCommandLineArgs();
+
+            if (!Application.isEditor && Array.Exists(given, a => a.StartsWith("--", StringComparison.Ordinal)))
+            {
+                return given.Length > 1 ? given[1..] : new string[0];
+            }
+
+            var words = new List<string>();
+            var word = new System.Text.StringBuilder();
+            bool quoted = false;
+
+            foreach (char c in Arguments ?? string.Empty)
+            {
+                if (c == '"')
+                {
+                    quoted = !quoted;
+                }
+                else if (c == ' ' && !quoted)
+                {
+                    if (word.Length > 0)
+                    {
+                        words.Add(word.ToString());
+                        word.Clear();
+                    }
+                }
+                else
+                {
+                    word.Append(c);
+                }
+            }
+
+            if (word.Length > 0)
+            {
+                words.Add(word.ToString());
+            }
+
+            return words.ToArray();
+        }
+    }
+}

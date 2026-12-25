@@ -1,0 +1,7 @@
+Images/Interface/00SHP1
+Images/Interface/01CLRBLD
+Images/Interface/01CLRDST
+Images/Interface/01CLRFIR2
+Images/Interface/01CLRFIR3
+Images/Interface/01CLRPLT
+Images/Interface/11SMK

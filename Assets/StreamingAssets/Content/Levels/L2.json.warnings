@@ -1,0 +1,64 @@
+WorldObjects[2] BP825EARTHCC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP825EARTHCC surface 0: segment 3 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP837EARTHSQ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP837EARTHSQ surface 0: segment 19 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP810EARTHCHA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP810EARTHCHA surface 0: segment 18 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP813EARTHCHB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP813EARTHCHB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP816EARTHCHC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP816EARTHCHC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[7] BP819EARTHCHD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[7] BP819EARTHCHD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[8] BP822EARTHCHE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[8] BP822EARTHCHE surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[9] BP840EARTHCHF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[9] BP840EARTHCHF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[10] BP843EARTHCHG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[10] BP843EARTHCHG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[11] BP185EARTHPZA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[11] BP185EARTHPZA surface 0: segment 4 is vertical at X 1198; a height field cannot represent it
+WorldObjects[12] BP188EARTHPZB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[12] BP188EARTHPZB surface 0: segment 4 is vertical at X 1198; a height field cannot represent it
+WorldObjects[13] BP191EARTHSHA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[13] BP191EARTHSHA surface 0: segment 9 is vertical at X 1198; a height field cannot represent it
+WorldObjects[14] BP194EARTHSHB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[14] BP194EARTHSHB surface 0: segment 10 is vertical at X 1198; a height field cannot represent it
+WorldObjects[16] BP828EARTHCA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[16] BP828EARTHCA surface 0: segment 3 is vertical at X 1598; a height field cannot represent it
+WorldObjects[17] BP831EARTHCB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[17] BP831EARTHCB surface 0: segment 2 is vertical at X 1598; a height field cannot represent it
+WorldObjects[18] BP834EARTHCD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[18] BP834EARTHCD surface 0: segment 4 is vertical at X 1598; a height field cannot represent it
+WorldObjects[142] BP795FALLENCEILING surface 0: segment 0 is vertical at X 20; a height field cannot represent it
+WorldObjects[142] BP795FALLENCEILING surface 0: segment 4 goes backwards in X (750 -> 20); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[154] BP797TRIBUNE surface 0: segment 0 is vertical at X 0; a height field cannot represent it
+WorldObjects[154] BP797TRIBUNE surface 0: segment 2 is vertical at X 240; a height field cannot represent it
+WorldObjects[154] BP797TRIBUNE surface 0: segment 3 goes backwards in X (240 -> 0); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[180] BP803AZOTEA surface 0: segment 0 is vertical at X 0; a height field cannot represent it
+WorldObjects[180] BP803AZOTEA surface 0: segment 2 is vertical at X 812; a height field cannot represent it
+WorldObjects[180] BP803AZOTEA surface 0: segment 3 goes backwards in X (812 -> 0); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[181] BP804LEANTO surface 0: segment 0 is vertical at X 0; a height field cannot represent it
+WorldObjects[181] BP804LEANTO surface 0: segment 2 is vertical at X 380; a height field cannot represent it
+WorldObjects[181] BP804LEANTO surface 0: segment 3 goes backwards in X (380 -> 370); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[181] BP804LEANTO surface 0: segment 4 is vertical at X 370; a height field cannot represent it
+WorldObjects[181] BP804LEANTO surface 0: segment 5 goes backwards in X (370 -> 0); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[233] BP203HULLBOW surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[233] BP203HULLBOW surface 0: segment 2 is vertical at X 698; a height field cannot represent it
+WorldObjects[234] BP204HULLFORE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[234] BP204HULLFORE surface 0: segment 2 is vertical at X 1398; a height field cannot represent it
+WorldObjects[235] BP205HULLMID surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[235] BP205HULLMID surface 0: segment 2 is vertical at X 1098; a height field cannot represent it
+WorldObjects[236] BP206DECKAFT surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[236] BP206DECKAFT surface 0: segment 2 is vertical at X 1438; a height field cannot represent it
+WorldObjects[237] BP207HULLPOOP surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[237] BP207HULLPOOP surface 0: segment 2 is vertical at X 1530; a height field cannot represent it
+WorldObjects[237] BP207HULLPOOP surface 0: segment 4 is vertical at X 1598; a height field cannot represent it
+WorldObjects[238] BP224HOLDFLOOR surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[238] BP224HOLDFLOOR surface 0: segment 2 is vertical at X 1898; a height field cannot represent it
+Reactions[12]: has no effect
+Reactions[13]: has no effect
+Reactions[14]: has no effect
+Triggers[4] Until: nothing publishes "church.open" in any chapter
+Reactions[15] On: nothing publishes "church.plank"
+WorldObjects[160] WakeSignal: nothing subscribes to "spider.rears"

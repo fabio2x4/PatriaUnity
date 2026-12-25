@@ -1,0 +1,109 @@
+# PROGRESS
+
+The working log of the slice (`PLAN.md`), newest last. A new session reads this first, then `FOR_FABIO.md`.
+
+## 2026-12-24
+
+**Installed (by Claude, his ask):** Unity CLI 1.4.0 and Unity Hub 4.0.4 (winget, user scope, `C:\Users\Fabio\AppData\Local\Microsoft\WindowsApps\unity.exe`).
+Editor install path set to `D:\Unity\Editors`; Unity **6000.7.1f1** (6.7 LTS, the newest LTS on 2026-12-24) with `windows-il2cpp`
+being installed by `unity install 6000.7.1f1 -m windows-il2cpp`. Not signed in: the licence needs Fabio (`FOR_FABIO.md`).
+
+**Layout decided:**
+
+- `Assets/Patria/Game/`: the game's C# copied from `Legacy/PMGuanabo2x4` (245 files), changed here only.
+- `Assets/Patria/Xna/`: `Microsoft.Xna.Framework` rebuilt with no Unity reference, so it compiles and runs outside Unity too:
+  `Math/` is MonoGame 3.8.6.1's own source (MIT, `MonoGame-LICENSE.txt`), `Graphics/` reuses MonoGame's platform-free
+  `SpriteBatch`/`SpriteBatcher`/`SpriteFont`/states/vertices, and a backend interface does the drawing (Unity in `Host/`, none headless).
+- `Assets/Patria/Host/`: Unity only (backend, the host `MonoBehaviour`).
+- `Headless/Check/Patria.Check.csproj`: compiles Xna + Game as Unity's profile does (netstandard2.1, C# 9). `dotnet build Headless/Check`
+  is the compile check that needs no Unity licence.
+- `ThirdParty/monogame-src` (git-ignored): a sparse clone of MonoGame v3.8.6.1, the reference for faithful behaviour.
+- Content for the game at runtime: `Assets/StreamingAssets/Content/` (Images as PNG, decoded by our own decoder so headless and Unity get
+  the same pixels; Fonts as MonoGame's built `.xnb`, read by our reader; the JSON as is).
+
+**State:** math compiles under C# 9 / netstandard2.1. The game against it: 2,352 errors, all missing XNA types (Texture2D 828,
+SpriteBatch 538, GameTime 218, GraphicsDevice 100, ...). Next: the graphics layer.
+
+**Later 2026-12-24:** the XNA layer is written and **the whole game compiles under Unity's profile** (`dotnet build Headless/Check`,
+netstandard2.1, C# 9, 0 errors). What the layer is:
+
+- `Xna/Backend.cs`: `IGraphicsBackend` (texture created/changed/disposed, read back, clear, draw, present) and `DrawCall` (the device's
+  states, target, texture, effect values and geometry at the moment of the draw); `Backend.ContentRoot`, `Backend.DataRoot`.
+- `Xna/Graphics/`: MonoGame's `SpriteBatch`, `SpriteBatcher`, `SpriteBatchItem`, `SpriteFont`, states, vertices, `DxtUtil` copied;
+  ours: `GraphicsDevice` (hands every draw to the backend), `Texture2D` (CPU pixels of level 0, the backend holds the GPU copy),
+  `RenderTarget2D`, `Effect` (named, parameters made on first ask), `SpriteEffect`, `BasicEffect`, buffers.
+- `Xna/Content/ContentManager.cs`: PNG plus MonoGame's TextureProcessor steps in its own float order (magenta key, premultiply); fonts
+  read from MonoGame's built `.xnb`; WAV; effects by name. A missing picture becomes 1x1 and is listed in `ContentManager.Missing`.
+- `Xna/Game/Game.cs`: MonoGame's own `SortingFilteringCollection`, so components update and draw in its order; `Tick` = one fixed update
+  of `TargetElapsedTime` and one draw; `GameWindow`, `GraphicsDeviceManager` (size changes go to the host through `Apply`).
+- `Xna/Audio.cs`, `Xna/Input/`: MonoGame's state structs; `Keyboard.Source`, `GamePad.Source`, `AudioBackend.Current` set by the host.
+- `Xna/Compat/Polyfills.cs`: the .NET 8 calls Unity lacks (`File.Move` overwrite, `TrimEntries`, `Enum.GetValues<T>`, `SHA256.HashData`).
+
+**Changes to the copied game code so far** (keep this list; each is a place where Assets/Patria/Game differs from Legacy):
+`Services/ImageFolders.cs` and `Services/ContentPaths.cs` read `Backend.ContentRoot` and `.png`; the polyfill calls in `Settings.cs`,
+`SaveGame.cs`, `Pak.cs`, `LevelValidator.cs`, `Game2x4.cs`, `Game2x4.Looks.cs`, `Models/Models.cs`; `Program.cs` crash-log version line;
+`Level.Stones.cs` `TickCount64` to `TickCount`.
+
+**Later 2026-12-24, parity proven headless.** `Headless/Run` (`dotnet build Headless/Run -o Build/Headless`) is the copied game on the
+XNA layer as a console exe: it takes the game's own flags (`--level`, `--start`, `--seconds`, `--script`, `--trace`, `--seed` ...).
+`Build/` and `Saved/` are git-ignored.
+
+- Same command on `Build/Headless/PatriaHeadless.exe` and on MonoGame's `PMGuanabo2x4\bin\Verify\PMGuanabo2x4.exe` with `--seed 7`:
+  **identical traces** (`diff`, ignoring only the `frames ... ms apart` wall-clock lines) for a 6 s walk and a 40 s script through the
+  square (`Right@0-12;Right,Space@12-13;Right@13-25;Up@25-27;Right,LeftShift@27-40`). Copies in `traces/`.
+- Without `--seed` they differ, because `WaterStream` and `rnd` are seeded from the clock. Always pass `--seed` for parity.
+- What it took: MonoGame's zero-time Update before the loop (`Game.Start`), MonoGame's own component ordering, and the whole of L2's
+  art. The ground is built from every piece, so pictures missing west of the span meant no ground.
+- `--pixel-parity <...Content/bin/DesktopGL/Content/Images> [--fix]`: our PNG decode plus TextureProcessor steps against MonoGame's xnb.
+  445 of 452 were identical. The 7 others (JPG/BMP via PIL, one PNG whose colour chunks MonoGame's native importer reads otherwise) hold
+  MonoGame's built pixels, listed in `Images/prebuilt.txt` (not processed again). `import_art.py` drops an entry when it recopies the
+  picture; rerun `--fix` after.
+- Saves, settings and the crash log go to `<repo>/Saved` (`Backend.DataRoot`), never `%LOCALAPPDATA%\Patria`. One crash line from the
+  very first run was appended to `%LOCALAPPDATA%\Patria\crash.log` before this was fixed.
+
+**The Unity side is written, not yet run** (the licence first):
+
+- `Packages/manifest.json`: Input System 6.7.0, URP 17.7.0, uGUI 2.7.0 (the editor's bundled versions). `ProjectSettings/ProjectVersion.txt`.
+- asmdefs: `Patria.Xna` and `Patria.Game` with `noEngineReferences` and unsafe code; `Patria.Host` (+ `Unity.InputSystem`);
+  `Patria.Host.Editor`.
+- `Assets/Plugins/SystemTextJson/`: System.Text.Json 8.0.5 (netstandard2.0) and its three dependencies.
+- `Host/UnityGraphics.cs`: each DrawCall becomes a pooled Mesh drawn by one CommandBuffer, run at Present. Materials are cached by
+  shader, blend, depth, cull and sampler. Effect values go in a MaterialPropertyBlock. Pictures upload lazily, RGBA32 linear.
+  Conventions: XNA's top row is memory row 0 on every API (clip y flipped on OpenGL), and Present flips once. Viewport and scissor y
+  carry over. Clip depth goes from XNA's 0..1 to reversed-Z or OpenGL by `_XnaClip`. Clear is a drawn triangle, so raw values stay raw.
+  Sprites are never culled.
+- Shaders (`Host/Resources/Shaders`): Sprite, Clear, Present (exact sRGB decode in a Linear project), Basic (MonoGame's Lighting.fxh),
+  and Silkscreen and Water ported from the .fx files (pixel stage unchanged; SpriteEffect's matrix comes in `DrawCall.VertexValues`).
+- `Host/UnityAudio.cs` (PCM to AudioClip, pooled AudioSources, MP3 songs by UnityWebRequest), `Host/UnityInput.cs` (Input System keys
+  by name, pads with MonoGame's IndependentAxes dead zone; legacy Input fallback), and `Host/PatriaHost.cs` (boots in any scene, MonoGame
+  fixed step, `Tick(n)`, IMGUI `Graphics.DrawTexture` of the back buffer).
+- `Host/Editor/SliceSetup.cs`: menu Patria > Set up the slice / Build Windows player; batch: `-executeMethod Patria.Host.Editor.SliceSetup.BuildWindows`.
+- `Headless/HostCheck`: compiles Xna + Game + Host against the editor's own DLLs (`D:\Unity\Editors\6000.7.1f1\Editor\Data\Managed`).
+  **Builds clean.** The Input System branch is compiled only by Unity.
+
+**Unproven until Unity runs** (check first, in this order): the picture shows the right way up; viewport and scissor; the colour exact
+(compare a `--shot` with MonoGame's); the Input System key table; System.Text.Json loading under Mono/IL2CPP (a duplicate `Unsafe.dll`
+is the likely trouble); audio pitch and pan against XNA's.
+
+**Next:** a Unity `--shot` in the player to compare frames with MonoGame's (the game's own shot code reads back through `ReadBack`).
+Then Step 2 of PLAN.md, the 3D church floor.
+
+**Step 2 begun: the church as 3D faces from church.py's own numbers.** `tools/church3d.py` imports Legacy's `church.py` (never runs
+its writers). It swaps `W(s, v, t)` for one whose points remember where on the building they are, and runs the six cards
+BP780CHURCHFRONT is drawn from with their own seeds. Out come 13 wall faces (front, tower and its side, drum, espadaña, south wall,
+three buttresses with their sides) and 828 marks lying on them (openings, coursing, stains, roots: the material for elevations, B).
+Written to `Assets/StreamingAssets/Content/Church/church3d.json` (game space: X = DOOR_X + t, Y = GROUND - v, Z = s toward the camera),
+plus `shots/church3d.obj`. Its camera too: at X = DOOR_X - 1230, eye 1600 from the portal, untilted, picture shifted (lens shift).
+Proved: the faces projected back through an independently written shifted pinhole land within 0.05 px of church.py's drawing
+(the 0.1 px rounding of `r1`). `shots/church3d_over_bp780.png` shows the outlines on BP780 itself.
+
+What it means for the A/B question: the marks already sit on the faces in 3D. **B (elevations) need not be redrawn by hand.** The same
+ops can be drawn again through a flat projection per face, (s, v) for the front and (t, v) for the south wall. Only the ballpen
+renderer is needed, as a copy in this repo's tools (never the Legacy one, whose paths write into Legacy).
+
+**Next in Step 2:** the ground pieces extruded from L2's walk lines with plane.py's depths, the same way (copy of plane.py, depths out
+as JSON); then, once Unity runs, the camera and these meshes in a scene.
+
+**Pixel parity, final:** after `--fix`, `PatriaHeadless --pixel-parity ...` reports **452 the same, 0 differ** (Release build, 11 s;
+`traces/pixel_parity.txt`). Build the runner with `-c Release`. A `--pixel-parity` run once hung on exit, because `Environment.Exit`
+was called inside the module initializer with an exit handler already registered; fixed in `Setup.cs`.

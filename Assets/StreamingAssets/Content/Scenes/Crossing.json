@@ -1,0 +1,18 @@
+{
+  "Note": "The crossing, 11 April 1895, between L2 and L3. Every line is from that day's entry in the Diario de campaña; the card that follows finishes it: 'Salto. Dicha grande.'",
+  "Picture": "Crossing",
+  "Seconds": 27.0,
+  "FadeIn": 1.5,
+  "FadeOut": 1.5,
+  "Rain": 0.85,
+  "Grants": [ "oar", "revolver" ],
+  "Beats": [
+    { "At": 1.5, "Caption": "Llueve grueso al arrancar.", "Seconds": 4.5 },
+    { "At": 7.0, "Signal": "rudder.lost", "Cue": "smw_thud", "Shake": 6.0, "Caption": "El timón se pierde.", "Seconds": 4.0 },
+    { "At": 11.8, "Caption": "Llevo el remo de proa.", "Seconds": 4.0 },
+    { "At": 15.5, "Signal": "moon.rises", "Cue": "HT017DK" },
+    { "At": 16.5, "Caption": "La luna asoma, roja, bajo una nube.", "Seconds": 4.5 },
+    { "At": 17.5, "Signal": "shore" },
+    { "At": 21.5, "Caption": "Arribamos a una playa de piedras.", "Seconds": 4.0 }
+  ]
+}

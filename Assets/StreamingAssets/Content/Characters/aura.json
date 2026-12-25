@@ -1,0 +1,56 @@
+{
+  "TextureName": "SM003VULT",
+  "FrameSize": [
+    65,
+    92
+  ],
+  "SheetSize": [
+    11,
+    1
+  ],
+  "Scale": 0.7,
+  "Intent": "EvolvedFoe",
+  "MillisecondsPerFrame": 60,
+  "TakeHitCueName": "Growl09",
+  "JumpCueName": "",
+  "AttackCueName": "",
+  "DieCueName": "Growl03",
+  "ThrowLowCueName": "",
+  "ActionCueName": "",
+  "MaxBlood": 20,
+  "Flies": true,
+  "Speed": 300,
+  "DrawDepth": 0.01,
+  "Solid": false,
+  "Brain": {
+    "Behaviors": [
+      {
+        "Kind": "Swoop",
+        "Range": 420,
+        "VerticalSlack": 400,
+        "Height": 200,
+        "Contact": 34,
+        "RestSeconds": 1.0,
+        "Until": "aura.leaves",
+        "Signal": "aura.arrives",
+        "RepeatSignal": "aura.pecks"
+      },
+      {
+        "Kind": "Follow",
+        "Range": 1200,
+        "StopAt": 50,
+        "VerticalSlack": 500,
+        "Until": "aura.leaves"
+      },
+      {
+        "Kind": "Flee",
+        "Range": 100000,
+        "VerticalSlack": 100000,
+        "After": "aura.leaves"
+      },
+      {
+        "Kind": "Idle"
+      }
+    ]
+  }
+}

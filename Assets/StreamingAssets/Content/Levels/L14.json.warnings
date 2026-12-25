@@ -1,0 +1,26 @@
+BackGroundList[0]: no layer texture "Layer0_0" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_1" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_2" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_3" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_0" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_1" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_2" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[1]: no layer texture "Layer1_3" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer2_0" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer2_1" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer2_2" in Images\Backdrops\0017 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer2_3" in Images\Backdrops\0017 or in Images\Backdrops
+WorldObjects[0] BP1330EARTHQMA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[0] BP1330EARTHQMA surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[1] BP1333EARTHQMB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[1] BP1333EARTHQMB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[2] BP1336EARTHQMC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP1336EARTHQMC surface 0: segment 19 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP1339EARTHQMD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP1339EARTHQMD surface 0: segment 18 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP1342EARTHQME surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP1342EARTHQME surface 0: segment 21 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP1345EARTHQMF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP1345EARTHQMF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP1348EARTHQMG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP1348EARTHQMG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it

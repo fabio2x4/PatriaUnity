@@ -1,0 +1,14 @@
+{
+ "Note": "An instrument held as a flag is: its grip at the pivot (Plays: how it is played). Written by tools/ballpen/havana_greet.py.",
+ "Parts": {
+  "Flag": {
+   "Origin": [
+    40,
+    30
+   ]
+  }
+ },
+ "Density": 1.5,
+ "Plays": "horn",
+ "Angle": 0.0
+}

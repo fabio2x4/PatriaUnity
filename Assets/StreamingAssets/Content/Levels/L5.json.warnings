@@ -1,0 +1,58 @@
+BackGroundList[0]: no layer texture "Layer0_0" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_1" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_2" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[0]: no layer texture "Layer0_3" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[1]: no layer texture "LayerDusk_0" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[1]: no layer texture "LayerDusk_1" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[1]: no layer texture "LayerDusk_2" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[1]: no layer texture "LayerDusk_3" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer1_0" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer1_1" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer1_2" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[2]: no layer texture "Layer1_3" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_0" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_1" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_2" in Images\Backdrops\0014 or in Images\Backdrops
+BackGroundList[3]: no layer texture "Layer2_3" in Images\Backdrops\0014 or in Images\Backdrops
+WorldObjects[0] BP891EARTHTVA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[0] BP891EARTHTVA surface 0: segment 20 is vertical at X 1598; a height field cannot represent it
+WorldObjects[1] BP894EARTHTVB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[1] BP894EARTHTVB surface 0: segment 20 is vertical at X 1598; a height field cannot represent it
+WorldObjects[2] BP897EARTHTVC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP897EARTHTVC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP900EARTHTVD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP900EARTHTVD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP903EARTHTVE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP903EARTHTVE surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP906EARTHTVF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP906EARTHTVF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP909EARTHTVG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP909EARTHTVG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[7] BP912EARTHTVH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[7] BP912EARTHTVH surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[8] BP915EARTHTVI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[8] BP915EARTHTVI surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[9] BP918EARTHTVJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[9] BP918EARTHTVJ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[10] BP921EARTHTVK surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[10] BP921EARTHTVK surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[11] BP924EARTHTVL surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[11] BP924EARTHTVL surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[12] BP927EARTHTVM surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[12] BP927EARTHTVM surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[13] BP930EARTHTVN surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[13] BP930EARTHTVN surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[14] BP933EARTHTVO surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[14] BP933EARTHTVO surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[15] BP936EARTHTVP surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[15] BP936EARTHTVP surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[16] BP939EARTHTVQ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[16] BP939EARTHTVQ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[152] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+WorldObjects[158] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+WorldObjects[164] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+WorldObjects[170] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+WorldObjects[152] BreakSignal: nothing subscribes to "loma nest.down"
+WorldObjects[158] BreakSignal: nothing subscribes to "saddle nest.down"
+WorldObjects[164] BreakSignal: nothing subscribes to "third nest.down"
+WorldObjects[170] BreakSignal: nothing subscribes to "abajo nest.down"

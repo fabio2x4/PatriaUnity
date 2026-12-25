@@ -1,0 +1,61 @@
+{
+  "Note": "The end credits, rolled after L14's poster and from CRÉDITOS on the title (Credits.cs). Spanish here, English in English.json; names are never translated. Consecutive entries of a section with the same Names print the name once beside all their roles. A new person is one entry: { \"Role\": \"Música\", \"Names\": [ \"...\" ] }. A section with no entries is not shown. Track is the music cue for the roll, empty for silence. By is a small line over the author on the title card and Thanks a closing card after the roll; both empty since Fabio asked for neither (2026-12-04). Author is a name under the title print on the opening card, empty too: his name is in the roll only.",
+  "Track": "LaBellaCubana",
+  "Speed": 52,
+  "By": "",
+  "Author": "",
+  "Sections": [
+    {
+      "Heading": "Desarrollo",
+      "Entries": [
+        { "Role": "Dirección", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Diseño del juego", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Programación", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Dibujos y arte", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Animación", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Diseño de niveles", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Guion", "Names": [ "Fabio Ciruta" ] },
+        { "Role": "Producción", "Names": [ "Fabio Ciruta" ] }
+      ]
+    },
+    {
+      "Heading": "Música",
+      "Entries": [
+        { "Role": "La bella cubana, de José White, 1855", "Names": [ "El Trío Cubano" ] },
+        { "Role": "Grabación Edison, 1924", "Names": [] }
+      ]
+    },
+    {
+      "Heading": "Textos de José Martí",
+      "Entries": [
+        { "Role": "Diario de Montecristi a Cabo Haitiano, 1895", "Names": [] },
+        { "Role": "Diario de Cabo Haitiano a Dos Ríos, 1895", "Names": [] },
+        { "Role": "Versos sencillos, XXV, 1891", "Names": [] }
+      ]
+    },
+    {
+      "Heading": "Tipografías",
+      "Entries": [
+        { "Role": "IM Fell DW Pica", "Names": [ "Igino Marini" ] },
+        { "Role": "IM Fell English", "Names": [ "Igino Marini" ] },
+        { "Role": "Metal Mania", "Names": [ "Open Window" ] }
+      ]
+    },
+    {
+      "Heading": "Agradecimientos",
+      "Entries": []
+    }
+  ],
+  "Legal": [
+    "MonoGame © MonoGame Foundation, Inc. Licencia Ms-PL.",
+    "SDL © Sam Lantinga. Licencia zlib.",
+    "OpenAL Soft. Licencia LGPL 2 o posterior.",
+    "NVorbis © Andrew Ward. Licencia MIT.",
+    ".NET © Microsoft. Licencia MIT.",
+    "IM Fell DW Pica, IM Fell English y Metal Mania, bajo la SIL Open Font License 1.1.",
+    "La bella cubana, grabación de 1924, de dominio público.",
+    "Los textos completos de las licencias están en la carpeta Licenses."
+  ],
+  "Copyright": "© 2014-2026 Fabio Ciruta. Todos los derechos reservados.",
+  "Thanks": ""
+}
