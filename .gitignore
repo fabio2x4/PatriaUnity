@@ -38,3 +38,6 @@ __pycache__/
 # dotnet build output of the headless projects
 /Headless/**/bin/
 /Headless/**/obj/
+
+# Visual Studio migration reports
+UpgradeLog*.htm

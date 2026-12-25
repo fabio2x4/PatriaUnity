@@ -140,3 +140,4 @@ and lighter than BP780's (1 px per unit on a face that comes 1.23x near, and dou
 still (EyeShift 0) until the plaza's ground is 3D, or the front slides off the flags as Front turns did on 2026-11-20.
 
 **Solution.** `com.unity.ide.visualstudio` 2.0.29 in the manifest; menu Patria > Make the Visual Studio solution (or `-executeMethod Patria.Host.Editor.SliceSetup.MakeSolution`) sets VS 2022 as the script editor and writes `PatriaUnity.sln` (git-ignored, Unity regenerates it).
+- `Assets/Patria/Host/Editor/PlainProjects.cs` (OnGeneratedCSProject) makes the generated projects plain C#: no Unity project type (VS without the Unity workload refused them, UpgradeLog.htm), 4.7.2 for the lookup, no System.IO.Compression shim (ZipArchive twice). `dotnet build PatriaUnity.sln` succeeds.
