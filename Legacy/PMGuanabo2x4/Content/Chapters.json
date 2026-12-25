@@ -1,0 +1,40 @@
+{
+  "Note": "The chapters on the map, in chapter order: Martí's road from Montecristi to Dos Ríos, 1895, then Gómez after it (Fabio, 2026-11-01; the road filled in from the diary 2026-11-22, CHAPTERS_PLAN.md; since then a chapter's Number is its level's; 2026-11-24 Maceo's road to La Mejorana is 9, as Maceo, and La Mejorana on are one up; 2026-12-04 fourteen chapters: Arroyo Hondo and the Jaibo one chapter, 7, Hato del Medio fused into Baraguá y el Cauto, 10, la Trocha played as Maceo, 12; 2026-12-06 Pavano, 6, and Arroyo Hondo y el Jaibo, 7, played as Gómez). 1 and 2 were one chapter (L1A) until it was cut where the coast road meets the town. Lon/Lat from OpenStreetMap for 1-3 and 11; the rest are approximate, placed from the diary's route and the places named in CEM 2014's notes and EcuRed (Tavera at Arroyo de Carlos, Imías; the Jaibo east of Guantánamo; La Mejorana 5 km from Dos Caminos; Mangos de Baraguá in Mella): Verify each against a map. Level is the file that plays it, absent until it is built. Offset moves a mark off its place, on a leader line, where marks would overlap: since 2026-11-25 the map is one Cuba with no inset (tools/title/map.py), and Oriente's marks fan out into the sea, 3-7 in a row to the south, 8-11 in a row to the north; the route runs through the places. Since 2026-12-01 the map shows the whole region, Key West to Punta Cana (Hispaniola whole), and the offsets were reset for its smaller scale. Country is printed on the card; Countries are written on the map, Turn degrees round for land that shows only as a sliver at its edge.",
+
+  "Chapters": [
+    { "Number": 1, "Place": "Montecristi", "Country": "República Dominicana", "Year": "1895", "Lon": -71.646, "Lat": 19.848, "Level": "L1" },
+    { "Number": 2, "Place": "Cabo Haitiano", "Country": "Haití", "Year": "1895", "Lon": -72.200, "Lat": 19.759, "Level": "L2" },
+    { "Number": 3, "Place": "Playita de Cajobabo", "Country": "Cuba", "Year": "1895", "Lon": -74.470, "Lat": 20.070, "Offset": [ 58, 64 ], "Level": "L3" },
+    { "Number": 4, "Place": "Cueva de Juan Ramírez", "Country": "Cuba", "Year": "1895", "Lon": -74.520, "Lat": 20.110, "Offset": [ 30, 67 ], "Level": "L4" },
+    { "Number": 5, "Place": "Rancho de Tavera", "Country": "Cuba", "Year": "1895", "Lon": -74.620, "Lat": 20.170, "Offset": [ 5, 72 ], "Level": "L5" },
+    { "Number": 6, "Place": "Loma de Pavano", "Country": "Cuba", "Year": "1895", "Lon": -74.750, "Lat": 20.150, "Offset": [ -17, 71 ], "Level": "L6" },
+    { "Number": 7, "Place": "Arroyo Hondo y el Jaibo", "Country": "Cuba", "Year": "1895", "Lon": -75.050, "Lat": 20.250, "Offset": [ -26, 79 ], "Level": "L7" },
+    { "Number": 8, "Place": "Camino de La Mejorana", "Country": "Cuba", "Year": "1895", "Lon": -75.700, "Lat": 20.150, "Offset": [ 48, -122 ], "Level": "L8" },
+    { "Number": 9, "Place": "La Mejorana", "Country": "Cuba", "Year": "1895", "Lon": -75.740, "Lat": 20.210, "Offset": [ 19, -117 ], "Level": "L9" },
+    { "Number": 10, "Place": "Baraguá y el Cauto", "Country": "Cuba", "Year": "1895", "Lon": -75.950, "Lat": 20.330, "Offset": [ 2, -109 ], "Level": "L10" },
+    { "Number": 11, "Place": "Dos Ríos", "Country": "Cuba", "Year": "1895", "Lon": -76.274, "Lat": 20.474, "Offset": [ -8, -96 ], "Level": "L11" },
+    { "Number": 12, "Place": "La Trocha de Júcaro a Morón", "Country": "Cuba", "Year": "1895", "Lon": -78.750, "Lat": 21.850, "Level": "L12" },
+    { "Number": 13, "Place": "La Habana", "Country": "Cuba", "Year": "1899", "Lon": -82.360, "Lat": 23.130, "Level": "L13" },
+    { "Number": 14, "Place": "Quinta de los Molinos", "Country": "Cuba", "Year": "1899", "Lon": -82.383, "Lat": 23.133, "Offset": [ -46, -52 ], "Level": "L14" }
+  ],
+
+  "Countries": [
+    { "Name": "Cuba",                 "Lon": -79.300, "Lat": 22.050 },
+    { "Name": "Haití",                "Lon": -72.700, "Lat": 19.080 },
+    { "Name": "República Dominicana", "Lon": -70.450, "Lat": 18.870 }
+  ],
+
+  "Later": {
+    "Note": "The anachronistic chapters, kept for a later release (Fabio, 2026-11-01): Martí walking the Cuba built in his name. Not read by the game.",
+    "Chapters": [
+      { "Place": "Habana Vieja",                           "Lon": -82.353, "Lat": 23.136, "Offset": [ -74, -54 ] },
+      { "Place": "Plaza de la Revolución",                 "Lon": -82.386, "Lat": 23.123, "Offset": [ -30, -78 ] },
+      { "Place": "Presidio Modelo",                        "Lon": -82.770, "Lat": 21.870 },
+      { "Place": "Sierra Maestra",                         "Lon": -76.910, "Lat": 20.011 },
+      { "Place": "UMAP, Camagüey",         "Year": "1966", "Lon": -77.920, "Lat": 21.380 },
+      { "Place": "Malecón",                "Year": "1994", "Lon": -82.361, "Lat": 23.144, "Offset": [ 18, -78 ] },
+      { "Place": "11 July, Havana",        "Year": "2021", "Lon": -82.359, "Lat": 23.135, "Offset": [ 62, -54 ] },
+      { "Place": "Calle Ocho, Miami",                      "Lon": -80.196, "Lat": 25.766 }
+    ]
+  }
+}

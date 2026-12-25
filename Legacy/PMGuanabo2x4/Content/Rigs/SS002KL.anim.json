@@ -1,0 +1,18 @@
+{
+  "Sheet": "SS002KL",
+  "FrameHeight": 160,
+  "Rows": [
+    { "State": "Stand", "FrameWidth": 46, "FrameLength": 7, "Loop": true },
+    { "State": "Walk", "FrameWidth": 50, "FrameLength": 7, "Loop": true },
+    { "State": "Run", "FrameWidth": 64, "FrameLength": 6, "Loop": true },
+    { "State": "Punch", "FrameWidth": 66, "FrameLength": 6, "Loop": false },
+    { "State": "Kick", "FrameWidth": 92, "FrameLength": 7, "Loop": false },
+    { "State": "Block", "FrameWidth": 46, "FrameLength": 2, "Loop": false },
+    { "State": "TakeHit", "FrameWidth": 58, "FrameLength": 4, "Loop": false },
+    { "State": "Dizzy", "FrameWidth": 46, "FrameLength": 7, "Loop": true },
+    { "State": "Fall", "FrameWidth": 142, "FrameLength": 6, "Loop": false },
+    { "State": "GetUp", "FrameWidth": 82, "FrameLength": 5, "Loop": false },
+    { "State": "Dead", "FrameWidth": 142, "FrameLength": 5, "Loop": false },
+    { "State": "KnockBack", "FrameWidth": 100, "FrameLength": 6, "Loop": false }
+  ]
+}

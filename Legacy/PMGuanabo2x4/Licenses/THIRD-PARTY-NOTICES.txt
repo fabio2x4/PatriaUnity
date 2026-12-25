@@ -1,0 +1,52 @@
+PATRIA - third-party notices
+
+Patria is built with the software and fonts listed here. Each is used under
+its own licence; the full text of each is in the file named beside it.
+
+MonoGame 3.8.6.1 (MonoGame.Framework.dll)
+    Microsoft Public License (Ms-PL), with portions under the MIT License.
+    https://www.monogame.net/
+    Licenses/MonoGame.txt
+
+SDL 2.32.10 (SDL2.dll)
+    zlib License. Copyright (C) 1997-2025 Sam Lantinga.
+    https://www.libsdl.org/
+    Licenses/SDL2.txt
+
+OpenAL Soft 1.24.3 (openal.dll)
+    GNU Library General Public License, version 2 or later, with portions
+    under the BSD 3-Clause license. It ships as a separate, unmodified
+    library that may be replaced with another build of OpenAL Soft.
+    Source: https://github.com/kcat/openal-soft
+    Licenses/OpenAL-Soft.txt
+    Licenses/OpenAL-Soft-BSD-portions.txt
+
+NVorbis 0.10.4 (NVorbis.dll)
+    MIT License. Copyright (c) 2020 Andrew Ward.
+    https://github.com/NVorbis/NVorbis
+    Licenses/NVorbis.txt
+
+.NET Runtime
+    The binaries are Microsoft's, under the Microsoft .NET Library licence
+    terms; the source is under the MIT License.
+    https://github.com/dotnet/runtime
+    Licenses/dotnet.txt
+    Licenses/dotnet-ThirdPartyNotices.txt
+
+IM Fell DW Pica (font)
+    SIL Open Font License 1.1. Copyright (c) 2010, Igino Marini.
+    Content/Fonts/IMFellDWPica-OFL.txt
+
+Alegreya Sans (font)
+    SIL Open Font License 1.1. Copyright 2013 The Alegreya Sans Project Authors.
+    Content/Fonts/AlegreyaSans-OFL.txt
+
+Metal Mania (font)
+    SIL Open Font License 1.1. Copyright (c) Open Window.
+    Content/Fonts/MetalMania-OFL.txt
+
+La bella cubana (music in the end credits)
+    Composed by José White (1836-1918), 1855; performed by El Trío Cubano,
+    Edison recording, 1924. Public domain. The transfer used is from the
+    Edison National Historic Site's collection.
+    Content/Audio/LaBellaCubana.mp3

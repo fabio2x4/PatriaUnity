@@ -1,0 +1,77 @@
+WorldObjects[16] BP1364EARTHAHA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[16] BP1364EARTHAHA surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[17] BP1367EARTHAHB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[17] BP1367EARTHAHB surface 0: segment 21 is vertical at X 1598; a height field cannot represent it
+WorldObjects[18] BP1370EARTHAHC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[18] BP1370EARTHAHC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[19] BP1373EARTHAHD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[19] BP1373EARTHAHD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[20] BP420EARTHCNA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[20] BP420EARTHCNA surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[21] BP423EARTHCNB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[21] BP423EARTHCNB surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[22] BP426EARTHCNC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[22] BP426EARTHCNC surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[23] BP429EARTHCND surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[23] BP429EARTHCND surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[24] BP432EARTHCNE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[24] BP432EARTHCNE surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[25] BP435EARTHCNF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[25] BP435EARTHCNF surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[26] BP438EARTHCNG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[26] BP438EARTHCNG surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[27] BP441EARTHCNH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[27] BP441EARTHCNH surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[28] BP444EARTHCNI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[28] BP444EARTHCNI surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[29] BP447EARTHCNJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[29] BP447EARTHCNJ surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[30] BP450EARTHCNK surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[30] BP450EARTHCNK surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[31] BP453EARTHCNL surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[31] BP453EARTHCNL surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[32] BP456EARTHCNM surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[32] BP456EARTHCNM surface 0: segment 9 is vertical at X 1598; a height field cannot represent it
+WorldObjects[33] BP722EARTHIGA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[33] BP722EARTHIGA surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[34] BP725EARTHIGB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[34] BP725EARTHIGB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[35] BP728EARTHIGC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[35] BP728EARTHIGC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[36] BP731EARTHIGD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[36] BP731EARTHIGD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[37] BP734EARTHIGE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[37] BP734EARTHIGE surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[38] BP737EARTHIGF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[38] BP737EARTHIGF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[39] BP740EARTHIGG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[39] BP740EARTHIGG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[40] BP743EARTHIGH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[40] BP743EARTHIGH surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[41] BP746EARTHIGI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[41] BP746EARTHIGI surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[42] BP749EARTHIGJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[42] BP749EARTHIGJ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[43] BP752EARTHIGK surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[43] BP752EARTHIGK surface 0: segment 19 is vertical at X 1598; a height field cannot represent it
+WorldObjects[44] BP755EARTHIGL surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[44] BP755EARTHIGL surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[237] BP768ROOFGABLE surface 0: segment 1 is vertical at X 1740; a height field cannot represent it
+WorldObjects[237] BP768ROOFGABLE surface 0: segment 2 goes backwards in X (1740 -> 0); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[237] BP768ROOFGABLE surface 0: segment 3 is vertical at X 0; a height field cannot represent it
+WorldObjects[238] BP769ROOFWEST surface 0: segment 3 is vertical at X 1250; a height field cannot represent it
+WorldObjects[238] BP769ROOFWEST surface 0: segment 4 goes backwards in X (1250 -> 10); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[238] BP769ROOFWEST surface 0: segment 5 is vertical at X 10; a height field cannot represent it
+WorldObjects[239] BP770ROOFEAST surface 0: segment 1 is vertical at X 390; a height field cannot represent it
+WorldObjects[239] BP770ROOFEAST surface 0: segment 3 is vertical at X 1090; a height field cannot represent it
+WorldObjects[239] BP770ROOFEAST surface 0: segment 4 goes backwards in X (1090 -> 10); it doubles back over itself. A sprite collides with each segment and is fine with that; a crate or a rock reads only the topmost line at an x and cannot climb such a piece
+WorldObjects[239] BP770ROOFEAST surface 0: segment 5 is vertical at X 10; a height field cannot represent it
+Reactions[17]: has no effect
+Reactions[29] On: nothing publishes "arroyo.guao.1.cut"
+Reactions[31] On: nothing publishes "arroyo.guao.2.cut"
+Reactions[33] On: nothing publishes "arroyo.guao.3.cut"
+Reactions[35] On: nothing publishes "arroyo.guao.4.cut"
+Reactions[37] On: nothing publishes "canaveral.marabu.1.cut"
+Reactions[39] On: nothing publishes "canaveral.marabu.2.cut"
+Reactions[41] On: nothing publishes "canaveral.marabu.3.cut"
+Reactions[43] On: nothing publishes "canaveral.marabu.4.cut"

@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <TieredPGO>true</TieredPGO>
+    <RootNamespace>PMGuanabo2x4</RootNamespace>
+    <AssemblyName>PMGuanabo2x4</AssemblyName>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>AnyCPU</Platforms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <!-- The XNA-era source predates several analyzers; keep the build readable. -->
+    <NoWarn>$(NoWarn);CS0414;CS0169;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <!-- Migrated from the deleted Properties/AssemblyInfo.cs, which collided with
+       the attributes the SDK now generates. -->
+  <PropertyGroup>
+    <Product>Patria</Product>
+    <AssemblyTitle>Patria</AssemblyTitle>
+    <Copyright>Copyright © 2014-2026 Fabio Ciruta</Copyright>
+    <Version>1.0.4.0</Version>
+    <FileVersion>1.0.4.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+
+  <!-- What tools/ship/publish.ps1 builds: the exe players get is Patria.exe, while the dev exe keeps the name the tools launch. -->
+  <PropertyGroup Condition="'$(Ship)' == 'true'">
+    <AssemblyName>Patria</AssemblyName>
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- Exact versions, so a build next year is the build tested today. -->
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
+  </ItemGroup>
+
+  <!--
+    Sources and content are picked up by SDK-style globbing. The old explicit
+    <Compile Include> and <Content Include> lists were removed: they had drifted
+    out of date (Riptor, SM006THRLW, GRS19 and 13DROPSHDW were all missing from
+    them while being loaded at runtime). Content.mgcb is the single source of
+    truth for assets.
+  -->
+  <ItemGroup>
+    <MonoGameContentReference Include="Content\Content.mgcb" />
+  </ItemGroup>
+
+  <!-- Level layout is data, not built content, so it bypasses the mgcb pipeline. -->
+  <ItemGroup>
+    <None Include="Content\Levels\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The chapters map's places, read as plain JSON beside the levels. -->
+  <ItemGroup>
+    <None Include="Content\Breeze.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\Chapters.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\Credits.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\Items.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\English.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Scenes are timelines, plain JSON like the levels. -->
+  <ItemGroup>
+    <None Include="Content\Scenes\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\Characters\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Animation tables PMNGInk bakes beside each sheet. Read as plain JSON, not through mgcb. -->
+  <ItemGroup>
+    <None Include="Content\Rigs\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- An embedded font's licence travels with the game: the SIL OFL asks for it beside the font. -->
+  <ItemGroup>
+    <None Include="Content\Fonts\*-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The licences of what the game is built with travel with it. -->
+  <ItemGroup>
+    <None Include="Licenses\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="app.manifest" />
+    <!-- Kept for reference only: the cue manifest AudioManager.cs was generated from. -->
+    <None Include="Content\Audio\GameAudio.xap" />
+  </ItemGroup>
+
+</Project>

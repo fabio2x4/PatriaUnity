@@ -1,0 +1,113 @@
+{
+ "Note": "Pig.cs's rig: each part's pivot (Origin) and where the next one hangs, in that part's own pixels (Density times the size seen); the legs jointed at KneeAt; its paces in px a second. Written by tools/ballpen/beasts.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    198,
+    264
+   ],
+   "HeadAt": [
+    318,
+    99
+   ],
+   "TailAt": [
+    33,
+    102
+   ],
+   "HindAt": [
+    84,
+    138
+   ],
+   "ForeAt": [
+    288,
+    156
+   ],
+   "FarHindAt": [
+    108,
+    138
+   ],
+   "FarForeAt": [
+    264,
+    156
+   ]
+  },
+  "Head": {
+   "Origin": [
+    66,
+    78
+   ],
+   "SnoutAt": [
+    234,
+    123
+   ],
+   "EarAt": [
+    90,
+    39
+   ],
+   "FarEarAt": [
+    75,
+    36
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    39,
+    75
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    42,
+    27
+   ]
+  },
+  "Foreleg": {
+   "Origin": [
+    51,
+    45
+   ],
+   "KneeAt": [
+    51,
+    105
+   ]
+  },
+  "ForeLow": {
+   "Origin": [
+    33,
+    24
+   ],
+   "FootAt": [
+    36,
+    72
+   ]
+  },
+  "Hindleg": {
+   "Origin": [
+    63,
+    48
+   ],
+   "KneeAt": [
+    45,
+    120
+   ]
+  },
+  "HindLow": {
+   "Origin": [
+    33,
+    24
+   ],
+   "FootAt": [
+    42,
+    78
+   ]
+  }
+ },
+ "Walk": 34,
+ "Trot": 130,
+ "Charge": 300,
+ "Knockback": 460,
+ "KnockUp": 230,
+ "Density": 3.25,
+ "Long": 118,
+ "Tall": 59
+}

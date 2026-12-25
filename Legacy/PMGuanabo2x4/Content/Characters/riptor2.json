@@ -1,0 +1,21 @@
+{
+  "TextureName": "Riptor2",
+  "FrameSize": [
+    90,
+    130
+  ],
+  "SheetSize": [
+    0,
+    1
+  ],
+  "Scale": 1.5,
+  "Intent": "EvolvedFoe",
+  "MillisecondsPerFrame": 90,
+  "TakeHitCueName": "Growl05",
+  "JumpCueName": "Growl07",
+  "AttackCueName": "ThrowFire3",
+  "DieCueName": "Growl03",
+  "ThrowLowCueName": "Growl02",
+  "ActionCueName": "",
+  "MaxBlood": 50
+}

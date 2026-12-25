@@ -1,0 +1,49 @@
+{
+ "Note": "Written by tools/drawings/beecat.py; cell pixels from a cell's top left. Layers draw in order over one another.",
+ "Cell": [
+  747,
+  895
+ ],
+ "Layers": [
+  {
+   "Name": "Body",
+   "Texture": "BeeCatBody",
+   "Columns": 4,
+   "Frames": 12,
+   "Clock": "Legs"
+  },
+  {
+   "Name": "Wings",
+   "Texture": "BeeCatWings",
+   "Columns": 4,
+   "Frames": 8,
+   "Clock": "Wings"
+  }
+ ],
+ "Centre": [
+  483.2,
+  475.6
+ ],
+ "Mouth": [
+  711.5,
+  483.2
+ ],
+ "Sting": [
+  144.6,
+  749.5
+ ],
+ "Body": [
+  121.7,
+  312.0,
+  601.2,
+  437.5
+ ],
+ "Wings": {
+  "Hover": 9.0,
+  "Dash": 16.0
+ },
+ "Legs": {
+  "Hover": 0.55,
+  "Dash": 0.8
+ }
+}

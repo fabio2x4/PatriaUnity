@@ -1,0 +1,154 @@
+{
+ "Note": "The horse rig: each part's pivot (Origin) and where the next one hangs, in that part's own pixels; the legs jointed at KneeAt; the gait in px a second; Saddled, it wears the saddle standing too. Written by tools/ballpen/animals.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    84,
+    140
+   ],
+   "NeckAt": [
+    136,
+    40
+   ],
+   "TailAt": [
+    12,
+    16
+   ],
+   "HindAt": [
+    30,
+    50
+   ],
+   "ForeAt": [
+    140,
+    58
+   ],
+   "FarHindAt": [
+    38,
+    48
+   ],
+   "FarForeAt": [
+    132,
+    56
+   ],
+   "SaddleAt": [
+    90,
+    13
+   ]
+  },
+  "Neck": {
+   "Origin": [
+    18,
+    76
+   ],
+   "HeadAt": [
+    60,
+    12
+   ]
+  },
+  "Head": {
+   "Origin": [
+    10,
+    10
+   ],
+   "EarAt": [
+    12,
+    5
+   ],
+   "FarEarAt": [
+    16,
+    4
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    6,
+    20
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    22,
+    4
+   ]
+  },
+  "Foreleg": {
+   "Origin": [
+    13,
+    4
+   ],
+   "KneeAt": [
+    12,
+    44
+   ]
+  },
+  "ForeLow": {
+   "Origin": [
+    9,
+    3
+   ],
+   "FootAt": [
+    10,
+    45
+   ]
+  },
+  "Hindleg": {
+   "Origin": [
+    20,
+    4
+   ],
+   "KneeAt": [
+    10,
+    48
+   ]
+  },
+  "HindLow": {
+   "Origin": [
+    8,
+    3
+   ],
+   "FootAt": [
+    11,
+    49
+   ]
+  },
+  "Saddle": {
+   "Origin": [
+    34,
+    39
+   ],
+   "BarAt": [
+    44,
+    68
+   ],
+   "HangAt": [
+    44,
+    90
+   ]
+  },
+  "Stirrup": {
+   "Origin": [
+    14,
+    7
+   ],
+   "TreadAt": [
+    14,
+    22
+   ]
+  }
+ },
+ "Walk": 62,
+ "Run": 380,
+ "Flee": 560,
+ "Graze": 1.75,
+ "GrazeHead": 0.0,
+ "ForeFold": 1.0,
+ "HindFold": 0.7,
+ "Scale": 1.1,
+ "Saddle": [
+  6,
+  -150
+ ],
+ "SaddlePicture": "BP1517SADDLE",
+ "StirrupPicture": "BP1518STIRRUP",
+ "Saddled": 0
+}

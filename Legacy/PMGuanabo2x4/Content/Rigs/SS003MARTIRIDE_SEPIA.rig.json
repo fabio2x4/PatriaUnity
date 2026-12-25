@@ -1,0 +1,18 @@
+{
+ "Note": "Marti astride: his hip in the picture's pixels, drawn Density times the size seen, as his sheet is; Far is his far leg, drawn behind the horse; Hand where the reins are held; Foot the ball of his near foot, in the stirrup. Written by tools/sprites/rider.py.",
+ "Hip": [
+  106,
+  232
+ ],
+ "Hand": [
+  221.3,
+  166.3
+ ],
+ "Foot": [
+  197.2,
+  450
+ ],
+ "Density": 3,
+ "Tall": 1.2,
+ "Far": "SS003MARTIRIDEFAR_SEPIA"
+}

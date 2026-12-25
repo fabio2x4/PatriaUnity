@@ -1,0 +1,96 @@
+{
+ "Note": "The ox rig: each part's pivot (Origin) and where the next one hangs, in that part's own pixels. Written by tools/ballpen/countryside.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    138,
+    206
+   ],
+   "NeckAt": [
+    214,
+    80
+   ],
+   "TailAt": [
+    44,
+    66
+   ]
+  },
+  "Neck": {
+   "Origin": [
+    34,
+    50
+   ],
+   "HeadAt": [
+    82,
+    42
+   ]
+  },
+  "Head": {
+   "Origin": [
+    13,
+    26
+   ],
+   "EarAt": [
+    23,
+    25
+   ],
+   "FarEarAt": [
+    20,
+    21
+   ],
+   "EyeAt": [
+    33,
+    29
+   ],
+   "JawAt": [
+    40,
+    56
+   ],
+   "YokeAt": [
+    21,
+    17
+   ]
+  },
+  "Jaw": {
+   "Origin": [
+    3,
+    5
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    27,
+    7
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    10,
+    4
+   ],
+   "TipAt": [
+    10,
+    82
+   ]
+  },
+  "Switch": {
+   "Origin": [
+    14,
+    3
+   ]
+  },
+  "Lid": {
+   "Origin": [
+    5,
+    3
+   ]
+  },
+  "Yoke": {
+   "Origin": [
+    17,
+    14
+   ]
+  }
+ },
+ "Yoke": "BP404OXYOKE"
+}

@@ -1,0 +1,713 @@
+{
+  "LevelContentLocation": "0003",
+  "LevelName": "Iapetus",
+  "Chapter": {
+    "Place": "Iapetus",
+    "SignatureInk": "rojo",
+    "CardSeconds": 2.6,
+    "IsFinal": true
+  },
+  "CueName": "DK2Lava",
+  "BackGroundList": [
+    {
+      "ScrollRate": 0.25,
+      "TexturesNames": [
+        "Layer0_0",
+        "Layer0_1"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false
+    },
+    {
+      "ScrollRate": 0.5,
+      "TexturesNames": [
+        "Layer1_0",
+        "Layer1_1"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false
+    },
+    {
+      "ScrollRate": 0.7,
+      "TexturesNames": [
+        "Layer2_0",
+        "Layer2_1"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false
+    },
+    {
+      "ScrollRate": 0.9,
+      "TexturesNames": [
+        "LayerCld_0",
+        "LayerCld_1",
+        "LayerCld_2",
+        "LayerCld_3"
+      ],
+      "Type": "Top",
+      "Scale": 0,
+      "StretchToDesignWidth": false
+    },
+    {
+      "ScrollRate": 0.96,
+      "TexturesNames": [
+        "Layer4_0",
+        "Layer4_1",
+        "Layer4_2"
+      ],
+      "Type": "Bottom",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Below": 51
+    },
+    {
+      "ScrollRate": 0.99,
+      "TexturesNames": [
+        "Layer5_0",
+        "Layer5_1",
+        "Layer5_2"
+      ],
+      "Type": "Bottom",
+      "Scale": 0,
+      "StretchToDesignWidth": false,
+      "Below": 132
+    }
+  ],
+  "WorldSprites": [
+    {
+      "SheetSize": [
+        4,
+        1
+      ],
+      "FrameSize": [
+        50,
+        57
+      ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP003DKB",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        50,
+        50
+      ],
+      "MillisecondsPerFrame": 0,
+      "Positions": [],
+      "TextureName": "ESP008DK",
+      "Scale": 0.49,
+      "Intent": "Neutral"
+    },
+    {
+      "Character": "riptor",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          1500,
+          400
+        ]
+      ],
+      "TextureName": "Riptor",
+      "Scale": 1.3,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "Character": "riptor",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [],
+      "TextureName": "Riptor",
+      "Scale": 1.3,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "Character": "riptor2",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          9052,
+          333
+        ],
+        [
+          9757,
+          353
+        ]
+      ],
+      "TextureName": "Riptor2",
+      "Scale": 1.5,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "Character": "riptor3",
+      "SheetSize": [
+        0,
+        1
+      ],
+      "FrameSize": [
+        90,
+        130
+      ],
+      "CollisionCueName": "Growl05",
+      "MillisecondsPerFrame": 90,
+      "Positions": [
+        [
+          6300,
+          600
+        ],
+        [
+          6500,
+          600
+        ],
+        [
+          6700,
+          600
+        ]
+      ],
+      "TextureName": "Riptor3",
+      "Scale": 0.9,
+      "Intent": "EvolvedFoe"
+    },
+    {
+      "SheetSize": [
+        8,
+        1
+      ],
+      "FrameSize": [
+        110,
+        135
+      ],
+      "CollisionCueName": "HT013MKMOT",
+      "MillisecondsPerFrame": 133,
+      "Positions": [
+        [
+          3655,
+          414
+        ]
+      ],
+      "TextureName": "ESP002MK",
+      "Scale": 1.3,
+      "Intent": "Foe"
+    }
+  ],
+  "WorldObjects": [
+    {
+      "kind": "sloped",
+      "Position": [
+        30,
+        323
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              14,
+              20
+            ],
+            [
+              76,
+              26
+            ],
+            [
+              247,
+              87
+            ],
+            [
+              441,
+              184
+            ],
+            [
+              735,
+              327
+            ],
+            [
+              855,
+              375
+            ],
+            [
+              982,
+              405
+            ],
+            [
+              1143,
+              399
+            ],
+            [
+              1335,
+              382
+            ],
+            [
+              1513,
+              341
+            ],
+            [
+              1629,
+              272
+            ],
+            [
+              1719,
+              215
+            ],
+            [
+              1805,
+              228
+            ],
+            [
+              1903,
+              179
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS12",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        11400,
+        509
+      ],
+      "TextureName": "GR004",
+      "Scale": 0.5,
+      "Intent": "Still"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        11600,
+        630
+      ],
+      "TextureName": "GR004",
+      "Scale": 0.5,
+      "Intent": "Still"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        0,
+        33
+      ],
+      "Position": [
+        1953,
+        721
+      ],
+      "DisplacementTo": [
+        2000,
+        521
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR006",
+      "Scale": 0.49,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        1914,
+        482
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              300,
+              90
+            ],
+            [
+              582,
+              210
+            ],
+            [
+              684,
+              219
+            ],
+            [
+              954,
+              158
+            ],
+            [
+              1372,
+              113
+            ],
+            [
+              1859,
+              92
+            ],
+            [
+              2387,
+              92
+            ],
+            [
+              2827,
+              108
+            ],
+            [
+              3289,
+              142
+            ],
+            [
+              3576,
+              192
+            ],
+            [
+              3759,
+              228
+            ],
+            [
+              3887,
+              264
+            ],
+            [
+              3903,
+              305
+            ],
+            [
+              3966,
+              320
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS16",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "still",
+      "Position": [
+        6032,
+        712
+      ],
+      "TextureName": "GR001",
+      "Scale": 1,
+      "Intent": "Still"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        8100,
+        163
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              117,
+              612
+            ],
+            [
+              335,
+              534
+            ],
+            [
+              638,
+              393
+            ],
+            [
+              856,
+              331
+            ],
+            [
+              1176,
+              311
+            ],
+            [
+              1496,
+              337
+            ],
+            [
+              1772,
+              350
+            ],
+            [
+              2086,
+              434
+            ],
+            [
+              2394,
+              519
+            ],
+            [
+              2645,
+              573
+            ],
+            [
+              2755,
+              571
+            ],
+            [
+              2883,
+              538
+            ],
+            [
+              3047,
+              421
+            ],
+            [
+              3159,
+              350
+            ],
+            [
+              3207,
+              367
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS14",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        11500,
+        370
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              68,
+              383
+            ],
+            [
+              234,
+              391
+            ],
+            [
+              439,
+              394
+            ],
+            [
+              517,
+              387
+            ],
+            [
+              702,
+              309
+            ],
+            [
+              871,
+              175
+            ],
+            [
+              1093,
+              79
+            ],
+            [
+              1353,
+              43
+            ],
+            [
+              1665,
+              46
+            ],
+            [
+              1938,
+              124
+            ],
+            [
+              2104,
+              214
+            ],
+            [
+              2215,
+              235
+            ],
+            [
+              2333,
+              297
+            ],
+            [
+              2468,
+              367
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS17",
+      "Scale": 1,
+      "Intent": "Sloped"
+    },
+    {
+      "kind": "moving",
+      "Speed": [
+        0,
+        33
+      ],
+      "Position": [
+        14100,
+        721
+      ],
+      "DisplacementTo": [
+        14100,
+        521
+      ],
+      "ActiveForMotion": true,
+      "TextureName": "GR007",
+      "Scale": 0.82,
+      "Intent": "Moving"
+    },
+    {
+      "kind": "sloped",
+      "Position": [
+        14300,
+        90
+      ],
+      "Surfaces": [
+        {
+          "Vertices": [
+            [
+              32,
+              382
+            ],
+            [
+              124,
+              391
+            ],
+            [
+              363,
+              592
+            ],
+            [
+              484,
+              614
+            ],
+            [
+              1117,
+              365
+            ],
+            [
+              1293,
+              375
+            ],
+            [
+              1579,
+              470
+            ],
+            [
+              1818,
+              584
+            ],
+            [
+              1950,
+              679
+            ]
+          ]
+        },
+        {
+          "Vertices": [
+            [
+              1725,
+              430
+            ],
+            [
+              2189,
+              288
+            ],
+            [
+              2590,
+              314
+            ],
+            [
+              2995,
+              446
+            ],
+            [
+              3097,
+              517
+            ],
+            [
+              3387,
+              665
+            ]
+          ]
+        }
+      ],
+      "TextureName": "GRS19",
+      "Scale": 1,
+      "Intent": "Sloped"
+    }
+  ],
+  "LevelActors": [
+    {
+      "SheetSize": [
+        10,
+        2
+      ],
+      "FrameSize": [
+        52,
+        101
+      ],
+      "CollisionCueName": "",
+      "MillisecondsPerFrame": 189,
+      "Positions": [
+        [
+          7549,
+          571
+        ]
+      ],
+      "TextureName": "SP006ND",
+      "Scale": 1.7,
+      "Intent": "Friend"
+    },
+    {
+      "SheetSize": [
+        6,
+        1
+      ],
+      "FrameSize": [
+        46,
+        97
+      ],
+      "CollisionCueName": "",
+      "MillisecondsPerFrame": 120,
+      "Positions": [
+        [
+          17600,
+          582
+        ]
+      ],
+      "TextureName": "SP008ORCH",
+      "Scale": 1.5,
+      "Intent": "Friend"
+    }
+  ]
+}

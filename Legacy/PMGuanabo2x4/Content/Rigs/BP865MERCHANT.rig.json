@@ -1,0 +1,84 @@
+{
+ "Note": "Each part's pivot (Origin) and where the next one hangs, in that part's own pixels. Written by tools/ballpen/square.py.",
+ "Parts": {
+  "Legs": {
+   "Origin": [
+    50,
+    194
+   ],
+   "HipAt": [
+    46,
+    20
+   ]
+  },
+  "Torso": {
+   "Origin": [
+    38,
+    110
+   ],
+   "NeckAt": [
+    42,
+    16
+   ],
+   "ShoulderAt": [
+    42,
+    30
+   ],
+   "FarShoulderAt": [
+    28,
+    28
+   ]
+  },
+  "Head": {
+   "Origin": [
+    44,
+    114
+   ]
+  },
+  "Arm": {
+   "Origin": [
+    17.0,
+    10
+   ],
+   "ElbowAt": [
+    17.0,
+    72
+   ]
+  },
+  "Forearm": {
+   "Origin": [
+    17.0,
+    8
+   ],
+   "HandAt": [
+    17.0,
+    86
+   ]
+  },
+  "Cane": {
+   "Origin": [
+    8.0,
+    168
+   ],
+   "KnobAt": [
+    8.0,
+    9
+   ]
+  }
+ },
+ "Rest": {
+  "Upper": 0.06,
+  "Fore": -0.22,
+  "FarUpper": -0.2,
+  "FarFore": -0.72,
+  "Lean": 0.0,
+  "ForeLen": 1.0,
+  "FarForeLen": 1.0
+ },
+ "Nod": 1.0,
+ "Cane": "BP870CANE",
+ "CaneTip": [
+  40,
+  0
+ ]
+}

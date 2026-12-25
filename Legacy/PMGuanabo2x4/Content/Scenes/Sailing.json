@@ -1,0 +1,12 @@
+{
+  "Note": "The sea leg, 1 to 6 April 1895, between L1 and L2: the schooner Brothers out of Montecristi. The lines are the record's (PATRIA.md, the history notes), not the diary's: the crew would not go on at Gran Inagua, and the Nordstrand carried the six to Cabo Haitiano.",
+  "Picture": "Sailing",
+  "Seconds": 17.0,
+  "FadeIn": 1.5,
+  "FadeOut": 1.5,
+  "Beats": [
+    { "At": 1.5, "Caption": "1 de abril. Salimos de Montecristi en la goleta Brothers.", "Seconds": 4.5 },
+    { "At": 6.5, "Caption": "En Gran Inagua la tripulación se niega a seguir.", "Seconds": 4.5 },
+    { "At": 11.5, "Caption": "El vapor frutero Nordstrand nos lleva a Cabo Haitiano.", "Seconds": 4.5 }
+  ]
+}

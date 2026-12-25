@@ -1,0 +1,45 @@
+{
+  "Note": "What goes in el jolongo, Martí's cloth bag, and the diary pages found on the way. Id is English and is what level files name; Name, Line and Text are what the player reads. Pages marked Verify are from memory of the diaries and are checked against a printed edition in Milestone 5.",
+
+  "Items": [
+    { "Id": "backpack",  "Name": "El jolongo",               "Line": "Un saco de tela al hombro. Lo que se lleva, se lleva aquí.", "Icon": "PR084JOLONGO" },
+    { "Id": "rope",      "Name": "La soga",                  "Line": "Se ata a un gancho y aguanta su peso.",                        "Icon": "PR086ROPE" },
+    { "Id": "lantern",   "Name": "El farol",                 "Line": "Luz para lo oscuro.",                                          "Icon": "PR087LANTERN" },
+    { "Id": "map",       "Name": "El mapa",                  "Line": "El camino hasta el Cabo, a lápiz.",                            "Icon": "BP362MAP" },
+    { "Id": "compass",   "Name": "La brújula",               "Line": "Rumbos equivocados. Fijamos rumbo.",                           "Icon": "PR088COMPASS" },
+    { "Id": "oar",       "Name": "El remo de proa",          "Line": "Sirve de palanca, en tierra.",                                 "Icon": "PR089OAR" },
+    { "Id": "revolver",  "Name": "El revólver",              "Line": "Nos ceñimos los revólveres.",                                  "Icon": "PR090REVOLVER" },
+    { "Id": "machete",   "Name": "El machete",               "Line": "Del 68. Lo dejaron en el campamento.",                         "Icon": "" },
+    { "Id": "goad",      "Name": "La aguijada",              "Line": "La vara del boyero. Alcanza lo alto.",                          "Icon": "" },
+    { "Id": "torch",     "Name": "Antorcha de cardona",      "Line": "Se enciende en un fuego. Arde un rato.",                        "Icon": "", "Spent": true, "Most": 3 },
+    { "Id": "flowers",   "Name": "Un ramo de flores",        "Line": "Se lo tiraron desde un balcón de O'Reilly.",                    "Icon": "BP1264BOUQUET" },
+    { "Id": "ramo",      "Name": "El ramo",                  "Line": "Flores de los canteros de la Quinta, para la ceiba.",           "Icon": "BP1324RAMO" },
+    { "Id": "orange",    "Name": "Naranja agria",            "Line": "El puerco se lleva la naranja.",                                "Icon": "", "Spent": true, "Most": 3, "Hand": "orange" },
+    { "Id": "mango",     "Name": "Mango",                    "Line": "Caídos con la lluvia, bajo los mangos de Baraguá.",            "Icon": "BP1522MANGOFRUIT", "Spent": true, "Most": 3, "Hand": "mango" }
+  ],
+
+  "Pages": [
+    { "Id": "sea-sang",  "Chapter": "L1",  "Date": "marzo de 1895",       "Text": "El mar cantaba.", "Verify": true },
+    { "Id": "trees",     "Chapter": "L1",  "Date": "enero de 1891",       "Text": "¡Los árboles se han de poner en fila, para que no pase el gigante de las siete leguas!", "Verify": true },
+    { "Id": "departure", "Chapter": "L2",  "Date": "9 de abril de 1895",  "Text": "Lola, jolongo, llorando en el balcón. Nos embarcamos." },
+    { "Id": "boat-over", "Chapter": "L3",  "Date": "11 de abril de 1895", "Text": "Viramos el bote, y el garrafón de agua." },
+    { "Id": "noise",     "Chapter": "L3",  "Date": "11 de abril de 1895", "Text": "Oímos ruido, y preparamos, cerca de una cerca." },
+    { "Id": "waited",    "Chapter": "L4",  "Date": "12 de abril de 1895", "Text": "En el monte claro, esperamos, desde las 9, hasta las 2." },
+    { "Id": "alarm",     "Chapter": "L4",  "Date": "13 de abril de 1895", "Text": "Silbidos y relinchos: saltamos: apuntamos." },
+    { "Id": "climbing",  "Chapter": "L5",  "Date": "14 de abril de 1895", "Text": "Loma arriba. Subir lomas hermana hombres." },
+    { "Id": "yaguas",    "Chapter": "L5",  "Date": "14 de abril de 1895", "Text": "Lo primero fue coger yaguas, tenderlas por el suelo." },
+    {"Id": "sacrificio", "Chapter": "L14", "Date": "13 de septiembre de 1892", "Text": "Yo ofrezco a Vd., sin temor de negativa, este nuevo trabajo, hoy que no tengo más remuneración que brindarle que el placer del sacrificio y la ingratitud probable de los hombres.", "Verify": true},
+    { "Id": "carino",    "Chapter": "L11", "Date": "16 de mayo de 1895", "Text": "El cubano quiere cariño, y no despotismo." },
+    {"Id": "torn", "Chapter": "L9", "Date": "6 de mayo de 1895", "Text": "Faltan en el manuscrito las hojas del 6 de mayo."},
+    {"Id": "campamento", "Chapter": "L13", "Date": "20 de octubre de 1884", "Text": "Un pueblo no se funda, General, como se manda un campamento."}
+  ],
+
+  "Held": [
+    { "Id": "stone",  "Knocks": true },
+    { "Id": "orange", "Knocks": true, "Tint": "#E08A1E", "Throw": 0.85 },
+    { "Id": "mango", "Knocks": true, "Texture": "BP1522MANGOFRUIT", "Throw": 0.85 },
+    { "Id": "fire",   "Carry": "High", "Texture": "BP593TORCHLIT", "Flame": 34, "FlameAt": [15, 24], "Tilt": 16, "GlowColor": "#FFA854", "Burns": 50, "Glow": 260, "Throw": 0.7 },
+    { "Id": "torch", "Carry": "High", "Texture": "BP599TORCHHELD", "Tilt": 16, "Throw": 0.5 },
+    { "Id": "leaves", "Carry": "Arms", "Grip": [30, 34], "Texture": "BP592ARMFUL", "Throw": 0.3 }
+  ]
+}

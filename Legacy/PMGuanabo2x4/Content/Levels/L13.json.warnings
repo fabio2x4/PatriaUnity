@@ -1,0 +1,25 @@
+WorldObjects[0] BP1117EARTHHVA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[0] BP1117EARTHHVA surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[1] BP1120EARTHHVB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[1] BP1120EARTHHVB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[2] BP1123EARTHHVC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP1123EARTHHVC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP1126EARTHHVD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP1126EARTHHVD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP1129EARTHHVE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP1129EARTHHVE surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP1132EARTHHVF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP1132EARTHHVF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP1135EARTHHVG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP1135EARTHHVG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[7] BP1138EARTHHVH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[7] BP1138EARTHHVH surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[8] BP1141EARTHHVI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[8] BP1141EARTHHVI surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[9] BP1144EARTHHVJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[9] BP1144EARTHHVJ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[10] BP1180EARTHHVK surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[10] BP1180EARTHHVK surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[11] BP1183EARTHHVL surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[11] BP1183EARTHHVL surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[98] HiddenUntil: nothing publishes "flowers.thrown"

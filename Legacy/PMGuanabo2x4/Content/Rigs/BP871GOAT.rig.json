@@ -1,0 +1,96 @@
+{
+ "Note": "The goat rig: each part's pivot (Origin) and where the next one hangs, in that part's own pixels; the gait in px a second. Written by tools/ballpen/animals.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    44,
+    63
+   ],
+   "NeckAt": [
+    70,
+    16
+   ],
+   "TailAt": [
+    8,
+    10
+   ],
+   "HindAt": [
+    17,
+    33
+   ],
+   "ForeAt": [
+    68,
+    33
+   ],
+   "FarHindAt": [
+    23,
+    31
+   ],
+   "FarForeAt": [
+    62,
+    31
+   ]
+  },
+  "Neck": {
+   "Origin": [
+    7,
+    27
+   ],
+   "HeadAt": [
+    29,
+    8
+   ]
+  },
+  "Head": {
+   "Origin": [
+    18,
+    18
+   ],
+   "EarAt": [
+    22,
+    22
+   ],
+   "FarEarAt": [
+    25,
+    20
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    19,
+    4
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    4,
+    2
+   ]
+  },
+  "Foreleg": {
+   "Origin": [
+    6,
+    3
+   ],
+   "FootAt": [
+    6,
+    33
+   ]
+  },
+  "Hindleg": {
+   "Origin": [
+    8,
+    3
+   ],
+   "FootAt": [
+    7,
+    33
+   ]
+  }
+ },
+ "Walk": 34,
+ "Run": 230,
+ "Flee": 420,
+ "Graze": 1.2,
+ "GrazeHead": -0.2
+}

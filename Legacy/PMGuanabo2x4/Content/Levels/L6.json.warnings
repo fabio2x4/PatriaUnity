@@ -1,0 +1,25 @@
+WorldObjects[0] BP1437EARTHPVA surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[0] BP1437EARTHPVA surface 0: segment 21 is vertical at X 1598; a height field cannot represent it
+WorldObjects[1] BP1440EARTHPVB surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[1] BP1440EARTHPVB surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[2] BP1443EARTHPVC surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[2] BP1443EARTHPVC surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[3] BP1446EARTHPVD surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[3] BP1446EARTHPVD surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[4] BP1449EARTHPVE surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[4] BP1449EARTHPVE surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[5] BP1452EARTHPVF surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[5] BP1452EARTHPVF surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[6] BP1455EARTHPVG surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[6] BP1455EARTHPVG surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[7] BP1458EARTHPVH surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[7] BP1458EARTHPVH surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[8] BP1461EARTHPVI surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[8] BP1461EARTHPVI surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[9] BP1464EARTHPVJ surface 0: segment 0 is vertical at X 2; a height field cannot represent it
+WorldObjects[9] BP1464EARTHPVJ surface 0: segment 17 is vertical at X 1598; a height field cannot represent it
+WorldObjects[98] BP1896NEST: BreakSignal is set but Toughness is 0 and there is no BreaksOn, BreaksUnder or BreaksOnLanding, so nothing can ever break it
+Reactions[5] On: nothing publishes "pavano.guao.1.cut"
+Reactions[7] On: nothing publishes "pavano.guao.2.cut"
+Reactions[9] On: nothing publishes "pavano.guao.3.cut"
+WorldObjects[98] BreakSignal: nothing subscribes to "climb nest.down"

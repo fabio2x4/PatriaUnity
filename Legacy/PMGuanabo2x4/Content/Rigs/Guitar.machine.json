@@ -1,0 +1,88 @@
+{
+ "Note": "Written by tools/drawings/animate.py; game pixels from the base's top left.",
+ "Base": "GuitarBase",
+ "Size": [
+  460,
+  1160
+ ],
+ "Patches": [
+  {
+   "Name": "Jaw",
+   "Texture": "GuitarJaw",
+   "At": [
+    180,
+    210
+   ],
+   "Cell": [
+    120,
+    110
+   ],
+   "Columns": 10,
+   "Frames": 10,
+   "Drive": "Jaw",
+   "Period": 1.0,
+   "Busy": 1.0,
+   "Gutter": 10
+  },
+  {
+   "Name": "CordsWest",
+   "Texture": "GuitarCordsWest",
+   "At": [
+    80,
+    160
+   ],
+   "Cell": [
+    100,
+    240
+   ],
+   "Columns": 16,
+   "Frames": 16,
+   "Drive": "Loop",
+   "Period": 2.6,
+   "Busy": 1.0,
+   "Gutter": 10
+  },
+  {
+   "Name": "CordsEast",
+   "Texture": "GuitarCordsEast",
+   "At": [
+    300,
+    160
+   ],
+   "Cell": [
+    100,
+    240
+   ],
+   "Columns": 16,
+   "Frames": 16,
+   "Drive": "Loop",
+   "Period": 3.1,
+   "Busy": 1.0,
+   "Gutter": 10
+  }
+ ],
+ "Parts": {},
+ "Foot": 1160,
+ "Haze": 0.0,
+ "Breath": {
+  "Shut": 5.0,
+  "Opening": 1.2,
+  "Open": 3.4,
+  "Closing": 1.4
+ },
+ "Molasses": {
+  "At": [
+   241.0,
+   267.0
+  ],
+  "Every": 0.03,
+  "Keep": 0.3,
+  "Jump": 0.45,
+  "MinHalf": 16,
+  "Spread": 1.4,
+  "MaxHalf": 150,
+  "Dries": 9.0,
+  "Width": 22,
+  "Lip": 34
+ }
+}

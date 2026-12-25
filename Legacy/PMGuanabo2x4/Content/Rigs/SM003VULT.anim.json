@@ -1,0 +1,7 @@
+{
+  "Sheet": "SM003VULT",
+  "FrameHeight": 92,
+  "Rows": [
+    { "State": "Walk", "FrameWidth": 65, "FrameLength": 11, "Loop": true }
+  ]
+}

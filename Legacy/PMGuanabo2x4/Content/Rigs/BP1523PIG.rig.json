@@ -1,0 +1,91 @@
+{
+ "Note": "The boar's rig (Pig.cs): each part's pivot (Origin) and where the next one hangs, in that part's own pixels (Density times the size seen); its paces in px a second. Written by tools/ballpen/baragua.py.",
+ "Parts": {
+  "Body": {
+   "Origin": [
+    174,
+    204
+   ],
+   "HeadAt": [
+    297,
+    57
+   ],
+   "TailAt": [
+    30,
+    66
+   ],
+   "HindAt": [
+    78,
+    111
+   ],
+   "ForeAt": [
+    270,
+    114
+   ],
+   "FarHindAt": [
+    99,
+    108
+   ],
+   "FarForeAt": [
+    249,
+    111
+   ]
+  },
+  "Head": {
+   "Origin": [
+    33,
+    54
+   ],
+   "SnoutAt": [
+    183,
+    102
+   ],
+   "EarAt": [
+    63,
+    24
+   ],
+   "FarEarAt": [
+    48,
+    21
+   ]
+  },
+  "Ear": {
+   "Origin": [
+    33,
+    66
+   ]
+  },
+  "Tail": {
+   "Origin": [
+    30,
+    18
+   ]
+  },
+  "Foreleg": {
+   "Origin": [
+    33,
+    24
+   ],
+   "FootAt": [
+    33,
+    114
+   ]
+  },
+  "Hindleg": {
+   "Origin": [
+    39,
+    24
+   ],
+   "FootAt": [
+    36,
+    117
+   ]
+  }
+ },
+ "Walk": 34,
+ "Trot": 130,
+ "Charge": 300,
+ "Knockback": 460,
+ "KnockUp": 230,
+ "Density": 3
+}

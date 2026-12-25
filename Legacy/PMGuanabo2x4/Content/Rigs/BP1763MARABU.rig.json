@@ -1,0 +1,110 @@
+{
+ "Note": "The marabú's rig for the Thicket creature: pivots in each part's pixels; the limbs fanned from the clump. Written by tools/ballpen/plants.py.",
+ "Parts": {
+  "BP1763MARABUA": {
+   "Origin": [
+    75,
+    326
+   ]
+  },
+  "BP1764MARABUB": {
+   "Origin": [
+    75,
+    326
+   ]
+  },
+  "BP1765MARABUC": {
+   "Origin": [
+    75,
+    326
+   ]
+  },
+  "BP1766MARABUROOT": {
+   "Origin": [
+    115.0,
+    74
+   ]
+  },
+  "BP1767MOUND": {
+   "Origin": [
+    90.0,
+    42
+   ]
+  }
+ },
+ "Root": "BP1766MARABUROOT",
+ "Mound": "BP1767MOUND",
+ "Limbs": 6,
+ "Leaf": "Sprig",
+ "Hits": 3,
+ "Wall": {
+  "W": 120,
+  "H": 330
+ },
+ "Limb0": "BP1763MARABUA",
+ "At0": {
+  "X": -40,
+  "Y": -34,
+  "Angle": -0.46,
+  "Scale": 0.88,
+  "Flip": 0,
+  "Parent": -1,
+  "TuckAngle": -1.2,
+  "TuckScale": 0.48
+ },
+ "Limb1": "BP1764MARABUB",
+ "At1": {
+  "X": -22,
+  "Y": -34,
+  "Angle": -0.24,
+  "Scale": 1.0,
+  "Flip": 1,
+  "Parent": -1,
+  "TuckAngle": -0.82,
+  "TuckScale": 0.42
+ },
+ "Limb2": "BP1765MARABUC",
+ "At2": {
+  "X": -6,
+  "Y": -34,
+  "Angle": -0.06,
+  "Scale": 1.05,
+  "Flip": 0,
+  "Parent": -1,
+  "TuckAngle": -0.38,
+  "TuckScale": 0.36
+ },
+ "Limb3": "BP1763MARABUA",
+ "At3": {
+  "X": 8,
+  "Y": -34,
+  "Angle": 0.1,
+  "Scale": 1.02,
+  "Flip": 1,
+  "Parent": -1,
+  "TuckAngle": 0.42,
+  "TuckScale": 0.36
+ },
+ "Limb4": "BP1764MARABUB",
+ "At4": {
+  "X": 24,
+  "Y": -34,
+  "Angle": 0.28,
+  "Scale": 0.96,
+  "Flip": 0,
+  "Parent": -1,
+  "TuckAngle": 0.86,
+  "TuckScale": 0.42
+ },
+ "Limb5": "BP1765MARABUC",
+ "At5": {
+  "X": 40,
+  "Y": -34,
+  "Angle": 0.48,
+  "Scale": 0.86,
+  "Flip": 1,
+  "Parent": -1,
+  "TuckAngle": 1.22,
+  "TuckScale": 0.48
+ }
+}

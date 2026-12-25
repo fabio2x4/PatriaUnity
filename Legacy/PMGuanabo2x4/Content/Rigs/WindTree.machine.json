@@ -1,0 +1,31 @@
+{
+ "Note": "Written by tools/drawings/animate.py; game pixels from the base's top left.",
+ "Base": "WindTreeBase",
+ "Size": [
+  640,
+  590
+ ],
+ "Patches": [
+  {
+   "Name": "Crown",
+   "Texture": "WindTreeCrown",
+   "At": [
+    0,
+    0
+   ],
+   "Cell": [
+    640,
+    430
+   ],
+   "Columns": 6,
+   "Frames": 24,
+   "Drive": "Loop",
+   "Period": 4.2,
+   "Busy": 1.0,
+   "Gutter": 10
+  }
+ ],
+ "Parts": {},
+ "Foot": 590,
+ "Haze": 0
+}
