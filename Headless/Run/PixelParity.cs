@@ -42,9 +42,9 @@ namespace Patria.Headless
                 //--- The decoded copy the player loads instead must give back these very pixels.
                 string pix = Path.Combine(Path.GetTempPath(), "patria_parity.pix");
                 Patria.Xna.PictureCache.Write(pix, png, true, image);
-                Patria.Xna.Png.Image again = Patria.Xna.PictureCache.Read(pix, png, true, true);
+                Patria.Xna.PictureCache.Stored again = Patria.Xna.PictureCache.Open(pix, png, true, true);
 
-                if (again == null || again.Width != image.Width || again.Height != image.Height || !again.Pixels.AsSpan().SequenceEqual(image.Pixels))
+                if (again == null || again.Width != image.Width || again.Height != image.Height || !SameRead(again, image))
                 {
                     Console.WriteLine("CACHE " + relative);
                     cacheWrong++;
@@ -113,6 +113,33 @@ namespace Patria.Headless
             Console.WriteLine(same + " the same, " + differ + " differ, " + absent + " with no xnb");
             Console.WriteLine("picture cache: " + cacheWrong + " wrong, " + (cached / (1024 * 1024)) + " MB");
             return differ == 0 && cacheWrong == 0 ? 0 : 1;
+        }
+
+        /// <summary>The stored copy read whole, and in the rectangles the game asks for: a column, some rows, a frame of a sheet.</summary>
+        private static bool SameRead(Patria.Xna.PictureCache.Stored stored, Patria.Xna.Png.Image image)
+        {
+            int w = image.Width, h = image.Height;
+            var rects = new[]
+            {
+                new Rectangle(0, 0, w, h), new Rectangle(0, 0, 1, h), new Rectangle(w - 1, 0, 1, h), new Rectangle(0, h / 3, w, (h + 2) / 3),
+                new Rectangle(w / 4, h / 4, (w + 1) / 2, (h + 1) / 2),
+            };
+
+            foreach (Rectangle r in rects)
+            {
+                var got = new Color[r.Width * r.Height];
+                stored.Read(r, got);
+
+                for (int y = 0; y < r.Height; y++)
+                {
+                    if (!got.AsSpan(y * r.Width, r.Width).SequenceEqual(image.Pixels.AsSpan(((r.Y + y) * w) + r.X, r.Width)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         private static (int, int, int, byte[]) ReadXnb(string path)

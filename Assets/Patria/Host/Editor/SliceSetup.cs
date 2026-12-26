@@ -8,6 +8,7 @@ namespace Patria.Host.Editor
     /// <summary>
     /// Makes the slice's scene and settings, and builds the Windows player. Menu Patria, or in batch mode:
     /// Unity.exe -batchmode -quit -projectPath D:\source\repos\PatriaUnity -executeMethod Patria.Host.Editor.SliceSetup.BuildWindows
+    /// With -player NAME it goes to Build/NAME, beside a Build/Windows that is being played or measured against.
     /// </summary>
     public static class SliceSetup
     {
@@ -64,17 +65,20 @@ namespace Patria.Host.Editor
             }
 
             HideSplash();
+            string[] args = System.Environment.GetCommandLineArgs();
+            int named = System.Array.IndexOf(args, "-player");
+            string folder = "Build/" + (named >= 0 && named + 1 < args.Length ? args[named + 1] : "Windows");
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
-                locationPathName = "Build/Windows/Patria.exe",
+                locationPathName = folder + "/Patria.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None,
             };
             var report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded)
             {
-                ShipPictures("Build/Windows/Patria_Data/StreamingAssets/Pictures");
+                ShipPictures(folder + "/Patria_Data/StreamingAssets/Pictures");
             }
 
             Debug.Log("[Patria] build " + report.summary.result + ", " + report.summary.totalSize / (1024 * 1024) + " MB, " + report.summary.totalErrors + " errors");
@@ -103,6 +107,7 @@ namespace Patria.Host.Editor
             Patria.Xna.Backend.PictureCacheGrows = true;
             int count = Microsoft.Xna.Framework.Content.ContentManager.CachePictures();
             FileUtil.ReplaceDirectory(cache, into);
+            count += Nave3D.Ship(Patria.Xna.Backend.ContentRoot, into);
             Debug.Log("[Patria] " + count + " pictures decoded for the player in " + took.ElapsedMilliseconds + " ms");
         }
 

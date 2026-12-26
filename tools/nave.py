@@ -1,0 +1,427 @@
+"""The nave of L2's church in 3D (PLAN.md Step 2, "The nave"): its surfaces drawn flat in the church's own pen, and where they stand.
+
+The far wall is an arcade into the dark side aisle with a high window over each arch, as the flat layer it replaces (backdrop_l2.church_wall)
+had it, in church.py's old coral stone; its openings are cut clean through, so the aisle and the night sky show behind it by the lens
+alone. Over it the wooden ceiling: a slope of rafters and boards, and tie-beams in pairs across. The column is church.py's own BP794, printed
+finer. Every surface is drawn by daylight; the dark and the moon are the shaders' (Host/Nave3D.cs), so the ink stays black.
+
+    py -3 -I tools/nave.py [picture ...]
+writes Assets/StreamingAssets/Content/Church/Nave/*.png, moon.png (what of the far wall lets the moon through) and Church/nave.json.
+Units are world pixels: X the world's, Y down, Z toward the eye with his line at 0. A picture has PRINT pixels to each.
+"""
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+CHURCH = ROOT / "Assets" / "StreamingAssets" / "Content" / "Church"
+OUT = CHURCH / "Nave"
+SCRATCH = ROOT / "Build" / "nave"
+sys.path.insert(0, str(ROOT / "Legacy" / "tools" / "ballpen"))
+import church  # noqa: E402
+import build  # noqa: E402
+from church import op, box, boxd, r1, stain, chunk, plank, thread, film  # noqa: E402
+from countryside import plain  # noqa: E402
+from ingenio import brick_patch  # noqa: E402
+
+PRINT, SUPER = 2, 4
+
+#--- The room. The arcade stands where the floor's drawn far edge is (70 over his line) for an eye EYE over the floor, as the plan's camera has it.
+GROUND, DISTANCE, EYE = 660.0, 1600.0, 254.0
+FLOOR_FAR = 70.0
+WALL_Z = -round(DISTANCE * FLOOR_FAR / (EYE - FLOOR_FAR), 1)
+WALL_THICK = 96.0
+AISLE_Z = -1080.0
+CORNICE = -40.0             # the wall-plate: the ceiling starts there
+RIDGE, RIDGE_Z = -611.0, -150.0
+WEST, EAST = 9550.0, 18460.0
+
+#--- The bays: a pier, then the arch and the window over it.
+BAY, FIRST, BAYS = 640, 9455, 14
+PIER = 150
+MID = PIER + (BAY - PIER) / 2
+ARCH = (PIER + 26, BAY - 26, 432, 236)     # its sides, where it springs, its crown
+WINDOW = (MID - 76, MID + 76, 62, -14, 200)  # its sides, where it springs, its crown, its sill
+H = int(GROUND - CORNICE)
+#--- Which bays let the moon in: o open, b broken through, h its shutter half off; s shuttered. The pool falls 0.4 * 609 east of its window,
+#--- where the flat nave's shafts landed; further aslant, his shadow closed up into one more window bar.
+MOON = (0.4, 0.8, 1.0)
+PLAN = "osooshsbbbosos"
+
+
+def y(world):
+    """A world y in a bay's picture."""
+    return world - CORNICE
+
+
+def arch(x0, x1, spring, crown, foot, n=22):
+    r = (x1 - x0) / 2
+    return [[x0, y(foot)]] + [r1([x0 + r - math.cos(t) * r, y(spring) - math.sin(t) * (spring - crown)]) for t in np.linspace(0, math.pi, n)] + [[x1, y(foot)]]
+
+
+def door():
+    return arch(ARCH[0], ARCH[1], ARCH[2], ARCH[3], GROUND + 4)
+
+
+def window():
+    return arch(WINDOW[0], WINDOW[1], WINDOW[2], WINDOW[3], WINDOW[4])
+
+
+def grown(points, by):
+    """An opening's line moved out from its middle by so much, for the ring of stones round it."""
+    p = np.asarray(points, float)
+    c = np.array([(p[:, 0].min() + p[:, 0].max()) / 2, p[:, 1].max()])
+    out = []
+    for q in p:
+        d = q - c
+        n = np.hypot(*d)
+        out.append(r1(q + d / max(1e-6, n) * by) if q[1] < p[:, 1].max() - 1 else r1([q[0] + math.copysign(by, d[0]), q[1]]))
+    return out
+
+
+def drawn(name, card, size):
+    """A card of church.py's kind drawn PRINT pixels to a unit, a multiple of 4 each way: the player packs it in blocks."""
+    doc = {k: v for k, v in plain(card).items() if k not in ("Size", "Print")}
+    doc.update({"Size": card["Size"], "Print": [math.ceil(q * PRINT / 4) * 4 for q in size], "Supersample": SUPER if card["Size"][0] == size[0] else 2})
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    (SCRATCH / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+    return build.draw(name, str(SCRATCH))
+
+
+def cut(image, polygons):
+    """The picture with those shapes, in units, cut clean out of it."""
+    s = 4
+    mask = Image.new("L", (image.width * s // 2, image.height * s // 2), 255)
+    d = ImageDraw.Draw(mask)
+    k = PRINT * s / 2
+    for points in polygons:
+        d.polygon([(px * k, py * k) for px, py in points], fill=0)
+    mask = mask.resize(image.size, Image.LANCZOS)
+    a = np.asarray(image).copy()
+    a[..., 3] = (a[..., 3].astype(np.uint16) * np.asarray(mask) // 255).astype(np.uint8)
+    return Image.fromarray(a, "RGBA")
+
+
+def over(under, image):
+    under = under.copy()
+    under.alpha_composite(image)
+    return under
+
+
+def broken(seed):
+    """The hole where the roof's fall took the window and the wall-plate with it: stepped by the courses, a stone out here, one left there."""
+    rnd = np.random.default_rng(seed + 9)
+
+    def side(x, out):
+        points, q = [], -8.0
+        while q < y(186):
+            at = x + out * (rnd.uniform(-34, 22) + 30 * (1 - q / y(186)))
+            deep = rnd.uniform(24, 38)
+            points += [r1([at, q]), r1([at + rnd.uniform(-5, 5), q + deep])]
+            q += deep
+        return points
+    left, right = side(MID - 112, -1), side(MID + 104, 1)
+    px, foot = left[-1][0] + 14, []
+    while px < right[-1][0] - 20:
+        wide, q = rnd.uniform(26, 60), y(208) + rnd.uniform(-14, 10)
+        foot += [r1([px, q]), r1([min(px + wide, right[-1][0] - 8), q + rnd.uniform(-4, 4)])]
+        px += wide
+    return left + foot + right[::-1]
+
+
+def voussoirs(points, by, weight=0.7):
+    """The joints of the ring of stones between an opening's line and the line grown from it."""
+    a, b = np.asarray(points, float), np.asarray(grown(points, by), float)
+    return [op("outline", points=[r1(p), r1(q)], closed=False, width=1.0, weight=weight) for p, q in list(zip(a, b))[2:-2:2]]
+
+
+def bay(kind, seed):
+    """One bay of the far wall: the pier with its pilaster, the arch, the window over it, the string course and the wall-plate."""
+    rnd = np.random.default_rng(seed)
+    W = BAY
+    ops = [op("fill", points=boxd(-4, -4, W + 4, H + 4)),
+           op("hatch", region=boxd(-4, -4, W + 4, H + 4), lo=0.08, hi=0.36, spacing=3.2, angle=86, passes=2),
+           op("courses", points=boxd(-4, y(226), W + 4, H + 4), course=33, block=78, weight=0.32),
+           op("courses", points=boxd(-4, 30, W + 4, y(212)), course=30, block=70, weight=0.26)]
+    #--- The lime come off to the brick, stains from the string course and the plate.
+    for _ in range(3):
+        ops += brick_patch(rnd, rnd.uniform(40, W - 40), rnd.uniform(y(20), y(580)), rnd.uniform(60, 120), rnd.uniform(50, 110))
+    ops += [stain(rnd.uniform(10, W - 20), y(232), rnd.uniform(50, 190), rnd.uniform(8, 20)) for _ in range(7)]
+    ops += [stain(rnd.uniform(10, W - 20), 34, rnd.uniform(40, 170), rnd.uniform(8, 22)) for _ in range(6)]
+    #--- The ring of stones round the arch, its shade on the wall.
+    ring = grown(door(), 25)
+    ops += [op("form", points=ring, sharp=True, lo=0.04, hi=0.3, passes=2, angle=40), op("outline", points=ring, closed=False, width=1.8, curve=False)]
+    ops += voussoirs(door(), 25)
+    #--- The string course, the pier and its capital, the damp up its foot.
+    ops += [op("shadow", points=box(0, y(226), W, y(252)), edge=[[0, y(226)], [W, y(226)]], reach=22, hi=0.7),
+            op("form", points=box(-6, y(212), W + 6, y(226)), sharp=True, lo=0.1, hi=0.5, angle=0),
+            op("shadow", points=box(PIER - 14, y(436), PIER + 8, H), edge=[[PIER - 14, y(436)], [PIER - 14, H]], reach=16, hi=0.7),
+            op("form", points=box(14, y(436), PIER - 14, H + 6), sharp=True, lo=0.05, hi=0.55, angle=90, passes=3),
+            op("form", points=box(4, y(416), PIER - 4, y(436)), sharp=True, lo=0.06, hi=0.5, angle=0),
+            op("form", points=box(10, y(404), PIER - 10, y(416)), sharp=True, lo=0.2, hi=0.65, angle=0),
+            op("form", points=box(4, y(614), PIER - 4, H + 6), sharp=True, lo=0.12, hi=0.6, angle=4),
+            op("hatch", region=[[16, y(612)]] + [r1([px, y(560) + rnd.uniform(-24, 24)]) for px in np.linspace(16, PIER - 16, 7)] + [[PIER - 16, y(612)]],
+               lo=0.2, hi=0.5, angle=82, spacing=2.6, passes=2)]
+    crack = [[PIER * 0.6, y(440)]]
+    for _ in range(5):
+        crack.append(r1([crack[-1][0] + rnd.uniform(-10, 10), crack[-1][1] + rnd.uniform(16, 34)]))
+    ops.append(op("outline", points=crack, closed=False, width=1.2, weight=0.8))
+    #--- The wall-plate and the carved brackets the tie-beams rest on, over each pier.
+    trim = [op("shadow", points=box(0, 26, W, 48), edge=[[0, 26], [W, 26]], reach=20, hi=0.8),
+            op("form", points=box(-6, 6, W + 6, 26), sharp=True, fine=True, lo=0.25, hi=0.8, angle=0)]
+    for bx in (PIER / 2 - 27, PIER / 2 + 27):
+        trim.append(op("form", points=[[bx - 13, 2], [bx + 13, 2], [bx + 13, 44], [bx + 6, 58], [bx - 6, 58], [bx - 13, 44]], sharp=True, lo=0.2, hi=0.8, angle=90))
+    hole = broken(seed) if kind == "b" else window()
+    if kind != "b":
+        frame = grown(window(), 14)
+        ops += [op("form", points=frame, sharp=True, lo=0.02, hi=0.24, passes=2, angle=70), op("outline", points=frame, closed=False, width=1.6, curve=False),
+                op("form", points=box(WINDOW[0] - 26, y(WINDOW[4]), WINDOW[1] + 26, y(WINDOW[4]) + 10), sharp=True, lo=0.08, hi=0.5, angle=0)]
+        ops += voussoirs(window(), 14, 0.5)
+    else:
+        #--- Its rim: the brick and rubble of the wall's core laid bare.
+        rim = [r1([MID + (px - MID) * 1.2, y(90) + (py - y(90)) * 1.18]) for px, py in hole]
+        ops += [op("fill", points=rim), op("hatch", region=rim, lo=0.3, hi=0.62, spacing=2.4, angle=50, passes=2), op("courses", points=rim, course=9, block=24, weight=0.7),
+                op("outline", points=rim, closed=False, width=1.2, weight=0.7)]
+        for px, py in hole[::2]:
+            ops += chunk(rnd, px + (6 if px > MID else -6), py, rnd.uniform(8, 17))
+    image = drawn(f"bay_{kind}_{seed}_wall", dict(Size=[W, H], Seed=seed, Paper="coral", Ops=ops), (W, H))
+    image = over(image, drawn(f"bay_{kind}_{seed}_trim", dict(Size=[W, H], Seed=seed + 1, Paper="brown", Ops=trim), (W, H)))
+    image = cut(image, [door(), hole])
+    #--- What stands in the openings: the bars of the window, a shutter, a rafter fallen through; and the openings' own edges.
+    edge = [op("outline", points=door(), closed=False, width=2.2, curve=False),
+            op("outline", points=hole, closed=kind != "b", width=2.2, curve=False)]
+    wood = []
+    if kind != "b":
+        for k, bx in enumerate(np.linspace(WINDOW[0] + 25, WINDOW[1] - 25, 5)):
+            if (k + seed) % 5 == 3 and kind != "s":
+                wood.append(op("tube", spine=[r1([bx, y(200)]), r1([bx + 5, y(142)])], width=8, style="groove", ribs=0.4, cap2="fray", hi=0.85))
+                continue
+            top = WINDOW[2] - (WINDOW[2] - WINDOW[3]) * math.sqrt(max(0.0, 1 - ((bx - MID) / 76) ** 2))
+            wood.append(op("tube", spine=[r1([bx, y(top) - 3]), r1([bx, y(200) + 2])], width=8, style="groove", ribs=0.4, bands=[0.3, 0.62], hi=0.85))
+        wood.append(op("form", points=box(WINDOW[0] - 2, y(118), WINDOW[1] + 2, y(126)), sharp=True, lo=0.2, hi=0.75, angle=0))
+    if kind in "sh":
+        #--- Boards with the light between them; the half shutter lost its left leaf and hangs out of true.
+        x0 = WINDOW[0] - 4 if kind == "s" else MID + 4
+        lean = 0.0 if kind == "s" else 10.0
+        bx = x0
+        while bx < WINDOW[1] + 2:
+            wide = rnd.uniform(21, 30)
+            top = WINDOW[3] - 4 + rnd.uniform(0, 8)
+            wood.append(op("form", points=[r1([bx, y(top) + lean]), r1([bx + wide - 2.4, y(top) + lean]), r1([bx + wide - 2.4 - lean, y(204)]), r1([bx - lean, y(204)])],
+                           sharp=True, lo=0.2, hi=0.8, angle=90))
+            bx += wide
+        for q in (40, 158):
+            wood.append(op("form", points=[r1([x0 - 2, y(q) + lean]), r1([WINDOW[1] + 4, y(q)]), r1([WINDOW[1] + 4, y(q) + 13]), r1([x0 - 2, y(q) + 13 + lean])], sharp=True, lo=0.25, hi=0.8, angle=2))
+    if kind == "b":
+        wood.append(op("tube", spine=[r1([MID - 170, y(-36)]), r1([MID - 10, y(96)]), r1([MID + 128, y(232)])], width=20, style="groove", ribs=0.3, cap="fray", cap2="fray", hi=0.8))
+        wood.append(op("tube", spine=[r1([MID + 40, -6]), r1([MID + 74, y(96)])], width=14, style="groove", ribs=0.3, cap2="fray", hi=0.8))
+    clip = Image.new("L", image.size, 0)
+    #--- Shutters and bars show only in their opening; a fallen rafter lies over the wall.
+    card = drawn(f"bay_{kind}_{seed}_wood", dict(Size=[W, H], Seed=seed + 2, Paper="brown", Ops=wood), (W, H))
+    if kind != "b":
+        ImageDraw.Draw(clip).polygon([(px * PRINT, py * PRINT) for px, py in window()], fill=255)
+        a = np.asarray(card).copy()
+        a[..., 3] = np.minimum(a[..., 3], np.asarray(clip))
+        card = Image.fromarray(a, "RGBA")
+    image = over(image, card)
+    return over(image, drawn(f"bay_{kind}_{seed}_edge", dict(Size=[W, H], Seed=seed + 3, Paper="coral", Ops=edge), (W, H)))
+
+
+def aisle(seed):
+    """The aisle's own wall, seen through the arches: old plaster, a blind altar in one bay and a tomb's tablet in the other."""
+    rnd = np.random.default_rng(seed)
+    W, h = 1280, 460
+    at = lambda world: world - (GROUND - h)
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.12, hi=0.42, spacing=3.2, angle=80, passes=2),
+           op("courses", points=boxd(-4, -4, W + 4, h + 4), course=34, block=84, weight=0.35)]
+    for _ in range(6):
+        ops += brick_patch(rnd, rnd.uniform(40, W - 40), rnd.uniform(60, h - 60), rnd.uniform(80, 150), rnd.uniform(60, 120))
+    ax = 330
+    ops += [op("form", points=box(ax - 120, at(300), ax + 120, at(660)), sharp=True, lo=0.05, hi=0.35, angle=88),
+            op("form", points=[[ax - 140, at(300)], [ax, at(236)], [ax + 140, at(300)]], sharp=True, lo=0.08, hi=0.45),
+            op("form", points=[[ax - 62, at(556)], [ax - 62, at(396)], [ax - 44, at(352)], [ax, at(332)], [ax + 44, at(352)], [ax + 62, at(396)], [ax + 62, at(556)]], sharp=True, lo=0.75, hi=1.0, passes=4),
+            op("form", points=box(ax - 150, at(556), ax + 150, at(576)), sharp=True, lo=0.05, hi=0.4, angle=0),
+            op("form", points=box(ax - 130, at(576), ax + 130, at(664)), sharp=True, lo=0.2, hi=0.6, angle=86)]
+    for bx in (ax - 96, ax + 96):
+        ops.append(op("tube", spine=[[bx, at(306)], [bx, at(552)]], width=24, style="groove", ribs=0.3, bands=[0.06, 0.94], hi=0.8))
+    tx = 960
+    ops += [op("form", points=box(tx - 80, at(390), tx + 80, at(530)), sharp=True, lo=0.03, hi=0.3), op("outline", points=box(tx - 68, at(402), tx + 68, at(518)), closed=True, width=1.2, curve=False)]
+    for q in range(420, 510, 15):
+        ops.append(op("outline", points=[[tx - 54, at(q)], [tx + rnd.uniform(20, 54), at(q)]], closed=False, width=1.6, weight=0.6))
+    return drawn("aisle", dict(Size=[W, h], Seed=seed, Paper="coral", Ops=ops), (W, h))
+
+
+def slope(seed):
+    """The ceiling's slope: boards across, rafters running up it, a board or two gone. Its foot is the picture's foot."""
+    rnd = np.random.default_rng(seed)
+    W, h = 640, round(math.hypot(CORNICE - RIDGE, RIDGE_Z - WALL_Z))
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.35, hi=0.7, spacing=2.8, angle=2, passes=2)]
+    q = 0.0
+    while q < h:
+        ops.append(op("outline", points=[[-4, q], [W + 4, q + rnd.uniform(-1, 1)]], closed=False, width=1.4, weight=0.9))
+        q += rnd.uniform(20, 28)
+    for k in range(3):
+        bx = 40 * int(rnd.integers(1, 15))
+        by = rnd.uniform(60, h - 80)
+        ops.append(op("fill", points=boxd(bx, by, bx + 40, by + 24)))
+        ops.append(op("hatch", region=boxd(bx, by, bx + 40, by + 24), lo=0.9, hi=1.0, spacing=2.0, passes=4))
+    for k in range(W // 40):
+        x = 20 + k * 40
+        ops += [op("shadow", points=box(x + 7, 0, x + 22, h), edge=[[x + 7, 0], [x + 7, h]], reach=14, hi=0.8),
+                op("tube", spine=[[x, -10], [x, h + 10]], width=14, style="groove", ribs=0.25, hi=0.85)]
+    return drawn("slope", dict(Size=[W, h], Seed=seed, Paper="brown", Ops=ops), (W, h))
+
+
+def slope_broken(image):
+    """The slope where the roof came down: the boards gone between the rafters, some rafters with them."""
+    rnd = np.random.default_rng(31117)
+    h = image.height / PRINT
+    holes = []
+    for k in range(16):
+        x = 20 + k * 40
+        gone = k in (4, 5, 9, 12)
+        a, b = rnd.uniform(-10, 60), h - rnd.uniform(8, 120)
+        holes.append([r1([x + 8, a]), r1([x + 33, a + rnd.uniform(-14, 14)]), r1([x + 33, b]), r1([x + 8, b + rnd.uniform(-20, 14)])])
+        if gone:
+            holes.append([r1([x - 9, a]), r1([x + 9, a]), r1([x + 9, b - 60]), r1([x + 1, b - 30]), r1([x - 9, b - 74])])
+    return cut(image, holes)
+
+
+def beam(seed):
+    """A tie-beam's length: its side over its underside, adzed, checked, a strap here and there."""
+    rnd = np.random.default_rng(seed)
+    W, h = 640, 60
+    ops = [op("form", points=box(-8, 0, W + 8, 32), sharp=True, fine=True, lo=0.12, hi=0.62, angle=0), op("form", points=box(-8, 32, W + 8, 60), sharp=True, fine=True, lo=0.5, hi=0.95, angle=0)]
+    for _ in range(9):
+        x, q = rnd.uniform(0, W - 120), rnd.uniform(5, 27)
+        ops.append(op("outline", points=[[x, q], [x + rnd.uniform(40, 120), q + rnd.uniform(-3, 3)]], closed=False, width=1.1, weight=0.8))
+    ops += [op("form", points=box(210, 0, 226, 60), sharp=True, lo=0.6, hi=0.95), op("rivets", path=[[218, 5], [218, 28]], spacing=9, r=1.6)]
+    return drawn("beam", dict(Size=[W, h], Seed=seed, Paper="brown", Ops=ops), (W, h))
+
+
+def jamb(seed):
+    """The thickness of the wall in an opening: stones a course high, across the picture from the room's edge in."""
+    rnd = np.random.default_rng(seed)
+    W, h = int(WALL_THICK), 512
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.15, hi=0.45, spacing=2.8, angle=4, passes=2)]
+    for k, q in enumerate(range(0, h, 32)):
+        ops.append(op("outline", points=[[-4, q], [W + 4, q]], closed=False, width=1.2, weight=0.7))
+        ops.append(op("outline", points=[[W * (0.62 if k % 2 else 0.36) + rnd.uniform(-4, 4), q]] * 1 + [[W * (0.62 if k % 2 else 0.36), q + 32]], closed=False, width=1.0, weight=0.6))
+    return drawn("jamb", dict(Size=[W, h], Seed=seed, Paper="coral", Ops=ops), (W, h))
+
+
+def end(seed):
+    """The nave's end walls, running back from his line to the arcade: plaster over coursed stone, a blind arch, the damp, a long crack."""
+    rnd = np.random.default_rng(seed)
+    W, h = round(-WALL_Z), round(GROUND - RIDGE)
+    at = lambda world: world - RIDGE
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.12, hi=0.42, spacing=3.0, angle=84, passes=2),
+           op("courses", points=boxd(-4, -4, W + 4, h + 4), course=34, block=80, weight=0.34)]
+    for _ in range(9):
+        ops += brick_patch(rnd, rnd.uniform(40, W - 40), rnd.uniform(at(-500), at(560)), rnd.uniform(80, 170), rnd.uniform(60, 140))
+    niche = [[W * 0.3, at(560)], [W * 0.3, at(330)], [W * 0.36, at(270)], [W * 0.5, at(240)], [W * 0.64, at(270)], [W * 0.7, at(330)], [W * 0.7, at(560)]]
+    ops += [op("form", points=niche, sharp=True, lo=0.4, hi=0.8, passes=3), op("form", points=box(W * 0.26, at(560), W * 0.74, at(574)), sharp=True, lo=0.08, hi=0.45),
+            op("shadow", points=box(0, at(226), W, at(250)), edge=[[0, at(226)], [W, at(226)]], reach=20, hi=0.7),
+            op("form", points=box(-6, at(212), W + 6, at(226)), sharp=True, lo=0.1, hi=0.5, angle=0),
+            op("form", points=box(-6, at(614), W + 6, h + 6), sharp=True, lo=0.12, hi=0.55, angle=2)]
+    ops += [stain(rnd.uniform(10, W - 30), at(228), rnd.uniform(80, 240), rnd.uniform(10, 26)) for _ in range(8)]
+    crack = [[W * 0.8, at(-300)]]
+    while crack[-1][1] < at(200):
+        crack.append(r1([crack[-1][0] + rnd.uniform(-22, 18), crack[-1][1] + rnd.uniform(24, 50)]))
+    ops.append(op("outline", points=crack, closed=False, width=1.8))
+    return drawn("end", dict(Size=[W, h], Seed=seed, Paper="coral", Ops=ops), (W, h))
+
+
+def sky(seed):
+    """The night outside the windows, the moon somewhere up in it: thin cloud in long strokes."""
+    rnd = np.random.default_rng(seed)
+    W, h = 640, 400
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.0, hi=0.16, spacing=4.2, angle=6, passes=1)]
+    return drawn("sky", dict(Size=[W, h], Seed=seed, Paper="moonlit", Ops=ops), (W, h))
+
+
+def column():
+    """church.py's column of the nave, BP794's very card, at twice its print."""
+    card = church.column(7941, 1500)
+    return drawn("column", card, (150, 1500))
+
+
+BAYPICS = {"o0": ("o", 31011), "o1": ("o", 31022), "s0": ("s", 31031), "s1": ("s", 31042), "h0": ("h", 31051), "b0": ("b", 31061), "b1": ("b", 31073)}
+PICTURES = {f"bay_{k}": (lambda v=v: bay(*v)) for k, v in BAYPICS.items()}
+PICTURES.update(aisle=lambda: aisle(31101), slope=lambda: slope(31111), slope_b=lambda: slope_broken(Image.open(OUT / 'slope.png')), beam=lambda: beam(31121), jamb=lambda: jamb(31131), end=lambda: end(31141), sky=lambda: sky(31151), column=column)
+
+
+def bays():
+    """The bays west to east: each kind's pictures in turn, so no two alike stand side by side."""
+    seen, out = {}, []
+    for kind in PLAN:
+        n = seen[kind] = seen.get(kind, -1) + 1
+        of = [k for k in BAYPICS if k[0] == kind]
+        out.append(of[n % len(of)])
+    return out
+
+
+#--- The moon's way through the far wall: a picture of the whole of it, MOON_PRINT pixels a unit, white where nothing stands in its way.
+#--- Soft: the pools lie 900 from the windows, where the thin bars have nearly closed up and only the rafters still draw a line.
+MOON_TOP, MOON_FOOT, MOON_PRINT = -56.0, 236.0, 0.5
+
+
+def moon():
+    s = 2
+    whole = np.zeros((round((MOON_FOOT - MOON_TOP) * s), BAY * BAYS * s), np.float32)
+    for k, name in enumerate(bays()):
+        a = 1.0 - np.asarray(Image.open(OUT / f"bay_{name}.png").getchannel("A"), np.float32) / 255.0
+        rows = a[:round((MOON_FOOT - CORNICE) * PRINT)].copy()
+        rows[round((222 - CORNICE) * PRINT):] = 0.0
+        #--- A shutter's cracks let a thread through, not a pool.
+        if name[0] == "s":
+            rows *= 0.35
+        if name[0] == "b":
+            whole[:round((CORNICE - MOON_TOP) * s), k * BAY * s:(k + 1) * BAY * s] = rows[4]
+        whole[round((CORNICE - MOON_TOP) * s):, k * BAY * s:(k + 1) * BAY * s] = rows
+    image = Image.fromarray((whole * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(9.0))
+    image.resize((round(BAY * BAYS * MOON_PRINT), round((MOON_FOOT - MOON_TOP) * MOON_PRINT)), Image.LANCZOS).save(OUT / "moon.png")
+
+
+def profile():
+    """The column's outline: every few rows, how far its ink reaches each side of its middle, strokes that stray off the shaft left out."""
+    a = np.asarray(Image.open(OUT / "column.png").getchannel("A")) > 128
+    mid, rows = a.shape[1] // 2, []
+    for r in range(a.shape[0]):
+        left, right = np.flatnonzero(~a[r, :mid]), np.flatnonzero(~a[r, mid:])
+        rows.append(((mid - left[-1] - 1 if len(left) else mid) / PRINT, (right[0] if len(right) else mid) / PRINT))
+    rows = np.asarray(rows)
+    return [[q, *(float(round(v, 1)) for v in np.median(rows[max(0, (q - 6) * PRINT):(q + 6) * PRINT], axis=0))] for q in range(0, 1501, 12)]
+
+
+def main() -> int:
+    asked = set(sys.argv[1:])
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, make in PICTURES.items():
+        if asked and name not in asked:
+            continue
+        started = time.time()
+        image = make()
+        image.save(OUT / f"{name}.png")
+        print(f"{name}: {image.width}x{image.height}, {time.time() - started:.0f} s", flush=True)
+    if asked and "moon" not in asked:
+        return 0
+    moon()
+    doc = {
+        "Ground": GROUND, "Distance": DISTANCE, "Eye": EYE, "WallZ": WALL_Z, "WallThick": WALL_THICK, "AisleZ": AISLE_Z, "Cornice": CORNICE,
+        "Ridge": RIDGE, "RidgeZ": RIDGE_Z, "West": WEST, "East": EAST, "Bay": BAY, "First": FIRST, "Pier": PIER, "Bays": bays(),
+        "Arch": [[p[0], p[1] + CORNICE] for p in door()], "Window": [[p[0], p[1] + CORNICE] for p in window()],
+        "Holes": {k: [[p[0], p[1] + CORNICE] for p in broken(v[1])] for k, v in BAYPICS.items() if v[0] == "b"},
+        "Column": profile(), "Moon": list(MOON), "MoonTop": MOON_TOP, "MoonFoot": MOON_FOOT,
+    }
+    (CHURCH / "nave.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

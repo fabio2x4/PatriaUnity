@@ -86,6 +86,14 @@ namespace Patria.Host
                 SquareStage.Hosted = true;
                 UnityGraphics.Substitute = square.Draw;
                 SquareStage.FiguresDrawn = () => graphics.Between(square.DrawFigures);
+                Nave3D nave = Nave3D.Load(Backend.ContentRoot, square.Draw);
+
+                if (nave != null)
+                {
+                    NaveStage.Hosted = true;
+                    UnityGraphics.Substitute = nave.Draw;
+                    NaveStage.FiguresDrawn = () => graphics.Between(nave.DrawBeams);
+                }
             }
 
             //--- The scene's camera is only there so the editor's Game view has one: it draws nothing, and at 4K its clear costs a tenth of an integrated GPU.
@@ -201,6 +209,8 @@ namespace Patria.Host
             UnityGraphics.Substitute = null;
             SquareStage.Hosted = false;
             SquareStage.FiguresDrawn = null;
+            NaveStage.Hosted = false;
+            NaveStage.FiguresDrawn = null;
             game?.Dispose();
         }
 

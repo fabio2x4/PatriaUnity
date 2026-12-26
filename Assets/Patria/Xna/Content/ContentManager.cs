@@ -164,22 +164,25 @@ namespace Microsoft.Xna.Framework.Content
                 return new Texture2D(Device, 1, 1) { Name = key };
             }
 
-            Png.Image image = Picture(key, path);
-            var picture = new Texture2D(Device, image.Width, image.Height, Mipmapped(key), image.Pixels) { Name = key };
+            PictureCache.Stored stored = Picture(key, path, out Png.Image image);
+            Texture2D picture = stored != null
+                ? new Texture2D(Device, Mipmapped(key), stored) { Name = key }
+                : new Texture2D(Device, image.Width, image.Height, Mipmapped(key), image.Pixels) { Name = key };
             Backend.Graphics.TextureLoaded(picture);
             return picture;
         }
 
-        /// <summary>A picture's final pixels: from Backend.PictureCache when it holds them, otherwise from the PNG (and kept there, where the cache may grow).</summary>
-        private static Png.Image Picture(string key, string path)
+        /// <summary>A picture's final pixels: left in Backend.PictureCache when it holds them (or may grow to), otherwise decoded from the PNG.</summary>
+        private static PictureCache.Stored Picture(string key, string path, out Png.Image image)
         {
             bool process = !Listed(ref prebuilt, "prebuilt.txt").Contains(key);
             string pix = Backend.PictureCache == null ? null : Path.Combine(Backend.PictureCache, key.Replace('/', Path.DirectorySeparatorChar) + ".pix");
-            Png.Image image = pix == null ? null : PictureCache.Read(pix, path, process, Backend.PictureCacheGrows);
+            PictureCache.Stored stored = pix == null ? null : PictureCache.Open(pix, path, process, Backend.PictureCacheGrows);
+            image = null;
 
-            if (image != null)
+            if (stored != null)
             {
-                return image;
+                return stored;
             }
 
             image = Png.Read(path);
@@ -192,9 +195,10 @@ namespace Microsoft.Xna.Framework.Content
             if (pix != null && Backend.PictureCacheGrows)
             {
                 PictureCache.Write(pix, path, process, image);
+                return PictureCache.Open(pix, path, process, true);
             }
 
-            return image;
+            return null;
         }
 
         /// <summary>Fills Backend.PictureCache with every picture in the content that it lacks, for a player's build.</summary>
@@ -206,7 +210,7 @@ namespace Microsoft.Xna.Framework.Content
 
             System.Threading.Tasks.Parallel.ForEach(files, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 6 }, file =>
             {
-                Picture(Path.ChangeExtension(file.Substring(root.Length + 1), null).Replace('\\', '/'), file);
+                Picture(Path.ChangeExtension(file.Substring(root.Length + 1), null).Replace('\\', '/'), file, out _);
             });
 
             return files.Length;

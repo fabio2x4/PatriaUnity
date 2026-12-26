@@ -30,6 +30,9 @@ namespace PMGuanabo2x4
         /// <summary>The view's middle over which the plane comes on, in the street, and goes, inside the church, where the floor is still flat.</summary>
         private const float On0 = 6300.0f, On1 = 7100.0f, Off0 = 9475.0f, Off1 = 9700.0f;
 
+        /// <summary>With the nave in 3D too the floor inside has its own lens, so the square keeps its depth until its last strip is out of the view.</summary>
+        private const float NaveOff = 550.0f;
+
         /// <summary>Set by a host that can draw it; false leaves every picture as the MonoGame game draws it.</summary>
         public static bool Hosted;
 
@@ -97,7 +100,8 @@ namespace PMGuanabo2x4
         internal static void Step(bool here, float middle)
         {
             Middle = middle;
-            Share = Hosted && here ? Ease((middle - On0) / (On1 - On0)) * (1.0f - Ease((middle - Off0) / (Off1 - Off0))) : 0.0f;
+            float off = NaveStage.Hosted ? NaveOff : 0.0f;
+            Share = Hosted && here ? Ease((middle - On0) / (On1 - On0)) * (1.0f - Ease((middle - Off0 - off) / (Off1 - Off0))) : 0.0f;
         }
 
         private static float Ease(float t)
@@ -302,7 +306,7 @@ namespace PMGuanabo2x4
         /// <summary>Keeps on what the plane brings into view before its flat picture would be.</summary>
         private void ActivateSquare(Rectangle view)
         {
-            if (SquareStage.Share <= 0.0f)
+            if (SquareStage.Share <= 0.0f && NaveStage.Share <= 0.0f)
             {
                 return;
             }
@@ -311,7 +315,7 @@ namespace PMGuanabo2x4
 
             foreach (StillObject still in StillObjects)
             {
-                if (!still.ActiveInScreen && still.Id != null && (still.Id == SquareChurch || OfSquareGround(still.Id) || Array.Exists(OnSquare, o => o.Id == still.Id)) && view.Intersects(still.PictureRectangle))
+                if (!still.ActiveInScreen && still.Id != null && (still.Id == SquareChurch || OfSquareGround(still.Id) || OfNaveGround(still.Id) || Array.Exists(OnSquare, o => o.Id == still.Id)) && view.Intersects(still.PictureRectangle))
                 {
                     still.ActiveInScreen = true;
                     visibleSolids.Add(still);

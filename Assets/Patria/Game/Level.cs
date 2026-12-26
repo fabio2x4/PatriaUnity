@@ -854,6 +854,7 @@ namespace PMGuanabo2x4
 
             StepFaults();
             StepSquare(gameTime);
+            StepNave(gameTime);
             WarpTurned();
             RollSkins();
             spriteBatch.Begin(transformMatrix: VirtualScreen.Frame);
@@ -871,7 +872,8 @@ namespace PMGuanabo2x4
                 }
 
                 //--- A layer kept to a stretch of the chapter, a night sky coming on over the day's, is drawn only where it is there.
-                topLayer.Opacity = topLayer.SideGone ? 0.0f : topLayer.PresenceAt(cameraPosition + (viewport.Width * 0.5f)) * (topLayer.ShownBy(Events) ? 1.0f : 0.0f);
+                //--- The nave in 3D is drawn in its flat layers' place (DrawNave).
+                topLayer.Opacity = topLayer.SideGone || (NaveStage.On && topLayer.Inside == NaveDoor) ? 0.0f : topLayer.PresenceAt(cameraPosition + (viewport.Width * 0.5f)) * (topLayer.ShownBy(Events) ? 1.0f : 0.0f);
 
                 if (topLayer.Opacity <= 0.0f)
                 {
@@ -912,7 +914,15 @@ namespace PMGuanabo2x4
                 screenFromWorld = WorldTransform(kick);
             }
 
-            DrawShaftsBehind(spriteBatch, cameraTransform);
+            if (NaveStage.On)
+            {
+                DrawNave(cameraTransform);
+            }
+            else
+            {
+                DrawShaftsBehind(spriteBatch, cameraTransform);
+            }
+
             BareBackdrop();
             Depths.NewFrame();
             spriteBatch.Begin(SpriteSortMode.BackToFront, BlendState.AlphaBlend, null, null, null, null, cameraTransform);
@@ -1022,7 +1032,9 @@ namespace PMGuanabo2x4
             }
 
             LookForTies(spriteBatch, "world");
+            NaveStage.Lit = NaveStage.On;
             spriteBatch.End();
+            NaveStage.Lit = false;
             DrawAcrossThresholds(spriteBatch, cameraTransform, false);
 
             DrawClearWater(gameTime, spriteBatch, kick);

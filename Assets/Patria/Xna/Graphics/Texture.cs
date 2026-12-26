@@ -19,10 +19,14 @@ namespace Microsoft.Xna.Framework.Graphics
         internal readonly int SortingKey = System.Threading.Interlocked.Increment(ref lastKey);
     }
 
-    /// <summary>A picture: its level 0 pixels live on the CPU (the game reads them), the backend holds the GPU copy.</summary>
+    /// <summary>
+    /// A picture: the backend holds the GPU copy. The CPU keeps level 0's pixels only of what the game made; one from the content is read
+    /// again from the disk each time it is asked for, and nothing is held for one never written.
+    /// </summary>
     public class Texture2D : Texture
     {
         private Color[] pixels;
+        private PictureCache.Stored stored;
 
         public Texture2D(GraphicsDevice graphicsDevice, int width, int height)
             : this(graphicsDevice, width, height, false, SurfaceFormat.Color)
@@ -41,7 +45,6 @@ namespace Microsoft.Xna.Framework.Graphics
             Height = height;
             Format = format;
             LevelCount = mipmap ? Levels(width, height) : 1;
-            pixels = new Color[width * height];
             Backend.Graphics.TextureCreated(this);
         }
 
@@ -56,14 +59,64 @@ namespace Microsoft.Xna.Framework.Graphics
             Backend.Graphics.TextureCreated(this);
         }
 
+        /// <summary>A picture of the content whose processed pixels stay on the disk.</summary>
+        internal Texture2D(GraphicsDevice graphicsDevice, bool mipmap, PictureCache.Stored stored)
+        {
+            GraphicsDevice = graphicsDevice;
+            Width = stored.Width;
+            Height = stored.Height;
+            LevelCount = mipmap ? Levels(Width, Height) : 1;
+            this.stored = stored;
+            Backend.Graphics.TextureCreated(this);
+        }
+
         public int Width { get; }
         public int Height { get; }
         internal float TexelWidth { get { return 1f / Width; } }
         internal float TexelHeight { get { return 1f / Height; } }
         public Rectangle Bounds { get { return new Rectangle(0, 0, Width, Height); } }
 
-        /// <summary>Level 0's pixels, row by row from the top; the backend reads them to upload.</summary>
-        public Color[] Pixels { get { return pixels; } }
+        /// <summary>Level 0's pixels, row by row from the top, held on the CPU from now on.</summary>
+        protected Color[] Pixels
+        {
+            get
+            {
+                if (pixels == null)
+                {
+                    var held = new Color[Width * Height];
+                    stored?.Read(Bounds, held);
+                    pixels = held;
+                    stored = null;
+                }
+
+                return pixels;
+            }
+        }
+
+        /// <summary>Copies level 0's pixels, or a rectangle of them, row by row from the top; the backend uploads with it.</summary>
+        public void CopyPixels(Rectangle r, Span<Color> into)
+        {
+            if (r.X < 0 || r.Y < 0 || r.Right > Width || r.Bottom > Height)
+            {
+                throw new ArgumentOutOfRangeException(nameof(r), "Outside the picture.");
+            }
+
+            if (pixels != null)
+            {
+                for (int y = 0; y < r.Height; y++)
+                {
+                    new ReadOnlySpan<Color>(pixels, ((r.Y + y) * Width) + r.X, r.Width).CopyTo(into.Slice(y * r.Width, r.Width));
+                }
+            }
+            else if (stored != null)
+            {
+                stored.Read(r, into);
+            }
+            else
+            {
+                into.Slice(0, r.Width * r.Height).Clear();
+            }
+        }
 
         private static int Levels(int width, int height)
         {
@@ -98,6 +151,7 @@ namespace Microsoft.Xna.Framework.Graphics
 
             Rectangle r = rect ?? Bounds;
             ReadOnlySpan<Color> source = MemoryMarshal.Cast<T, Color>(new ReadOnlySpan<T>(data, startIndex, elementCount));
+            Color[] held = Pixels;
 
             for (int y = 0; y < r.Height; y++)
             {
@@ -108,7 +162,7 @@ namespace Microsoft.Xna.Framework.Graphics
                     break;
                 }
 
-                source.Slice(y * r.Width, count).CopyTo(new Span<Color>(pixels, ((r.Y + y) * Width) + r.X, count));
+                source.Slice(y * r.Width, count).CopyTo(new Span<Color>(held, ((r.Y + y) * Width) + r.X, count));
             }
 
             Backend.Graphics.TextureChanged(this, r);
@@ -130,17 +184,16 @@ namespace Microsoft.Xna.Framework.Graphics
             Refresh(r);
             Span<Color> target = MemoryMarshal.Cast<T, Color>(new Span<T>(data, startIndex, elementCount));
 
-            for (int y = 0; y < r.Height; y++)
+            if (target.Length >= r.Width * r.Height)
             {
-                int count = Math.Min(r.Width, target.Length - (y * r.Width));
-
-                if (count <= 0)
-                {
-                    break;
-                }
-
-                new ReadOnlySpan<Color>(pixels, ((r.Y + y) * Width) + r.X, count).CopyTo(target.Slice(y * r.Width, count));
+                CopyPixels(r, target);
+                return;
             }
+
+            //--- Asked for fewer than the rectangle holds: its first ones.
+            var all = new Color[r.Width * r.Height];
+            CopyPixels(r, all);
+            new ReadOnlySpan<Color>(all, 0, target.Length).CopyTo(target);
         }
 
         /// <summary>A render target's pixels are on the GPU: they are read back before the CPU copy is read.</summary>
@@ -149,7 +202,7 @@ namespace Microsoft.Xna.Framework.Graphics
         public void SaveAsPng(Stream stream, int width, int height)
         {
             Refresh(Bounds);
-            Png.Write(stream, pixels, Width, Height, width, height);
+            Png.Write(stream, Pixels, Width, Height, width, height);
         }
 
         public static Texture2D FromStream(GraphicsDevice graphicsDevice, Stream stream)

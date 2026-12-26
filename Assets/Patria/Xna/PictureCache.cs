@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
@@ -14,56 +15,183 @@ namespace Patria.Xna
         private const int Magic = 0x31584950; // PIX1
         private const int HeaderSize = 36;
         private const int ShortestRun = 16;
+        private const int BufferSize = 1 << 18;
 
         /// <summary>The cached picture, or null when there is none or it was made from another PNG.</summary>
-        public static Png.Image Read(string pix, string png, bool processed, bool checkTime)
+        public static Stored Open(string pix, string png, bool processed, bool checkTime)
         {
             if (!File.Exists(pix))
             {
                 return null;
             }
 
-            byte[] bytes = File.ReadAllBytes(pix);
+            var bytes = new byte[HeaderSize];
+            long length;
 
-            if (bytes.Length < HeaderSize)
+            using (FileStream file = File.OpenRead(pix))
             {
-                return null;
+                length = file.Length;
+
+                if (length < HeaderSize || file.Read(bytes, 0, HeaderSize) != HeaderSize)
+                {
+                    return null;
+                }
             }
 
-            ReadOnlySpan<int> header = MemoryMarshal.Cast<byte, int>(new ReadOnlySpan<byte>(bytes, 0, HeaderSize));
+            ReadOnlySpan<int> header = MemoryMarshal.Cast<byte, int>(new ReadOnlySpan<byte>(bytes));
             var source = new FileInfo(png);
 
-            if (header[0] != Magic || header[3] != (processed ? 1 : 0) || Join(header[4], header[5]) != source.Length || header[8] != bytes.Length
+            if (header[0] != Magic || header[3] != (processed ? 1 : 0) || Join(header[4], header[5]) != source.Length || header[8] != length
                 || (checkTime && Join(header[6], header[7]) != source.LastWriteTimeUtc.Ticks))
             {
                 return null;
             }
 
-            var image = new Png.Image { Width = header[1], Height = header[2], Pixels = new Color[header[1] * header[2]] };
-            Span<Color> to = image.Pixels;
-            ReadOnlySpan<int> words = MemoryMarshal.Cast<byte, int>(new ReadOnlySpan<byte>(bytes, HeaderSize, bytes.Length - HeaderSize));
-            ReadOnlySpan<Color> colours = MemoryMarshal.Cast<int, Color>(words);
-            int at = 0;
-            int i = 0;
+            return new Stored(pix, header[1], header[2]);
+        }
 
-            while (i < words.Length)
+        /// <summary>A picture left on the disk: its size is known, its pixels are read into whatever asks for them and never kept.</summary>
+        public sealed class Stored
+        {
+            private readonly string path;
+
+            internal Stored(string path, int width, int height)
             {
-                int count = words[i] >> 1;
-
-                if ((words[i++] & 1) != 0)
-                {
-                    to.Slice(at, count).Fill(colours[i++]);
-                }
-                else
-                {
-                    colours.Slice(i, count).CopyTo(to.Slice(at, count));
-                    i += count;
-                }
-
-                at += count;
+                this.path = path;
+                Width = width;
+                Height = height;
             }
 
-            return at == image.Pixels.Length ? image : null;
+            public int Width { get; }
+            public int Height { get; }
+
+            /// <summary>The pixels of a rectangle inside the picture, row after row; reading stops once its last row is in.</summary>
+            public void Read(Rectangle rect, Span<Color> to)
+            {
+                byte[] buffer = ArrayPool<byte>.Shared.Rent(BufferSize);
+
+                try
+                {
+                    using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1))
+                    {
+                        file.Seek(HeaderSize, SeekOrigin.Begin);
+                        Read(file, buffer, rect, to);
+                    }
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(buffer);
+                }
+            }
+
+            private void Read(FileStream file, byte[] buffer, Rectangle rect, Span<Color> to)
+            {
+                int end = rect.Bottom * Width;
+                int at = 0;
+                int next = 0;
+                int have = 0;
+                int plain = 0;
+                Span<int> words = MemoryMarshal.Cast<byte, int>(new Span<byte>(buffer, 0, BufferSize));
+
+                while (at < end)
+                {
+                    //--- A run's two words must both be in; a plain stretch is taken as far as it has come.
+                    if (have - next < 2)
+                    {
+                        int left = have - next;
+
+                        if (left == 1)
+                        {
+                            words[0] = words[next];
+                        }
+
+                        have = left + Fill(file, buffer, left * 4);
+                        next = 0;
+
+                        if (have == left && (left == 0 || plain == 0))
+                        {
+                            throw new InvalidDataException("Cut short: " + path);
+                        }
+                    }
+
+                    if (plain == 0)
+                    {
+                        int count = words[next] >> 1;
+                        bool run = (words[next++] & 1) != 0;
+
+                        if (run)
+                        {
+                            Put(at, count, MemoryMarshal.Cast<int, Color>(words.Slice(next++, 1)), true, rect, to);
+                            at += count;
+                        }
+                        else
+                        {
+                            plain = count;
+                        }
+
+                        continue;
+                    }
+
+                    int taken = Math.Min(plain, have - next);
+                    Put(at, taken, MemoryMarshal.Cast<int, Color>(words.Slice(next, taken)), false, rect, to);
+                    next += taken;
+                    at += taken;
+                    plain -= taken;
+                }
+            }
+
+            /// <summary>Fills the buffer from an offset with whole words; how many came.</summary>
+            private static int Fill(FileStream file, byte[] buffer, int from)
+            {
+                int at = from;
+
+                while (at < BufferSize)
+                {
+                    int came = file.Read(buffer, at, BufferSize - at);
+
+                    if (came == 0)
+                    {
+                        break;
+                    }
+
+                    at += came;
+                }
+
+                return (at - from) / 4;
+            }
+
+            /// <summary>What of these pixels, counted from the picture's first, falls inside the rectangle.</summary>
+            private void Put(int at, int count, ReadOnlySpan<Color> colours, bool run, Rectangle rect, Span<Color> to)
+            {
+                bool whole = rect.Width == Width;
+                int row = whole ? 0 : Math.Max(rect.Y, at / Width);
+                int last = whole ? 0 : Math.Min(rect.Bottom - 1, (at + count - 1) / Width);
+
+                for (; row <= last; row++)
+                {
+                    //--- A full-width rectangle is one stretch; otherwise a stretch a row.
+                    int start = whole ? rect.Y * Width : (row * Width) + rect.X;
+                    int stop = whole ? rect.Bottom * Width : start + rect.Width;
+                    int from = Math.Max(at, start);
+                    int until = Math.Min(at + count, stop);
+
+                    if (until <= from)
+                    {
+                        continue;
+                    }
+
+                    Span<Color> into = to.Slice((whole ? 0 : (row - rect.Y) * rect.Width) + from - start, until - from);
+
+                    if (run)
+                    {
+                        into.Fill(colours[0]);
+                    }
+                    else
+                    {
+                        colours.Slice(from - at, until - from).CopyTo(into);
+                    }
+                }
+            }
         }
 
         /// <summary>Written beside and moved into place, so a run cut short never leaves half a picture.</summary>

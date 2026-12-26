@@ -734,7 +734,7 @@ namespace Patria.Host
             }
         }
 
-        /// <summary>A picture's GPU copy, made from its CPU pixels: first row first, as XNA lays it out.</summary>
+        /// <summary>A picture's GPU copy, made from its pixels: first row first, as XNA lays it out.</summary>
         private sealed class UnityTexture
         {
             public Texture2D Texture { get; private set; }
@@ -765,7 +765,8 @@ namespace Patria.Host
                     Texture = Make(picture);
                 }
 
-                Texture.SetPixelData(picture.Pixels, 0);
+                //--- Straight into Unity's own memory: no managed copy is made on the way.
+                picture.CopyPixels(picture.Bounds, System.Runtime.InteropServices.MemoryMarshal.Cast<Color32, X.Color>(Texture.GetPixelData<Color32>(0).AsSpan()));
                 Texture.Apply(Texture.mipmapCount > 1, uploads++ == 0);
                 Dirty = false;
             }

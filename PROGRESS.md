@@ -221,3 +221,42 @@ settled (it includes the GPU's, which has no memory of its own here):
 - **Open:** the bollards and the railing close in front cast nothing. The houses still go by their Depth, so a shadow slides a little on them as the view moves.
   The door once open draws the ground behind it again: not timed.
 - **Next:** as before, the CPU copy of each picture let go after upload; then the nave in 3D.
+
+**2026-12-25, night: the pictures' CPU copies let go.** L2's square at 4K, measured as in the table above (12 s runs, old build and new):
+
+| | Before | Now | MonoGame (from the table) |
+|---|---|---|---|
+| Memory settled | 2.59 GB | 1.79 GB | about 1.73 GB |
+| Highest seen | 2.87 GB | 2.07 GB | about 2.20 GB |
+
+- **How:** a picture of the content goes from its .pix straight into Unity's memory and on to the GPU (`PictureCache.Stored`, `Texture2D.CopyPixels`).
+  When the game asks for its pixels (`GetData`) they are read from the .pix again, only the rows asked for, into the game's own array. What the game
+  draws itself (`SetData`) still keeps its pixels, and a render target takes CPU memory only once it is read.
+- **Cost:** 611 reads from the start to the nave, 0.36 s in all, nearly all while loading. In play, 1.3 to 1.5 ms a picture when a church plank gives (two each).
+  A sheet of Martí's takes about 24 ms: anything that reads one in the middle of play would drop a frame (`ParticleEngine_Basic` reads its target's whole sheet).
+  These are with the files already in Windows' cache; not timed from a cold disk.
+- **Checked:** `--pixel-parity` 452 the same, cache 0 wrong, now also reading columns, rows and frames; frames identical at 7900 and 9200, 3D and `--flat`;
+  traces the same there and from 9300 through the planks and the door into the nave.
+- **Not checked:** 60 fps at 4K. Another copy of the game was open and shared the GPU. Nothing drawn per frame changed.
+- `BuildWindows -player NAME` builds to `Build/NAME`, for when `Build/Windows` is open.
+- **Next:** the nave in 3D.
+
+**2026-12-25, later that night: the nave in 3D, and one moon in it.** The far wall, the roof, the columns and the moonlight. Fabio has not judged the look yet.
+
+- **The room** (`Nave3D.cs`, shaders `Nave`, `NaveFloor`): an arcade with its thickness and its windows cut through, the side aisle behind it, the end walls, the
+  sloping ceiling with its boards gone over the roof's fall, tie-beams. Its pictures are new, drawn by `tools/nave.py` with the ballpen of Legacy
+  (`py -3 tools/nave.py NAME`, about 30 s a bay; `moon` writes the light's mask and `Church/nave.json`).
+- **The columns** are round shafts turned from `BP794`'s own drawing, on square plinths that stand on the floor.
+- **The lens** (`Level.Nave.cs`): as far as the square's (1600), its eye 254 over the floor. His line never moves. The threshold's wall parts the two lenses.
+- **One moon**, behind the far wall, high to the left. The floor's pools, the beams, and what stands on his line all look back along the same light at one
+  picture of the wall's openings (`moon.png`). Everything on his line casts in the pools, he too. The dark is each surface's own light: no filter over the frame.
+  The light leans 0.4 east for 0.8 down: at 0.8 his shadow lay along the window bars' and could not be told from them.
+- **The player's build ships the room's pictures compressed** (`Nave3D.Ship`, 32 MB): from the PNGs the start took a second longer.
+- **Checked:** `--flat` byte-identical at 9200 and 15400; the square at 9200 byte-identical in 3D; traces the same in 3D and `--flat` through the planks and
+  the door, at the fallen roof, at the great web and outside to the east. Start 2.8-2.9 s as before.
+- **4K:** 16.7 ms at the door's inside, by the first column and at the fallen roof. With vsync on, so only that no frame is missed: the GPU was at 74-79 %, the
+  build before at 70-72 %. Memory about 40 MB more.
+- **Open:** the choir loft is still a card, as are the fallen ceiling, the roof jam, the tribune and the bell. The nave's old backdrop pictures
+  (silhouettes, webs and benches behind) are not drawn in 3D. The old shafts leaned both ways; now all lean one way. The columns cast only a soft dark at their foot.
+- `Build/shots_nave.sh`, `Build/try_nave.sh` (git-ignored) take the shots and the times.
+- **Next:** Fabio's eye on it; then the choir loft.

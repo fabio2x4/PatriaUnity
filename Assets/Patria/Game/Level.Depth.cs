@@ -185,7 +185,7 @@ namespace PMGuanabo2x4
         private bool DepthPropOnScreen(DepthProp prop)
         {
             Rectangle view = ViewWorld;
-            view.Inflate(SquareStage.Share > 0.0f && (prop.Slide.HasValue || OfSquareGround(prop.Id)) ? SquareReach : 64, 64);
+            view.Inflate((SquareStage.Share > 0.0f && (prop.Slide.HasValue || OfSquareGround(prop.Id))) || OfNaveGround(prop.Id) ? SquareReach : 64, 64);
             return prop.Bounds(CameraVector).Intersects(view);
         }
 
