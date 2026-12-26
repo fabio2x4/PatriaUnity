@@ -39,6 +39,17 @@ under $200K in the last 12 months. Consoles need Pro later (`Legacy/docs/LAUNCH.
 
 URP and the Input System are not editor modules: they are packages, set in `Packages/manifest.json` when the project is made.
 
+## Play the current game
+
+Build `PatriaUnity.sln` in Visual Studio, then run the player:
+
+```powershell
+D:\source\repos\PatriaUnity\Build\Windows\Patria.exe --level L2 --start 10000,492
+```
+
+The build runs Unity too when anything in the project changed (`Directory.Build.targets`), so close the Unity editor first.
+Rebuild Solution runs it whatever changed.
+
 ## GitHub
 
 Create the empty repo, then point this one at it:

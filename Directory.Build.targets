@@ -1,0 +1,41 @@
+<Project>
+  <!--
+    Building PatriaUnity.sln in Visual Studio also builds the player, Build/Windows/Patria.exe, when anything in the project changed.
+    Visual Studio reads this file by itself; the .csproj files are Unity's to regenerate. It hangs on the last project of the solution,
+    so Unity only runs once the code compiles. The Headless projects are left alone.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Patria.Host.Editor'">
+    <PatriaStamp>$(MSBuildThisFileDirectory)Build\Windows.built</PatriaStamp>
+    <PatriaLog>$(MSBuildThisFileDirectory)Build\unity-build.log</PatriaLog>
+    <PatriaUnityExe>D:\Unity\Editors\$(UnityVersion)\Editor\Unity.exe</PatriaUnityExe>
+    <!-- Pictures and shaders are not in the .csproj: always ask the target below, which looks at them too. -->
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Target Name="PatriaPlayerInputs" Condition="'$(MSBuildProjectName)' == 'Patria.Host.Editor'">
+    <ItemGroup>
+      <PatriaInput Include="$(MSBuildThisFileDirectory)Assets\**\*;$(MSBuildThisFileDirectory)Packages\**\*;$(MSBuildThisFileDirectory)ProjectSettings\**\*" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="PatriaPlayer" AfterTargets="Build" DependsOnTargets="PatriaPlayerInputs" Condition="'$(MSBuildProjectName)' == 'Patria.Host.Editor'"
+          Inputs="@(PatriaInput)" Outputs="$(PatriaStamp)">
+    <!-- Dated from the start, so what is edited during a build counts as newer than it. -->
+    <PropertyGroup>
+      <PatriaBegan>$([System.DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))</PatriaBegan>
+    </PropertyGroup>
+    <Message Importance="high" Text="Unity is building Build\Windows\Patria.exe..." />
+    <Exec Command="&quot;$(PatriaUnityExe)&quot; -batchmode -quit -projectPath &quot;$(MSBuildThisFileDirectory.TrimEnd('\'))&quot; -executeMethod Patria.Host.Editor.SliceSetup.BuildWindows -logFile &quot;$(PatriaLog)&quot; &gt;nul 2&gt;&amp;1"
+          IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="PatriaExit" />
+    </Exec>
+    <Error Condition="'$(PatriaExit)' != '0'" Text="Unity did not build Patria.exe (exit $(PatriaExit)). Close the game and the Unity editor if they are open, and build again. Log: $(PatriaLog)" />
+    <Touch Files="$(PatriaStamp)" AlwaysCreate="true" Time="$(PatriaBegan)" />
+    <Message Importance="high" Text="Patria.exe is up to date: $(MSBuildThisFileDirectory)Build\Windows\Patria.exe" />
+  </Target>
+
+  <!-- Rebuild Solution builds the player again whatever changed. -->
+  <Target Name="PatriaPlayerClean" AfterTargets="Clean" Condition="'$(MSBuildProjectName)' == 'Patria.Host.Editor'">
+    <Delete Files="$(PatriaStamp)" />
+  </Target>
+</Project>
