@@ -7,6 +7,11 @@ float4 _MoonFall;   // how far the light goes east and down for each px toward t
 float4 _MoonArea;   // the corner of the far wall its picture starts at, and that picture's size in the world
 float4 _MoonInk;    // the colour the moon adds to what the paper has
 Texture2D _MoonTex;
+#if defined(NAVE_LOFT)
+Texture2D _DeckTex;
+float4 _DeckArea;   // where the picture of the choir loft's deck starts in x and z, and one over its size
+float4 _Loft;       // the deck's height, its east edge
+#endif
 SamplerState moon_linear_clamp_sampler;
 
 float2 NaveSeen(float3 p)
@@ -20,7 +25,14 @@ float Moon(float3 p)
 {
     float t = p.z - _MoonFall.z;
     float2 on = (p.xy - (_MoonFall.xy * t) - _MoonArea.xy) / _MoonArea.zw;
-    return _MoonTex.SampleLevel(moon_linear_clamp_sampler, on, 0).r * _MoonFall.w;
+    float lit = _MoonTex.SampleLevel(moon_linear_clamp_sampler, on, 0).r * _MoonFall.w;
+#if defined(NAVE_LOFT)
+    //--- Under the loft, only what comes between its boards: back along the light to the deck, and whether that is a hole in it.
+    float up = (p.y - _Loft.x) / _MoonFall.y;
+    float2 deck = (p.xz - (float2(_MoonFall.x, 1.0) * up) - _DeckArea.xy) * _DeckArea.zw;
+    lit *= up > 0.0 ? _DeckTex.SampleLevel(moon_linear_clamp_sampler, float2(deck.x, 1.0 - deck.y), 0).r : 1.0;
+#endif
+    return lit;
 }
 
 //--- What the moon adds to a paper: its own silver more than the paper's colour. The ink has nothing to give back and stays black.

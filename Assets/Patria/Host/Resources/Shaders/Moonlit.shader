@@ -18,6 +18,7 @@ Shader "Patria/Moonlit"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_local_fragment _ NAVE_LOFT
             #include "Xna.hlsl"
             #include "Moon.hlsl"
 

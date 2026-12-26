@@ -20,6 +20,7 @@ Shader "Patria/NaveFloor"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_local_fragment _ NAVE_LOFT
             #include "Xna.hlsl"
             #include "Moon.hlsl"
             #include "Taps.hlsl"
@@ -81,6 +82,10 @@ Shader "Patria/NaveFloor"
                 float face = step(i.at.y, 660.5);
                 float shade = Shadow(i.at) * face;
                 float still = lerp(_Floor.x, _Floor.y, saturate(-i.at.z / _Floor.z)) * (1.0 - (_Floor.w * shade));
+#if defined(NAVE_LOFT)
+                //--- Under the loft the room's own light is less too.
+                still *= 1.0 - (0.4 * saturate((_Loft.y + 40.0 - i.at.x) / 160.0) * saturate((120.0 - i.at.z) / 240.0));
+#endif
                 c.rgb = (c.rgb * still) + Moonlit(c.rgb, Moon(i.at) * (1.0 - shade) * face);
                 return c;
             }

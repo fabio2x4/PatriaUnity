@@ -62,6 +62,9 @@ namespace PMGuanabo2x4
         /// <summary>The way the moon's light goes: so far east and down for each px toward the eye.</summary>
         public static Vector2 Fall = new Vector2(0.8f, 0.8f);
 
+        /// <summary>The choir loft's deck: its height and its east edge. Under it the moon comes only between the boards. Set by the host.</summary>
+        public static float DeckY = float.MaxValue, DeckEast;
+
         internal static void Step(bool inside, float from, float middle, Rectangle view, float moon)
         {
             Middle = middle;
@@ -239,7 +242,8 @@ namespace PMGuanabo2x4
                 life -= (float)Math.Floor(life);
                 float along = life * -opening.At.Z;
                 float side = (Chance(id, 3) - 0.5f + (0.06f * (float)Math.Sin((lightClock * 0.6f) + (id * 1.7f)))) * opening.Half * 1.6f;
-                Vector2 at = NaveStage.Seen(new Vector3(opening.At.X + side + (NaveStage.Fall.X * along), opening.At.Y + ((Chance(id, 5) - 0.5f) * 150.0f) + (NaveStage.Fall.Y * along), opening.At.Z + along));
+                var mote = new Vector3(opening.At.X + side + (NaveStage.Fall.X * along), opening.At.Y + ((Chance(id, 5) - 0.5f) * 150.0f) + (NaveStage.Fall.Y * along), opening.At.Z + along);
+                Vector2 at = NaveStage.Seen(mote);
 
                 if (at.X < NaveStage.From || at.X > NaveStage.To)
                 {
@@ -247,6 +251,7 @@ namespace PMGuanabo2x4
                 }
 
                 float bright = (float)Math.Sin(life * Math.PI) * (0.5f + (0.5f * (float)Math.Sin((lightClock * (1.0f + Chance(id, 4))) + id)));
+                bright *= mote.Y > NaveStage.DeckY && mote.X < NaveStage.DeckEast ? 0.35f : 1.0f;
                 spriteBatch.Draw(glow, new Rectangle((int)at.X - 3, (int)at.Y - 3, 6, 6), new Color(200, 210, 234) * (0.6f * Math.Max(0.0f, bright)));
             }
         }

@@ -44,6 +44,7 @@ Shader "Patria/Beams"
             #pragma vertex vert
             #pragma fragment frag
 
+            #pragma multi_compile_local_fragment _ NAVE_LOFT
             #define STEPS 40
 
             float4 frag(Pixel i) : SV_Target

@@ -16,6 +16,7 @@ namespace Patria.Host
     /// the threshold's cut stay the game's. Its surfaces are tools/nave.py's; its lens Level.Nave.cs's.
     /// - Behind: the night sky, the side aisle, the arcade with its thickness and its windows cut through, the end walls, the ceiling, the tie-beams.
     /// - In front: his columns turned as real shafts, standing on the floor on square plinths.
+    /// - The choir loft: its drawn front on his line, and behind it the deck on its joists, two rows of posts, the balustrade that looks down the nave.
     /// - The moon: one light, from behind the far wall, high and to the left. Whatever wants to know if it is lit looks back along the light at a
     ///   picture of that wall's openings: the floor (its pools, the bars in them), what stands on his line, the dusty air (the beams).
     /// - Shadows: everything on his line is one picture (NaveStage.Figures), looked at along the same light.
@@ -23,7 +24,7 @@ namespace Patria.Host
     /// </summary>
     public sealed class Nave3D
     {
-        private const string Column = "BP794COLUMN";
+        private const string Column = "BP794COLUMN", LoftFront = "BP790CHOIR", Bust = "BP850CHURCHBUST";
 
         /// <summary>The ground's pictures from the church's door to the waterfront: earth, tread back and near, lip.</summary>
         private static readonly HashSet<string> Ground = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -72,7 +73,11 @@ namespace Patria.Host
         private readonly List<Piece> westEnd = new List<Piece>();
         private readonly List<Piece> eastEnd = new List<Piece>();
         private readonly List<Piece> beams = new List<Piece>();
-        private readonly Material surface, floor, lit, air;
+        private readonly List<Piece> loftBack = new List<Piece>();
+        private readonly List<Piece> loftJoists = new List<Piece>();
+        private readonly List<Piece> loftMiddle = new List<Piece>();
+        private Piece loftSide;
+        private readonly Material surface, floor, lit, air, airUnder;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private readonly List<Vector3> points = new List<Vector3>();
@@ -82,13 +87,19 @@ namespace Patria.Host
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly List<Vector3> pools = new List<Vector3>();
         private readonly List<float> poolStrength = new List<float>();
+        private Vector3 deckPool;
+        private float deckPoolStrength;
+        private int loftFrame = -1;
         private int meshesUsed;
         private int frame = -1;
-        private Texture2D moon;
+        private Texture2D moon, moonDeck;
         private RenderTexture dusty;
         private float[][] profile;
 
         private float ground, eyeY, distance, wallZ, wallThick, aisleZ, cornice, ridge, ridgeZ, west, east, bay, first, pier, moonTop, moonFoot;
+        private float loftWest, loftEast, loftRail, loftBoards, loftFoot, loftMid, joistWide;
+        private float[] loftPosts, joistAt;
+        private Vector4 deckArea;
         private Vector2 fall;
         private string[] bays;
 
@@ -100,6 +111,8 @@ namespace Patria.Host
             floor = new Material(Shader.Find("Patria/NaveFloor"));
             lit = new Material(Shader.Find("Patria/Moonlit"));
             air = new Material(Shader.Find("Patria/Beams"));
+            airUnder = new Material(air);
+            airUnder.EnableKeyword("NAVE_LOFT");
         }
 
         /// <summary>The nave from Content/Church, or null when its files are not there; next draws whatever is not the nave's.</summary>
@@ -143,6 +156,22 @@ namespace Patria.Host
             moonFoot = Number("MoonFoot");
             fall = new Vector2(e.GetProperty("Moon")[0].GetSingle(), e.GetProperty("Moon")[1].GetSingle());
             bays = Array.ConvertAll(Lists(e.GetProperty("Bays")), b => b.GetString());
+            JsonElement loft = e.GetProperty("Loft");
+            float Of(string name) { return loft.GetProperty(name).GetSingle(); }
+            float[] All(string name) { return Array.ConvertAll(Lists(loft.GetProperty(name)), v => v.GetSingle()); }
+            loftWest = Of("West");
+            loftEast = Of("East");
+            loftRail = Of("Rail");
+            loftBoards = Of("Boards");
+            loftFoot = Of("Joists");
+            loftMid = Of("Mid");
+            joistWide = Of("JoistWide");
+            loftPosts = All("Posts");
+            joistAt = All("JoistAt");
+            float[] area = All("MoonArea");
+            deckArea = new Vector4(area[0], area[1], 1f / area[2], 1f / area[3]);
+            NaveStage.DeckY = loftBoards;
+            NaveStage.DeckEast = loftEast;
             var rows = new List<float[]>(Array.ConvertAll(Lists(e.GetProperty("Column")), r => Array.ConvertAll(Lists(r), v => v.GetSingle())));
 
             //--- The moulding at its foot in finer rows, for its curve.
@@ -208,6 +237,17 @@ namespace Patria.Host
 
                 float strength = kind == 'b' ? 1.3f : kind == 'h' ? 0.5f : 1f;
                 float down = (ground - 90f) / fall.y;
+                float onDeck = (loftBoards - 90f) / fall.y;
+                float deckX = first + (k * bay) + middle + (fall.x * onDeck);
+
+                if (deckX < loftEast)
+                {
+                    //--- The loft's deck is in its way: its pool lies up there, and a little of it gets through.
+                    deckPool = new Vector3(deckX, loftBoards, wallZ + onDeck);
+                    deckPoolStrength = strength;
+                    strength *= 0.3f;
+                }
+
                 pools.Add(new Vector3(first + (k * bay) + middle + (fall.x * down), ground, wallZ + down));
                 poolStrength.Add(strength);
                 NaveStage.Openings.Add(new NaveStage.Opening { At = new X.Vector3(first + (k * bay) + middle, 95f, wallZ), Half = kind == 'b' ? half * 1.6f : kind == 'h' ? half * 0.5f : half });
@@ -218,7 +258,10 @@ namespace Patria.Host
         private Vector3 LightAt(Vector3 p, float share)
         {
             float up = Mathf.Clamp01((ground - p.y) / (ground - cornice));
-            Vector3 light = Night * (share * Mathf.Lerp(1f, UnderRoof, up * up));
+            float over = Mathf.Clamp01((loftBoards - 30f - p.y) / 50f);
+            float under = (1f - over) * Mathf.Clamp01((loftEast + 60f - p.x) / 160f);
+            Vector3 light = Night * (share * Mathf.Lerp(1f, UnderRoof, up * up) * (1f - (0.35f * under)));
+            light += Bounce * (share * deckPoolStrength * over / (1f + ((p - deckPool).sqrMagnitude / (BounceReach * BounceReach))));
 
             for (int i = 0; i < pools.Count; i++)
             {
@@ -300,7 +343,7 @@ namespace Patria.Host
             {
                 string name = Path.GetFileNameWithoutExtension(png);
 
-                if (name == "moon")
+                if (name.StartsWith("moon", StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -404,25 +447,82 @@ namespace Patria.Host
                     TieBeam(x + 27f);
                 }
             }
+
+            BuildLoft();
         }
 
-        /// <summary>A tie-beam across the nave from the arcade to over the eye: its underside, and the side of it the eye is on.</summary>
+        /// <summary>
+        /// The choir loft behind its drawn front: the row of posts by the arcade, the deck and its joists; the row between, which stands on the floor
+        /// and is drawn after it; and the side that looks down the nave.
+        /// </summary>
+        private void BuildLoft()
+        {
+            const float wallRow = 10f, share = 0.95f;
+            float wide = loftEast - loftWest;
+
+            foreach (float x in loftPosts)
+            {
+                Post(x, wallZ + wallRow, 1f);
+                loftBack.Add(Made("loft_post", false, x, x, wallZ));
+                SoftFoot(x, loftMid, 11f, 26f);
+                loftMiddle.Add(Made(null, false, x, x, loftMid));
+            }
+
+            //--- The beam under the joists' ends at the arcade, and the one on the row between.
+            CrossBeam(wallZ + wallRow, 0.9f);
+            loftBack.Add(Made("beam", true, loftWest, loftEast, wallZ));
+            Patch(new Vector3(loftWest, loftBoards, wallZ), new Vector3(wide, 0f, 0f), new Vector3(0f, 0f, -wallZ), 12, 8, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(LightAt(p, share * 0.8f)));
+            loftBack.Add(Made("loft_deck", false, loftWest, loftEast, wallZ));
+
+            foreach (float x in joistAt)
+            {
+                Beam(x, joistWide * 0.5f, loftFoot, loftFoot - loftBoards, 0f, share, loftJoists);
+            }
+
+            foreach (float x in loftPosts)
+            {
+                Post(x, loftMid, 1.15f);
+                loftMiddle.Add(Made("loft_post", false, x, x, loftMid));
+            }
+
+            CrossBeam(loftMid, 1.1f);
+            loftMiddle.Add(Made("beam", true, loftWest, loftEast, loftMid));
+            Patch(new Vector3(loftEast, loftRail, wallZ), new Vector3(0f, 0f, -wallZ), new Vector3(0f, loftBoards - loftRail, 0f), 10, 4, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(LightAt(p, 1.5f)));
+            loftSide = Made("loft_side", false, loftEast, loftEast, wallZ);
+        }
+
+        /// <summary>A post of the loft's: round, so it is the same from wherever it is seen. Its picture has it 20 in, its brace going east.</summary>
+        private void Post(float x, float z, float share)
+        {
+            Patch(new Vector3(x - 20f, loftBoards, z), new Vector3(120f, 0f, 0f), new Vector3(0f, ground - loftBoards, 0f), 2, 8, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(LightAt(p, share)));
+        }
+
+        private void CrossBeam(float z, float share)
+        {
+            Patch(new Vector3(loftWest, loftFoot, z), new Vector3(loftEast - loftWest, 0f, 0f), new Vector3(0f, 24f, 0f), 12, 1, new Vector2(0f, 1f), new Vector2((loftEast - loftWest) / 640f, 28f / 60f), p => Ink(LightAt(p, share)));
+        }
+
+        /// <summary>A tie-beam across the nave from the arcade to over the eye.</summary>
         private void TieBeam(float x)
         {
-            const float half = 12f, foot = -6f, tall = 32f, to = 260f;
+            Beam(x, 12f, -6f, 32f, 260f, 1f, beams);
+        }
+
+        /// <summary>A beam running from the arcade toward the eye: its two sides, of which the eye sees one, and its underside.</summary>
+        private void Beam(float x, float half, float foot, float tall, float to, float share, List<Piece> into)
+        {
             float length = to - wallZ;
             var along = new Vector3(0f, 0f, length);
             float tiles = length / 640f;
 
             foreach (float side in new[] { -1f, 1f })
             {
-                Patch(new Vector3(x + (side * half), foot - tall, wallZ), along, new Vector3(0f, tall, 0f), 8, 1, new Vector2(0f, 1f), new Vector2(tiles, 28f / 60f), p => Ink(LightAt(p, side < 0f ? 1.5f : 1.0f)));
-                Piece piece = Made("beam", true, x, side, wallZ);
-                beams.Add(piece);
+                Patch(new Vector3(x + (side * half), foot - tall, wallZ), along, new Vector3(0f, tall, 0f), 8, 1, new Vector2(0f, 1f), new Vector2(tiles, 28f / 60f), p => Ink(LightAt(p, share * (side < 0f ? 1.5f : 1.0f))));
+                into.Add(Made("beam", true, x, side, wallZ));
             }
 
-            Patch(new Vector3(x - half, foot, wallZ), along, new Vector3(half * 2f, 0f, 0f), 8, 1, new Vector2(0f, 28f / 60f), new Vector2(tiles, 0f), p => Ink(LightAt(p, 1.3f)));
-            beams.Add(Made("beam", true, x, 0f, wallZ));
+            Patch(new Vector3(x - half, foot, wallZ), along, new Vector3(half * 2f, 0f, 0f), 8, 1, new Vector2(0f, 28f / 60f), new Vector2(tiles, 0f), p => Ink(LightAt(p, share * 1.3f)));
+            into.Add(Made("beam", true, x, 0f, wallZ));
         }
 
         /// <summary>An opening's inside, from the arcade's face back through the wall; the window's sill and east side have the moon on them.</summary>
@@ -517,7 +617,7 @@ namespace Patria.Host
             var mesh = new Mesh { name = "nave " + picture };
             Fill(mesh);
             mesh.UploadMeshData(true);
-            return new Piece { Mesh = mesh, Texture = Picture(picture, tiled), West = from, East = to, Z = z };
+            return new Piece { Mesh = mesh, Texture = picture == null ? Texture2D.whiteTexture : Picture(picture, tiled), West = from, East = to, Z = z };
         }
 
         private Mesh Moving()
@@ -575,6 +675,21 @@ namespace Patria.Host
                 return true;
             }
 
+            if (NaveStage.On && (name == LoftFront || name == Bust) && loftFrame != Time.frameCount && LoftSeen)
+            {
+                //--- The row of posts between stands on the floor behind both: before whichever of them comes first.
+                loftFrame = Time.frameCount;
+                Set(matrix, xnaClip);
+                Scissor(call, matrix, commands, target, NaveStage.From, NaveStage.To);
+
+                foreach (Piece piece in loftMiddle)
+                {
+                    DrawPiece(piece, commands);
+                }
+
+                Scissor(call, matrix, commands, target, float.MinValue, float.MaxValue);
+            }
+
             if (NaveStage.On && name == Column)
             {
                 Set(matrix, xnaClip);
@@ -604,6 +719,8 @@ namespace Patria.Host
             {
                 moon = new Texture2D(2, 2, TextureFormat.R8, false, true) { name = "nave moon" };
                 moon.LoadImage(File.ReadAllBytes(Path.Combine(folder, "moon.png")), true);
+                moonDeck = new Texture2D(2, 2, TextureFormat.R8, false, true) { name = "nave moon through the loft" };
+                moonDeck.LoadImage(File.ReadAllBytes(Path.Combine(folder, "moon_deck.png")), true);
             }
 
             block.Clear();
@@ -615,6 +732,19 @@ namespace Patria.Host
             block.SetVector("_MoonArea", new Vector4(first, moonFoot, bay * bays.Length, moonTop - moonFoot));
             block.SetVector("_MoonInk", MoonInk);
             block.SetTexture("_MoonTex", moon);
+
+            if (LoftSeen)
+            {
+                block.SetTexture("_DeckTex", moonDeck);
+                block.SetVector("_DeckArea", deckArea);
+                block.SetVector("_Loft", new Vector4(loftBoards, loftEast, 0f, 0f));
+            }
+        }
+
+        /// <summary>The loft or what the moon does under it can be in the view: only then does a shader look its deck up.</summary>
+        private bool LoftSeen
+        {
+            get { return NaveStage.View.Left < loftEast + 400f; }
         }
 
         private static void Scissor(DrawCall call, Matrix4x4 matrix, CommandBuffer commands, RenderTexture target, float from, float to)
@@ -653,31 +783,61 @@ namespace Patria.Host
                 }
             }
 
-            //--- From the furthest aside in, so each covers the next one out; three pieces to a beam, and of its sides only the one the eye sees.
-            int right = beams.Count - 3, left = 0;
+            DrawAcross(beams, commands);
 
-            while (left <= right)
+            if (LoftSeen)
             {
-                bool fromLeft = NaveStage.Middle - beams[left].West > beams[right].West - NaveStage.Middle;
-                int at = fromLeft ? left : right;
-                left += fromLeft ? 3 : 0;
-                right -= fromLeft ? 0 : 3;
-                Piece beam = beams[at];
-
-                //--- Its near end is seen furthest out.
-                if (Mathf.Abs(beam.West - NaveStage.Middle) * 0.7f < (NaveStage.View.Width * 0.5f) + 60f)
+                //--- From the west its side is seen from within, past the deck; from the east it stands before all of it.
+                if (NaveStage.Middle < loftEast)
                 {
-                    DrawPiece(beams[NaveStage.Middle < beam.West ? at : at + 1], commands);
-                    DrawPiece(beams[at + 2], commands);
+                    DrawPiece(loftSide, commands);
+                }
+
+                foreach (Piece piece in loftBack)
+                {
+                    DrawPiece(piece, commands);
+                }
+
+                DrawAcross(loftJoists, commands);
+
+                if (NaveStage.Middle >= loftEast)
+                {
+                    DrawPiece(loftSide, commands);
                 }
             }
 
             if (dusty != null)
             {
-                Rectangle(NaveStage.View);
+                Air(NaveStage.View.Left, NaveStage.View.Top, NaveStage.View.Right, AirFoot);
                 block.SetTexture("_MainTex", dusty);
                 block.SetVector("_BeamInk", BeamInk);
-                commands.DrawMesh(Moving(), Matrix4x4.identity, air, 0, 1, block);
+
+                if (points.Count > 0)
+                {
+                    commands.DrawMesh(Moving(), Matrix4x4.identity, air, 0, 1, block);
+                }
+            }
+        }
+
+        /// <summary>Beams that run toward the eye, from the furthest aside in, so each covers the next one out; three pieces to a beam, and of its sides only the one the eye sees.</summary>
+        private void DrawAcross(List<Piece> all, CommandBuffer commands)
+        {
+            int right = all.Count - 3, left = 0;
+
+            while (left <= right)
+            {
+                bool fromLeft = NaveStage.Middle - all[left].West > all[right].West - NaveStage.Middle;
+                int at = fromLeft ? left : right;
+                left += fromLeft ? 3 : 0;
+                right -= fromLeft ? 0 : 3;
+                Piece beam = all[at];
+
+                //--- Its near end is seen furthest out.
+                if (Mathf.Abs(beam.West - NaveStage.Middle) * 0.7f < (NaveStage.View.Width * 0.5f) + 60f)
+                {
+                    DrawPiece(all[NaveStage.Middle < beam.West ? at : at + 1], commands);
+                    DrawPiece(all[at + 2], commands);
+                }
             }
         }
 
@@ -687,23 +847,32 @@ namespace Patria.Host
             commands.DrawMesh(piece.Mesh, Matrix4x4.identity, surface, 0, 0, block);
         }
 
-        private void Rectangle(X.Rectangle r)
+        /// <summary>Where the light in the air ends in the view: from there down the floor is drawn over it.</summary>
+        private float AirFoot
         {
-            points.Add(new Vector3(r.Left, r.Top));
-            points.Add(new Vector3(r.Right, r.Top));
-            points.Add(new Vector3(r.Right, r.Bottom));
-            points.Add(new Vector3(r.Left, r.Bottom));
-            uvs.Add(new Vector2(0f, 0f));
-            uvs.Add(new Vector2(1f, 0f));
-            uvs.Add(new Vector2(1f, 1f));
-            uvs.Add(new Vector2(0f, 1f));
+            get { return Mathf.Clamp(ground - FloorFar + 16f, NaveStage.View.Top, NaveStage.View.Bottom); }
+        }
+
+        /// <summary>A piece of the view, with its place in the whole of it.</summary>
+        private void Air(float left, float top, float right, float foot)
+        {
+            if (right <= left || foot <= top)
+            {
+                return;
+            }
+
+            X.Rectangle view = NaveStage.View;
+            int at = points.Count;
 
             for (int i = 0; i < 4; i++)
             {
+                var p = new Vector3(i == 1 || i == 2 ? right : left, i < 2 ? top : foot);
+                points.Add(p);
+                uvs.Add(new Vector2((p.x - view.Left) / view.Width, (p.y - view.Top) / view.Height));
                 inks.Add(new Color32(255, 255, 255, 255));
             }
 
-            Quad(0, 1, 2, 3);
+            Quad(at, at + 1, at + 2, at + 3);
         }
 
         /// <summary>The figures are drawn and the frame is not yet begun: the light in the air, half a pixel to the world's, is soft and has no edge to show it.</summary>
@@ -724,12 +893,49 @@ namespace Patria.Host
             matrix.m30 = -1f - (view.Left * matrix.m00);
             matrix.m11 = -2f / view.Height;
             matrix.m31 = 1f - (view.Top * matrix.m11);
+            foreach (Material material in new[] { floor, lit })
+            {
+                if (material.IsKeywordEnabled("NAVE_LOFT") != LoftSeen)
+                {
+                    if (LoftSeen)
+                    {
+                        material.EnableKeyword("NAVE_LOFT");
+                    }
+                    else
+                    {
+                        material.DisableKeyword("NAVE_LOFT");
+                    }
+                }
+            }
+
             Set(matrix, xnaClip);
             commands.SetRenderTarget(dusty);
             commands.DisableScissorRect();
             commands.SetViewport(new Rect(0f, 0f, w, h));
-            Rectangle(view);
-            commands.DrawMesh(Moving(), Matrix4x4.identity, air, 0, 0, block);
+            float deck = view.Top, across = view.Left;
+
+            if (LoftSeen)
+            {
+                //--- Only down from the deck and west of where its shadow ends can it be in the light's way; forty looks a pixel, so nowhere else.
+                float ends = loftEast + (fall.x * (ground - loftBoards) / fall.y) + 4f;
+                deck = Mathf.Clamp(loftBoards, view.Top, AirFoot);
+                across = Mathf.Clamp(Mathf.Max(ends, SeenX(ends, wallZ)), view.Left, view.Right);
+                Air(view.Left, view.Top, view.Right, deck);
+            }
+
+            Air(across, deck, view.Right, AirFoot);
+
+            if (points.Count > 0)
+            {
+                commands.DrawMesh(Moving(), Matrix4x4.identity, air, 0, 0, block);
+            }
+
+            Air(view.Left, deck, across, AirFoot);
+
+            if (points.Count > 0)
+            {
+                commands.DrawMesh(Moving(), Matrix4x4.identity, airUnder, 0, 0, block);
+            }
         }
 
         /// <summary>The floor's quads cut in rows and laid back on the plane. Straight before the eye the drawing is the drawing; only aside does it lean.</summary>
@@ -853,19 +1059,9 @@ namespace Patria.Host
         /// <summary>His column's Depth, 1.18, as a place in the room; its drawing is the size it is seen at there.</summary>
         private const float ColumnNear = 1.18f, ColumnTall = 1500f, ColumnWide = 150f, PlinthTall = 33f, TorusTall = 58f;
 
-        /// <summary>One of the columns, from where the game would have drawn its picture: the plinth's block, and the shaft turned from the drawing's outline.</summary>
-        private void DrawColumn(XG.VertexPositionColorTexture a, XG.VertexPositionColorTexture b, CommandBuffer commands)
+        /// <summary>The dark a thing stands in: soft on the floor round its foot.</summary>
+        private void SoftFoot(float x, float z, float half, float spread)
         {
-            float x = (((a.Position.X + b.Position.X) * 0.5f) + ((ColumnNear - 1f) * NaveStage.Middle)) / ColumnNear;
-            float z = distance * (ColumnNear - 1f) / ColumnNear;
-            float ink = a.Color.R / 255f;
-            float half = (ColumnWide * 0.5f - 4f) / ColumnNear, step = PlinthTall / ColumnNear;
-            Texture2D drawing = Picture("column", false);
-            Vector3 light = Vector3.one * ink;
-            var none = new Vector3(0f, 0f, 0f);
-
-            //--- The dark it stands in: soft on the floor round the plinth.
-            const float spread = 34f;
             Vector3[] inner = { new Vector3(x - half, ground, z - half), new Vector3(x + half, ground, z - half), new Vector3(x + half, ground, z + half), new Vector3(x - half, ground, z + half) };
 
             for (int i = 0; i < 4; i++)
@@ -880,12 +1076,24 @@ namespace Patria.Host
                 for (int k = 0; k < 4; k++)
                 {
                     uvs.Add(Vector2.zero);
-                    inks.Add(Ink(none, k < 2 ? 0.6f : 0f));
+                    inks.Add(Ink(Vector3.zero, k < 2 ? 0.6f : 0f));
                 }
 
                 Quad(at, at + 1, at + 2, at + 3);
             }
+        }
 
+        /// <summary>One of the columns, from where the game would have drawn its picture: the plinth's block, and the shaft turned from the drawing's outline.</summary>
+        private void DrawColumn(XG.VertexPositionColorTexture a, XG.VertexPositionColorTexture b, CommandBuffer commands)
+        {
+            float x = (((a.Position.X + b.Position.X) * 0.5f) + ((ColumnNear - 1f) * NaveStage.Middle)) / ColumnNear;
+            float z = distance * (ColumnNear - 1f) / ColumnNear;
+            float ink = a.Color.R / 255f;
+            float half = (ColumnWide * 0.5f - 4f) / ColumnNear, step = PlinthTall / ColumnNear;
+            Texture2D drawing = Picture("column", false);
+            Vector3 light = Vector3.one * ink;
+
+            SoftFoot(x, z, half, 34f);
             block.SetTexture("_MainTex", Texture2D.whiteTexture);
             commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
 

@@ -6,7 +6,7 @@ alone. Over it the wooden ceiling: a slope of rafters and boards, and tie-beams 
 finer. Every surface is drawn by daylight; the dark and the moon are the shaders' (Host/Nave3D.cs), so the ink stays black.
 
     py -3 -I tools/nave.py [picture ...]
-writes Assets/StreamingAssets/Content/Church/Nave/*.png, moon.png (what of the far wall lets the moon through) and Church/nave.json.
+writes Assets/StreamingAssets/Content/Church/Nave/*.png, moon.png (what of the far wall lets the moon through), moon_deck.png (what of the loft does) and Church/nave.json.
 Units are world pixels: X the world's, Y down, Z toward the eye with his line at 0. A picture has PRINT pixels to each.
 """
 import json
@@ -25,7 +25,7 @@ SCRATCH = ROOT / "Build" / "nave"
 sys.path.insert(0, str(ROOT / "Legacy" / "tools" / "ballpen"))
 import church  # noqa: E402
 import build  # noqa: E402
-from church import op, box, boxd, r1, stain, chunk, plank, thread, film  # noqa: E402
+from church import op, pole, box, boxd, r1, stain, chunk, plank, thread, film  # noqa: E402
 from countryside import plain  # noqa: E402
 from ingenio import brick_patch  # noqa: E402
 
@@ -351,9 +351,80 @@ def column():
     return drawn("column", card, (150, 1500))
 
 
+#--- The choir loft. Its front stays church.choir's own card (BP790) on his line; behind that a deck on joists back to the arcade, two more
+#--- rows of posts, and the side of it that looks down the nave. The numbers are the card's.
+LOFT_WEST, LOFT_EAST, LOFT_RAIL, LOFT_BEAM, LOFT_BOARDS, LOFT_JOISTS = WEST, 10322.0, 230.0, 316.0, 354.0, 372.0
+LOFT_POSTS = [9592.0, 9922.0, 10252.0]
+JOIST_AT, JOIST_WIDE = [9595.0 + 64 * k for k in range(12)], 18.0
+LOFT_MID = -420.0           # the row of posts between; clear of where the moon comes down
+#--- The boards gone, in x and z. The moon of the first window falls on the deck; what gets through lands about his line, 153 east of the hole.
+DECK_HOLES = [
+    [[9858, -394], [10002, -394], [9994, -380], [10008, -364], [10040, -364], [10030, -349], [10042, -334], [10052, -334], [10044, -318], [10054, -304],
+     [10078, -304], [10068, -289], [10080, -274], [10092, -274], [10084, -259], [10096, -244], [9950, -244], [9958, -260], [9936, -274], [9908, -274],
+     [9918, -290], [9904, -304], [9888, -304], [9898, -320], [9884, -334], [9868, -334], [9878, -349], [9864, -364], [9850, -364], [9864, -380]],
+    [[9900, -214], [10110, -215], [10110, -203], [9900, -202]],
+    [[9985, -184], [10180, -184], [10180, -174], [9985, -174]],
+]
+
+
+def loft_deck(seed):
+    """The deck from under: boards across the joists, their joints, the ones gone cut out. Its foot is his line."""
+    rnd = np.random.default_rng(seed)
+    W, h = int(LOFT_EAST - LOFT_WEST), round(-WALL_Z)
+    ops = [op("fill", points=boxd(-4, -4, W + 4, h + 4)), op("hatch", region=boxd(-4, -4, W + 4, h + 4), lo=0.4, hi=0.75, spacing=2.8, angle=1, passes=2)]
+    q = float(h % 30)
+    while q < h:
+        ops.append(op("outline", points=[[-4, q], [W + 4, q + rnd.uniform(-1, 1)]], closed=False, width=1.6, weight=0.9))
+        for x in JOIST_AT:
+            if rnd.random() < 0.2:
+                ops.append(op("outline", points=[[x - LOFT_WEST, q], [x - LOFT_WEST, q + 30]], closed=False, width=1.4, weight=0.8))
+        q += 30
+    image = drawn("loft_deck", dict(Size=[W, h], Seed=seed, Paper="brown", Ops=ops), (W, h))
+    return cut(image, [[(px - LOFT_WEST, pz + h) for px, pz in hole] for hole in DECK_HOLES])
+
+
+def loft_side(seed):
+    """The side that looks down the nave, from the arcade to his line: the card's own rail, balusters and beam, one baluster gone."""
+    rnd = np.random.default_rng(seed)
+    W, h = round(-WALL_Z), int(LOFT_BOARDS - LOFT_RAIL)
+    ops = [op("form", points=box(0, 0, W, 8), sharp=True, lo=0.2, hi=0.6)]
+    for x in range(12, W - 6, 26):
+        if x // 26 != 13:
+            ops.append(op("tube", spine=[[x, 8], [x + rnd.uniform(-1, 1), 76]], width=[11, 8], style="groove", ribs=0.5, bands=[0.2, 0.75], hi=0.7))
+    ops += [op("form", points=box(-4, 74, W + 4, 86), sharp=True, lo=0.15, hi=0.6), op("form", points=box(0, 86, W, h), sharp=True, fine=True, lo=0.25, hi=0.75, angle=0)]
+    return drawn("loft_side", dict(Size=[W, h], Seed=seed, Paper="brown", Ops=ops), (W, h))
+
+
+def loft_post(seed):
+    """A post of the rows behind, from the boards to the floor, with its brace: the card's."""
+    rnd = np.random.default_rng(seed)
+    W, h = 120, int(GROUND - LOFT_BOARDS)
+    ops = [pole(rnd, [20, -4], [20, h], 24, bend=2.0, style="groove", ribs=0.25, hi=0.75), pole(rnd, [28, 76], [100, 6], 9, bend=1.0),
+           op("scribble", region=[[6, h - 8], [34, h - 8], [38, h], [2, h]], density=0.9)]
+    return drawn("loft_post", dict(Size=[W, h], Seed=seed, Paper="brown", Ops=ops), (W, h))
+
+
+#--- What of the deck lets the moon through, over x and z, a pixel a unit: white past its edge and where boards are gone, the joists still across.
+DECK_AREA = (9490.0, -640.0, 880.0, 680.0)
+
+
+def moon_deck():
+    s = 4
+    x0, z0, w, h = DECK_AREA
+    image = Image.new("L", (int(w) * s, int(h) * s), 255)
+    d = ImageDraw.Draw(image)
+    d.rectangle([0, 0, (LOFT_EAST - x0) * s, -z0 * s], fill=0)
+    for hole in DECK_HOLES:
+        d.polygon([((px - x0) * s, (pz - z0) * s) for px, pz in hole], fill=255)
+    for x in JOIST_AT:
+        d.rectangle([(x - JOIST_WIDE / 2 - x0) * s, 0, (x + JOIST_WIDE / 2 - x0) * s, -z0 * s], fill=0)
+    image.filter(ImageFilter.GaussianBlur(2.0 * s)).resize((int(w), int(h)), Image.LANCZOS).save(OUT / "moon_deck.png")
+
+
 BAYPICS = {"o0": ("o", 31011), "o1": ("o", 31022), "s0": ("s", 31031), "s1": ("s", 31042), "h0": ("h", 31051), "b0": ("b", 31061), "b1": ("b", 31073)}
 PICTURES = {f"bay_{k}": (lambda v=v: bay(*v)) for k, v in BAYPICS.items()}
-PICTURES.update(aisle=lambda: aisle(31101), slope=lambda: slope(31111), slope_b=lambda: slope_broken(Image.open(OUT / 'slope.png')), beam=lambda: beam(31121), jamb=lambda: jamb(31131), end=lambda: end(31141), sky=lambda: sky(31151), column=column)
+PICTURES.update(aisle=lambda: aisle(31101), slope=lambda: slope(31111), slope_b=lambda: slope_broken(Image.open(OUT / 'slope.png')), beam=lambda: beam(31121), jamb=lambda: jamb(31131), end=lambda: end(31141), sky=lambda: sky(31151), column=column,
+                loft_deck=lambda: loft_deck(31161), loft_side=lambda: loft_side(31171), loft_post=lambda: loft_post(31181))
 
 
 def bays():
@@ -412,12 +483,15 @@ def main() -> int:
     if asked and "moon" not in asked:
         return 0
     moon()
+    moon_deck()
     doc = {
         "Ground": GROUND, "Distance": DISTANCE, "Eye": EYE, "WallZ": WALL_Z, "WallThick": WALL_THICK, "AisleZ": AISLE_Z, "Cornice": CORNICE,
         "Ridge": RIDGE, "RidgeZ": RIDGE_Z, "West": WEST, "East": EAST, "Bay": BAY, "First": FIRST, "Pier": PIER, "Bays": bays(),
         "Arch": [[p[0], p[1] + CORNICE] for p in door()], "Window": [[p[0], p[1] + CORNICE] for p in window()],
         "Holes": {k: [[p[0], p[1] + CORNICE] for p in broken(v[1])] for k, v in BAYPICS.items() if v[0] == "b"},
         "Column": profile(), "Moon": list(MOON), "MoonTop": MOON_TOP, "MoonFoot": MOON_FOOT,
+        "Loft": {"West": LOFT_WEST, "East": LOFT_EAST, "Rail": LOFT_RAIL, "Boards": LOFT_BOARDS, "Joists": LOFT_JOISTS, "Posts": LOFT_POSTS, "JoistAt": JOIST_AT,
+                 "JoistWide": JOIST_WIDE, "Mid": LOFT_MID, "MoonArea": list(DECK_AREA)},
     }
     (CHURCH / "nave.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     return 0

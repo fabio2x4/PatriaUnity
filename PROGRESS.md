@@ -260,3 +260,28 @@ settled (it includes the GPU's, which has no memory of its own here):
   (silhouettes, webs and benches behind) are not drawn in 3D. The old shafts leaned both ways; now all lean one way. The columns cast only a soft dark at their foot.
 - `Build/shots_nave.sh`, `Build/try_nave.sh` (git-ignored) take the shots and the times.
 - **Next:** Fabio's eye on it; then the choir loft.
+
+**2026-12-26: Martí's head after his photographs** (Fabio's pick: B3, "wiry, tousled"). Bare forehead, higher rounder skull, loose hair, full moustache, the mosca.
+
+- **`tools/marti/heads.py`** draws the three heads (profile, speaking, from behind) from one description; the heights are measured on the portrait with his arms
+  crossed, the skull's depth is judged. The pen's have darker hair: at the photographs' light it shrank to grey. The face is still the drawn one.
+- **`tools/marti/bake.py --install`** bakes all 44 rows in SEPIA, ETCHED and INK, the riders and the status portrait (about 12 minutes, 8 workers; 18 ran out of
+  memory). `--pen` bakes the pen's alone. It works in `Build/marti`; the MonoGame repo and `Legacy/` are only read, so **the MonoGame game keeps the old head**.
+- **`import_art.py` and `import_content.py` would bring the old head back**: run `bake.py --baked --install` after them.
+- **Checked:** cells, grips, pads and spans the same in all three looks; headless traces the same from 7900 and 9300, and in INK; seen in the player in the square and the nave.
+- **Not changed:** `MN012MARTI`, the poster `BP1190MARTIPOSTER` and the portraits the crowds carry.
+
+**2026-12-26: the choir loft in 3D.** Fabio has not judged the look yet.
+
+- **Its front is still `BP790`**, rail, beam, posts and web, on his line and unchanged. Behind it (`Nave3D.BuildLoft`): a deck of boards on joists back to the
+  arcade, a row of posts at the arcade and one between with their beams, and the side that looks down the nave, its balustrade seen edge-on as he goes under it.
+  Its pictures and numbers are `tools/nave.py`'s (`loft_deck`, `loft_side`, `loft_post`; `LOFT_*` in `nave.json`).
+- **The deck stops the moon.** The first window's light falls on it, and only what goes between the broken boards (`DECK_HOLES`, `moon_deck.png`) comes down:
+  thin shafts, and a pool broken by the joists. The room and the floor under it are darker too. So the pool there is smaller and dimmer than it was.
+- **The beams' pass** is not run where the floor is drawn over it, and looks at the deck only under it: at first it did so over the whole view, and with a sprite
+  bake running beside it that build was about 1 ms slower than the one before. The picture is the same.
+- **Checked:** `--flat` byte-identical at 10120, the square at 9200 byte-identical in 3D; traces the same in 3D and `--flat` through the planks and the door, and under
+  the loft both ways. Far down the nave the walls differ from before by 2 levels of 255 at most. 4K 16.7 ms inside the door and under the loft (vsync on). Start 3.0 s, as the build before beside it.
+- **Seen once, not explained:** a player crashed inside Unity while reading the frame back for a `--shot` (`AsyncGPUReadback.Request`, from `UnityGraphics.ReadBack`,
+  which this did not touch), with four players and a sprite bake running. Not again in 22 runs. The dump is in `%LOCALAPPDATA%\Temp\Patria\Patria\Crashes`.
+- **Open:** the fallen ceiling, the roof jam, the tribune and the bell are cards. Fabio's eye on the nave and the loft.
