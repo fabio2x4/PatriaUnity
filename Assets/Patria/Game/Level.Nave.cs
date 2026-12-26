@@ -103,8 +103,30 @@ namespace PMGuanabo2x4
         private const string NaveBust = "the bust in the corner";
         private const float NaveBustFoot = 624.0f;
 
-        /// <summary>What has its depth behind his line in the host's room (Nave3D.BuildFallen).</summary>
-        private static readonly HashSet<string> DeepInNave = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "the fallen ceiling", "the tribune", "the fallen roof" };
+        /// <summary>How far behind his line what has depth in the host's room is: its near side, its far side, and how far apart it is looked at (Nave3D.BuildFallen, DrawPews, DrawBell).</summary>
+        private static bool DeepInNave(string id, out float near, out float far, out float step)
+        {
+            near = 0.0f;
+            far = NaveStage.Deep;
+            step = 75.0f;
+
+            if (id == "the fallen ceiling" || id == "the tribune" || id == "the fallen roof")
+            {
+                return true;
+            }
+
+            step = 45.0f;
+            far = 90.0f;
+
+            if (id != null && id.StartsWith("benches", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            near = 21.0f;
+            far = 111.0f;
+            return id == "the fallen bell";
+        }
 
         private bool? hasNave;
 
@@ -190,14 +212,16 @@ namespace PMGuanabo2x4
             {
                 if (still.ActiveInScreen && still.Visible && !still.SideGone && CastsInNave(still))
                 {
-                    still.Draw(gameTime, spriteBatch);
-
-                    //--- Deep behind his line, it stops the moon there too: the light that would have come through its depth falls so far on along its way.
-                    if (still.Id != null && DeepInNave.Contains(still.Id))
+                    if (!DeepInNave(still.Id, out float near, out float far, out float step))
                     {
+                        still.Draw(gameTime, spriteBatch);
+                    }
+                    else
+                    {
+                        //--- Deep behind his line, it stops the moon there too: the light that would have come through its depth falls so far on along its way.
                         spriteBatch.End();
 
-                        for (float back = 75.0f; back <= NaveStage.Deep; back += 75.0f)
+                        for (float back = near; back <= far; back += step)
                         {
                             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
                                 Matrix.CreateTranslation((NaveStage.Fall.X * back) - NaveStage.FiguresAt.X, (NaveStage.Fall.Y * back) - NaveStage.FiguresAt.Y, 0.0f) * Matrix.CreateScale(density, density, 1.0f));

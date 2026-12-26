@@ -21,6 +21,7 @@ Shader "Patria/Nave"
             #pragma target 3.5
             //--- What stands out in the room, where the moon can come straight down on it (Nave3D.DrawFallen).
             #pragma multi_compile_local _ NAVE_MOON
+            #pragma multi_compile_local_fragment _ NAVE_LOFT
             #include "Xna.hlsl"
             #include "Moon.hlsl"
 

@@ -18,6 +18,7 @@ namespace Patria.Host
     /// - In front: his columns turned as real shafts, standing on the floor on square plinths.
     /// - The choir loft: its drawn front on his line, and behind it the deck on its joists, two rows of posts, the balustrade that looks down the nave.
     /// - The fallen ceiling, the jammed roof and the tribune: their drawn fronts on his line, and their depth behind (BuildFallen).
+    /// - The benches piled: the drawn pile on his line, each bench's seat and far legs behind (DrawPews). The bell: turned like the columns (DrawBell).
     /// - The moon: one light, from behind the far wall, high and to the left. Whatever wants to know if it is lit looks back along the light at a
     ///   picture of that wall's openings: the floor (its pools, the bars in them), what stands on his line, the dusty air (the beams).
     /// - Shadows: everything on his line is one picture (NaveStage.Figures), looked at along the same light.
@@ -25,7 +26,7 @@ namespace Patria.Host
     /// </summary>
     public sealed class Nave3D
     {
-        private const string Column = "BP794COLUMN", LoftFront = "BP790CHOIR", Bust = "BP850CHURCHBUST";
+        private const string Column = "BP794COLUMN", LoftFront = "BP790CHOIR", Bust = "BP850CHURCHBUST", Pews = "BP801PEWS", Bell = "BP800FALLENBELL";
 
         /// <summary>The ground's pictures from the church's door to the waterfront: earth, tread back and near, lip.</summary>
         private static readonly HashSet<string> Ground = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -113,6 +114,9 @@ namespace Patria.Host
         private Vector2 fall;
         private string[] bays;
         private JsonElement fallen;
+        private float[][] pewSeats, pewRows, bellProfile;
+        private float pewDeep, bellPad, bellZ, bellAxis;
+        private readonly Dictionary<int, List<Piece>[]> piles = new Dictionary<int, List<Piece>[]>();
         private Vector4 jamOver;
 
         private Nave3D(string folder, UnityGraphics.Substitution next)
@@ -187,6 +191,15 @@ namespace Patria.Host
             NaveStage.DeckY = loftBoards;
             NaveStage.DeckEast = loftEast;
             fallen = e.GetProperty("Fallen").Clone();
+            JsonElement pews = e.GetProperty("Pews"), bell = e.GetProperty("Bell");
+            float[][] Table(JsonElement t) { return Array.ConvertAll(Lists(t), r => Array.ConvertAll(Lists(r), v => v.GetSingle())); }
+            pewDeep = pews.GetProperty("Deep").GetSingle();
+            pewSeats = Table(pews.GetProperty("Seats"));
+            pewRows = Table(pews.GetProperty("Rows"));
+            bellPad = bell.GetProperty("Pad").GetSingle();
+            bellZ = bell.GetProperty("Z").GetSingle();
+            bellAxis = bell.GetProperty("Axis").GetSingle();
+            bellProfile = Table(bell.GetProperty("Profile"));
             var rows = new List<float[]>(Array.ConvertAll(Lists(e.GetProperty("Column")), r => Array.ConvertAll(Lists(r), v => v.GetSingle())));
 
             //--- The moulding at its foot in finer rows, for its curve.
@@ -465,6 +478,183 @@ namespace Patria.Host
 
             BuildLoft();
             BuildFallen();
+
+            //--- Read now, or the first of them to come into view would drop a frame.
+            foreach (string name in new[] { "pew_back", "pew_seat", "bell_side", "bell_yoke", "bell_mouth" })
+            {
+                Picture(name, false);
+            }
+        }
+
+        private const float PewWide = 440f, PewTall = 180f;
+
+        /// <summary>
+        /// A pile of benches behind its drawn front, made when it is first seen: the lists are what is always there, the seats' west ends and their east
+        /// ones, in turn for each bench from the bottom one up, so a bench stands on the seat under it.
+        /// </summary>
+        private List<Piece>[] Pile(float x, float y, bool flipped)
+        {
+            if (piles.TryGetValue((int)x, out List<Piece>[] pile))
+            {
+                return pile;
+            }
+
+            pile = new[] { new List<Piece>(), new List<Piece>(), new List<Piece>() };
+            var toEye = new Vector3(0f, 0f, pewDeep);
+            float At(float u) { return x + (flipped ? PewWide - u : u); }
+
+            for (int k = 0; k < pewSeats.Length; k++)
+            {
+                float[] seat = pewSeats[k], rows = pewRows[k];
+                float v0 = 1f - (rows[0] / PewTall), v1 = 1f - (rows[1] / PewTall);
+                Patch(new Vector3(x, y + rows[0], -pewDeep), new Vector3(PewWide, 0f, 0f), new Vector3(0f, rows[1] - rows[0], 0f), 6, 2, new Vector2(flipped ? 1f : 0f, v0), new Vector2(flipped ? 0f : 1f, v1), p => Ink(OnFallen(p, 0.65f)));
+                pile[0].Add(Made("pew_back", false, x, x + PewWide, -pewDeep));
+                Vector3 west = new Vector3(At(flipped ? seat[2] : seat[0]), y + (flipped ? seat[3] : seat[1]), -pewDeep), east = new Vector3(At(flipped ? seat[0] : seat[2]), y + (flipped ? seat[1] : seat[3]), -pewDeep);
+                //--- A seat is as long as its picture is, or a piece of it.
+                Patch(west, east - west, toEye, 8, 2, new Vector2(0f, 1f), new Vector2((east.x - west.x) / 400f, 0f), p => Ink(OnFallen(p, 1.05f)));
+                pile[0].Add(Made("pew_seat", false, west.x, east.x, -pewDeep));
+
+                foreach (Vector3 end in new[] { west, east })
+                {
+                    bool isWest = end == west;
+                    Patch(end, toEye, new Vector3(0f, seat[4], 0f), 2, 1, new Vector2(0f, 0.95f), new Vector2(0.23f, 0.95f - (seat[4] / pewDeep)), p => Ink(OnFallen(p, isWest ? 0.8f : 0.55f)));
+                    pile[isWest ? 1 : 2].Add(Made("pew_seat", false, end.x, end.x, -pewDeep));
+                }
+            }
+
+            piles[(int)x] = pile;
+            return pile;
+        }
+
+        /// <summary>The benches' depth, before the game draws their front.</summary>
+        private void DrawPews(XG.VertexPositionColorTexture a, XG.VertexPositionColorTexture b, CommandBuffer commands)
+        {
+            List<Piece>[] pile = Pile(a.Position.X, a.Position.Y, a.TextureCoordinate.X > b.TextureCoordinate.X);
+
+            //--- The dark on the floor under them.
+            FloorDark(a.Position.X + 24f, a.Position.X + PewWide - 24f, pewDeep);
+            block.SetTexture("_MainTex", Texture2D.whiteTexture);
+            commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
+
+            for (int k = 0; k < pewSeats.Length; k++)
+            {
+                DrawPiece(pile[0][k * 2], commands);
+                Piece seat = pile[0][(k * 2) + 1];
+                DrawMoonlit(seat, commands);
+
+                if (NaveStage.Middle < seat.West)
+                {
+                    DrawMoonlit(pile[1][k], commands);
+                }
+                else if (NaveStage.Middle > seat.East)
+                {
+                    DrawPiece(pile[2][k], commands);
+                }
+            }
+        }
+
+        private void DrawMoonlit(Piece piece, CommandBuffer commands)
+        {
+            block.SetTexture("_MainTex", piece.Texture);
+            commands.DrawMesh(piece.Mesh, Matrix4x4.identity, moonlitSurface, 0, 0, block);
+        }
+
+        /// <summary>The dark under something open, from his line back.</summary>
+        private void FloorDark(float x0, float x1, float deep)
+        {
+            const float ink = 0.42f, spread = 30f;
+            Color32 full = Ink(Vector3.zero, ink), none = Ink(Vector3.zero, 0f);
+            Patch(new Vector3(x0, ground, -deep), new Vector3(x1 - x0, 0f, 0f), new Vector3(0f, 0f, deep), 1, 1, Vector2.zero, Vector2.zero, _ => full);
+            Patch(new Vector3(x0 - spread, ground, -deep), new Vector3(spread, 0f, 0f), new Vector3(0f, 0f, deep), 1, 1, Vector2.zero, Vector2.zero, p => p.x < x0 - 1f ? none : full);
+            Patch(new Vector3(x1, ground, -deep), new Vector3(spread, 0f, 0f), new Vector3(0f, 0f, deep), 1, 1, Vector2.zero, Vector2.zero, p => p.x > x1 + 1f ? none : full);
+            Patch(new Vector3(x0, ground, -deep - spread), new Vector3(x1 - x0, 0f, 0f), new Vector3(0f, 0f, spread), 1, 1, Vector2.zero, Vector2.zero, p => p.z < -deep - 1f ? none : full);
+        }
+
+        private const float BellWide = 180f, BellTall = 128f, YokeWide = 32f, YokeHalf = 13f;
+
+        /// <summary>
+        /// The fallen bell in place of its picture, lying along x: the bronze a ring at each step along it, the eye's side of it drawn from the end
+        /// away from the eye to the near one, so the flare covers what is behind it; its mouth seen only from the east, its headstock a block.
+        /// </summary>
+        private void DrawBell(XG.VertexPositionColorTexture corner, CommandBuffer commands)
+        {
+            const int around = 28;
+            float x = corner.Position.X + bellPad, axis = ground - 59f, top = axis - bellAxis;
+            Vector3 light = new Vector3(corner.Color.R, corner.Color.G, corner.Color.B) / 255f;
+            float mouth = bellProfile[bellProfile.Length - 1][0], lip = bellProfile[bellProfile.Length - 1][1];
+            bool fromWest = NaveStage.Middle < x + (mouth * 0.5f);
+
+            FloorDark(x + 60f, x + mouth - 4f, 0f - bellZ + 34f);
+            block.SetTexture("_MainTex", Texture2D.whiteTexture);
+            commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
+
+            if (!fromWest)
+            {
+                DrawYoke(x, top, light, commands);
+            }
+
+            //--- Which way round the ring the eye is: over the axis, by the lens.
+            float turn = Mathf.Atan2(axis - eyeY, distance - bellZ);
+
+            foreach (float[] ring in bellProfile)
+            {
+                for (int i = 0; i <= around; i++)
+                {
+                    float t = Mathf.Lerp(-1.75f, 1.75f, (float)i / around);
+                    float round = Mathf.Abs(t) > Mathf.PI * 0.5f ? Mathf.Sign(t) : Mathf.Sin(t);
+                    points.Add(new Vector3(x + ring[0], axis - (ring[1] * Mathf.Sin(turn + t)), bellZ + (ring[1] * Mathf.Cos(turn + t))));
+                    uvs.Add(new Vector2(Mathf.Min(ring[0], mouth - 1f) / BellWide, 1f - ((bellAxis - (round * ring[1] * 0.985f)) / BellTall)));
+                    //--- Its lip is inked, as a drawn edge is.
+                    inks.Add(Ink(light * (ring == bellProfile[bellProfile.Length - 1] ? 0.1f : 1f)));
+                }
+            }
+
+            for (int step = 0; step + 1 < bellProfile.Length; step++)
+            {
+                int r = fromWest ? bellProfile.Length - 2 - step : step;
+
+                for (int i = 0; i < around; i++)
+                {
+                    int at = (r * (around + 1)) + i;
+                    Quad(at, at + 1, at + around + 2, at + around + 1);
+                }
+            }
+
+            block.SetTexture("_MainTex", Picture("bell_side", false));
+            commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
+
+            if (NaveStage.Middle > x + mouth)
+            {
+                //--- Out of the light it lies in: a little darker than its side.
+                float half = lip * 120f / 116f;
+                Patch(new Vector3(x + mouth, axis - half, bellZ + half), new Vector3(0f, 0f, -half * 2f), new Vector3(0f, half * 2f, 0f), 1, 1, new Vector2(0f, 1f), new Vector2(1f, 0f), _ => Ink(light * 0.85f));
+                block.SetTexture("_MainTex", Picture("bell_mouth", false));
+                commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
+            }
+
+            if (fromWest)
+            {
+                DrawYoke(x, top, light, commands);
+            }
+        }
+
+        /// <summary>The headstock: its top, the end the eye is on, and its drawn front with the canons.</summary>
+        private void DrawYoke(float x, float top, Vector3 light, CommandBuffer commands)
+        {
+            const float y0 = 31f, y1 = 95f, x0 = 1f, x1 = 26f;
+            var toEye = new Vector3(0f, 0f, YokeHalf * 2f);
+            float near = bellZ + YokeHalf, u0 = 2f / YokeWide, u1 = 12f / YokeWide, v0 = 1f - ((y0 + 2f) / BellTall), v1 = 1f - ((y1 - 2f) / BellTall);
+            Patch(new Vector3(x + x0, top + y0, bellZ - YokeHalf), new Vector3(x1 - x0, 0f, 0f), toEye, 1, 1, new Vector2(u0, v0), new Vector2(u1, v0 - 0.12f), _ => Ink(light * 0.95f));
+            bool west = NaveStage.Middle < x + x0;
+
+            if (west || NaveStage.Middle > x + x1)
+            {
+                Patch(new Vector3(x + (west ? x0 : x1), top + y0, bellZ - YokeHalf), toEye, new Vector3(0f, y1 - y0, 0f), 1, 1, new Vector2(u0, v0), new Vector2(u1, v1), _ => Ink(light * (west ? 0.8f : 0.5f)));
+            }
+
+            Patch(new Vector3(x, top, near), new Vector3(YokeWide, 0f, 0f), new Vector3(0f, BellTall, 0f), 1, 1, new Vector2(0f, 1f), new Vector2(1f, 0f), _ => Ink(light));
+            block.SetTexture("_MainTex", Picture("bell_yoke", false));
+            commands.DrawMesh(Moving(), Matrix4x4.identity, surface, 0, 0, block);
         }
 
         /// <summary>What the moon comes down on: their own front is turned from it, so the game's lit sprite is not used for them.</summary>
@@ -505,7 +695,7 @@ namespace Patria.Host
                 into.Add(Made("jam_side", false, x, x, -deep));
                 //--- The tie-beam is as deep as it is tall.
                 float end = side < 0f ? jam[0] - 4f : jam[1] + 2f;
-                Patch(new Vector3(end, jam[4] - 50f, -50f), new Vector3(0f, 0f, 50f), new Vector3(0f, 50f, 0f), 1, 1, new Vector2(0f, 1f), new Vector2(0.08f, 0.5f), p => Ink(OnFallen(p, 1.2f)));
+                Patch(new Vector3(end, jam[4] - 50f, -50f), new Vector3(0f, 0f, 50f), new Vector3(0f, 50f, 0f), 1, 1, new Vector2(0f, 1f), new Vector2(0.08f, 0.5f), p => Ink(OnFallen(p, side < 0f ? 1.2f : 0.4f)));
                 into.Add(Made("beam", true, end, end, -50f));
             }
 
@@ -593,10 +783,14 @@ namespace Patria.Host
 
                 foreach (Piece piece in west ? solid.ToWest : solid.ToEast)
                 {
-                    if (west || piece.West != piece.East || NaveStage.Middle > solid.East)
+                    if (west || piece.West != piece.East)
                     {
-                        block.SetTexture("_MainTex", piece.Texture);
-                        commands.DrawMesh(piece.Mesh, Matrix4x4.identity, moonlitSurface, 0, 0, block);
+                        DrawMoonlit(piece, commands);
+                    }
+                    else if (NaveStage.Middle > solid.East)
+                    {
+                        //--- An east side is turned from the moon, whose light goes east.
+                        DrawPiece(piece, commands);
                     }
                 }
             }
@@ -852,6 +1046,31 @@ namespace Patria.Host
                 DrawFallen(call, matrix, xnaClip, target, commands);
             }
 
+            if (NaveStage.On && NaveStage.Lit && (name == Pews || name == Bell))
+            {
+                Set(matrix, xnaClip);
+                Scissor(call, matrix, commands, target, NaveStage.From, NaveStage.To);
+
+                for (int i = call.VertexOffset; i + 3 < call.VertexOffset + call.VertexCount; i += 4)
+                {
+                    if (name == Pews)
+                    {
+                        DrawPews(corners[i], corners[i + 3], commands);
+                    }
+                    else
+                    {
+                        DrawBell(corners[i], commands);
+                    }
+                }
+
+                Scissor(call, matrix, commands, target, float.MinValue, float.MaxValue);
+
+                if (name == Bell)
+                {
+                    return true;
+                }
+            }
+
             if (NaveStage.On && name == Column)
             {
                 Set(matrix, xnaClip);
@@ -1055,7 +1274,7 @@ namespace Patria.Host
             matrix.m30 = -1f - (view.Left * matrix.m00);
             matrix.m11 = -2f / view.Height;
             matrix.m31 = 1f - (view.Top * matrix.m11);
-            foreach (Material material in new[] { floor, lit })
+            foreach (Material material in new[] { floor, lit, moonlitSurface })
             {
                 if (material.IsKeywordEnabled("NAVE_LOFT") != LoftSeen)
                 {

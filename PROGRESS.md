@@ -297,3 +297,15 @@ settled (it includes the GPU's, which has no memory of its own here):
 - **Checked** (`Build/check_fallen.sh OLD`, git-ignored, a minute): `--flat` byte-identical at 11780, 14300 and 17480; 3D byte-identical to the commit before at 9200 and 10120; traces the same in 3D and
   `--flat` past the chest to the ceiling, over it from the east, under the jam and by the tribune. 4K 16.7 ms by the ceiling and by the jam, as the build before (vsync on; GPU 81 % by the jam, 79 % before).
 - **Open:** the beams in the air still go through the three. The bell, the benches and the rubble piles are cards. Fabio's eye on the nave, the loft and these.
+
+**2026-12-26, later: the bell and the benches in 3D.** Fabio has not judged the look yet.
+
+- **The bell** (`Nave3D.DrawBell`) is turned along its axis like the columns, a little behind his line (66), in place of `BP800`, whose mouth was painted over its front. Its mouth shows only
+  from the east, its headstock is a block. Same strokes, drawn apart: `bell_side`, `bell_mouth`, `bell_yoke`.
+- **The benches** (`Nave3D.DrawPews`), all three piles: `BP801` stays on his line; behind it each bench has its seat, 90 deep, its ends and its far legs, from the bottom one up (`pew_seat`, `pew_back`).
+- **Shadows** from their depth too (`Level.DeepInNave`). The moon falls on the seats, under the loft only through its broken boards.
+- **Fixed:** the east sides of the jam and the tribune took the moon, whose light goes east; now they do not, and the end of the jam's beam is dark.
+- **Checked** (`Build/check_pews.sh OLD`, git-ignored): `--flat` identical at 9780, 10780 and 15400; traces the same in 3D and `--flat` from the loft to the chest, and round the pile at 15300;
+  4K 16.7 ms by the loft's pile and by the bell, as the build before (vsync on).
+- **A shot can land a frame off** when several players run together, so one build can differ from itself: before believing a difference, take each shot again.
+- **Open:** the rubble piles are cards; the beams in the air go through what stands in the nave. Fabio's eye on the nave, the loft and all that is in it.

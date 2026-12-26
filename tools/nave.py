@@ -538,12 +538,81 @@ def jam_back(seed):
     return over(drawn("jam_back_roof", church.fallen_roof(seed), (W / 2, H / 2)), drawn("jam_back_rubble", church.jam_rubble(seed + 1), (W / 2, H / 2)))
 
 
+#--- The benches piled (BP801): the drawn pile stays on his line, and each bench goes PEW_DEEP back to its other legs. In the card's own units: each
+#--- seat's top edge from end to end and how thick it is, bottom one first; and the rows between which that bench's legs are, for the row behind.
+PEW_DEEP = 90.0
+PEW_SEATS = [[15.0, 125.0, 410.0, 127.0, 20.0], [50.0, 83.0, 380.0, 73.0, 19.0], [105.0, 50.0, 350.0, 44.0, 14.0]]
+PEW_ROWS = [[124.0, 178.0], [70.0, 127.0], [0.0, 68.0]]
+
+
+def pew_back(seed):
+    """church.pews' three benches again, as their far side is: legs, stretchers and seats' edges, without the broken back or the dirt."""
+    ops = [church.leg(x, 292, 354) for x in (70, 420, 780)] + [op("tube", spine=[[70, 324], [780, 324]], width=10, ribs=0, hi=0.85)] + plank([30, 250], [820, 254], 14, 26)
+    ops += [church.leg(160, 200, 252, lean=-8), church.leg(690, 186, 254, lean=10)] + plank([100, 166], [760, 146], 14, 24)
+    ops += [church.leg(260, 104, 26), church.leg(640, 92, 12), op("tube", spine=[[260, 52], [640, 42]], width=9, ribs=0, hi=0.85)] + plank([210, 100], [700, 88], 6, 22, lo=0.25, hi=0.8)
+    return drawn("pew_back", dict(Size=[880, 360], Seed=seed, Paper="brown", Ops=ops), (440, 180))
+
+
+def pew_seat(seed):
+    """A bench's seat from over it: two boards, their grain, worn at the front edge (the picture's foot)."""
+    rnd = np.random.default_rng(seed)
+    W, H = 800, round(PEW_DEEP) * 2
+    ops = [op("form", points=box(0, 0, W, H * 0.47), sharp=True, fine=True, lo=0.12, hi=0.5, angle=0), op("form", points=box(0, H * 0.47, W, H), sharp=True, fine=True, lo=0.08, hi=0.4, angle=0)]
+    for _ in range(16):
+        x, q = rnd.uniform(0, W - 160), rnd.uniform(8, H - 8)
+        ops.append(op("outline", points=[[x, q], [x + rnd.uniform(50, 160), q + rnd.uniform(-3, 3)]], closed=False, width=1.1, weight=0.7))
+    return drawn("pew_seat", dict(Size=[W, H], Seed=seed, Paper="brown", Ops=ops), (W // 2, H // 2))
+
+
+#--- The fallen bell (BP800), lying along x a little behind his line, in church.bell's own units halved: how far out its bronze goes along it.
+BELL_PAD, BELL_Z, BELL_AXIS = 12.0, -66.0, 63.0
+BELL_PROFILE = [[28.0, 0.0], [28.0, 15.0], [33.0, 25.0], [49.0, 31.0], [75.0, 33.0], [103.0, 38.0], [125.0, 46.0], [141.0, 55.0], [150.0, 58.5], [154.0, 59.0], [158.0, 57.0]]
+
+
+def bell_side(seed):
+    """church.bell's bronze without its mouth: the body right to its lip, its rings, inscription, green and crack."""
+    rnd = np.random.default_rng(seed)
+    c = 126
+    top = [[2 * x, c - 2 * r] for x, r in BELL_PROFILE[1:]]
+    up = lambda x: float(np.interp(x, [q[0] for q in top], [q[1] for q in top]))
+    ops = [op("form", points=top + [[x, 2 * c - q] for x, q in reversed(top)], along=[[52, c], [324, c]], lo=0.1, hi=0.9, width=2.0)]
+    for x, w in ((96, 8), (112, 6), (238, 8), (282, 10)):
+        q = up(x) + 2
+        ops.append(op("tube", spine=[[x, q], [x + 5, c], [x, 2 * c - q]], width=w, style="groove", ribs=0.4, hi=0.8))
+    for k in range(9):
+        x = 128 + k * 11
+        ops.append(op("outline", points=[[x, up(x) + 26 + rnd.uniform(0, 8)], [x + rnd.uniform(-2, 2), up(x) + 38]], closed=False, width=1.2, weight=0.6))
+    ops += [op("hatch", region=[[150, 70], [170, 66], [168, 120], [154, 126]], lo=0.3, hi=0.6, angle=80), op("hatch", region=[[240, 50], [256, 44], [256, 110], [244, 116]], lo=0.3, hi=0.6, angle=80),
+            op("outline", points=[[312, 226], [292, 210], [298, 194], [278, 178], [272, 160], [258, 150]], closed=False, width=2.2, weight=1)]
+    return drawn("bell_side", dict(Size=[360, 256], Seed=seed, Paper="olive", Ops=ops), (180, 128))
+
+
+def bell_yoke(seed):
+    """What is bolted to its crown: the headstock's stub in its irons, the canons' ribbed loops."""
+    rnd = np.random.default_rng(seed)
+    wood = [op("form", points=box(2, 62, 40, 190), sharp=True, lo=0.25, hi=0.75, angle=90), op("form", points=box(40, 70, 52, 182), sharp=True, lo=0.55, hi=0.95),
+            op("form", points=box(12, 62, 26, 190), sharp=True, lo=0.6, hi=0.95), op("rivets", path=[[19, 74], [19, 180]], spacing=22, r=2.6)]
+    loops = [op("tube", spine=church.ring((44, q), 16, 14), width=10, style="groove", ribs=0.3, hi=0.85) for q in (98, 154)] + [op("form", points=box(48, 92, 62, 160), sharp=True, lo=0.3, hi=0.8)]
+    size = dict(Size=[64, 256], Seed=seed)
+    return over(drawn("bell_yoke_wood", dict(Paper="brown", Ops=wood, **size), (32, 128)), drawn("bell_yoke_loops", dict(Paper="olive", Ops=loops, **size), (32, 128)))
+
+
+def bell_mouth(seed):
+    """Its mouth straight on: the lip's thickness, the dark within, the clapper lying at the bottom of it."""
+    ring = lambda r: [r1([120 + r * math.cos(t), 120 + r * math.sin(t)]) for t in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+    ops = [op("form", points=ring(116), lo=0.1, hi=0.6, width=2.0), op("form", points=ring(101), lo=0.85, hi=1.0, passes=4),
+           op("outline", points=[r1([120 + 92 * math.cos(t), 120 + 92 * math.sin(t)]) for t in np.linspace(-2.8, -0.6, 10)], closed=False, width=1.4, weight=0.4),
+           op("tube", spine=[[122, 60], [126, 150]], width=9, ribs=0, hi=0.9), op("ball", at=[128, 176], r=19)]
+    return drawn("bell_mouth", dict(Size=[240, 240], Seed=seed, Paper="olive", Ops=ops), (120, 120))
+
+
 BAYPICS = {"o0": ("o", 31011), "o1": ("o", 31022), "s0": ("s", 31031), "s1": ("s", 31042), "h0": ("h", 31051), "b0": ("b", 31061), "b1": ("b", 31073)}
 PICTURES = {f"bay_{k}": (lambda v=v: bay(*v)) for k, v in BAYPICS.items()}
 PICTURES.update(aisle=lambda: aisle(31101), slope=lambda: slope(31111), slope_b=lambda: slope_broken(Image.open(OUT / 'slope.png')), beam=lambda: beam(31121), jamb=lambda: jamb(31131), end=lambda: end(31141), sky=lambda: sky(31151), column=column,
                 loft_deck=lambda: loft_deck(31161), loft_side=lambda: loft_side(31171), loft_post=lambda: loft_post(31181),
                 heap_side=lambda: heap_side(31191), heap_slope=lambda: heap_slope(31201), tribune_side=lambda: tribune_side(31211), jam_side=lambda: jam_side(31221),
-                jam_back=lambda: jam_back(31231))
+                jam_back=lambda: jam_back(31231),
+                pew_back=lambda: pew_back(8011), pew_seat=lambda: pew_seat(31241), bell_side=lambda: bell_side(8002), bell_yoke=lambda: bell_yoke(8001), bell_mouth=lambda: bell_mouth(31251))
 
 
 def bays():
@@ -613,6 +682,8 @@ def main() -> int:
                  "JoistWide": JOIST_WIDE, "Mid": LOFT_MID, "MoonArea": list(DECK_AREA)},
         "Fallen": {"Deep": DEEP, "HeapX": HEAP_X, "HeapY": HEAP_Y, "Slope": SLOPE, "Tribune": TRIBUNE, "Rail": RAIL, "Jam": [JAM_X0, JAM_X1, JAM_TOP, JAM_MASS, JAM_FOOT],
                    "JamBack": [JAM_X0 - church.JAM_OVER, JAM_TOP, church.JAM[0], church.JAM[1]]},
+        "Pews": {"Deep": PEW_DEEP, "Seats": PEW_SEATS, "Rows": PEW_ROWS},
+        "Bell": {"Pad": BELL_PAD, "Z": BELL_Z, "Axis": BELL_AXIS, "Profile": BELL_PROFILE},
     }
     (CHURCH / "nave.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     return 0
