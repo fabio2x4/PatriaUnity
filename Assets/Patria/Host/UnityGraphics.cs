@@ -289,11 +289,12 @@ namespace Patria.Host
                 return Target(target);
             }
 
-            if (!(texture is XG.Texture2D picture))
-            {
-                return Texture2D.whiteTexture;
-            }
+            return texture is XG.Texture2D picture ? PictureOf(picture) : Texture2D.whiteTexture;
+        }
 
+        /// <summary>The GPU's copy of a picture, sent there first when it is new or changed.</summary>
+        internal static Texture PictureOf(XG.Texture2D picture)
+        {
             if (!(picture.Native is UnityTexture held))
             {
                 held = new UnityTexture(picture);

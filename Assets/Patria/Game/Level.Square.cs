@@ -63,6 +63,34 @@ namespace PMGuanabo2x4
         public static RenderTarget2D Crowd;
         public const int CrowdWidth = 1536, CrowdHeight = 480;
 
+        /// <summary>A thing that stands on the square and casts a shadow, thrown from its own picture: the lamps, the palm, the gargoyle.</summary>
+        public struct Stander
+        {
+            public Texture2D Picture;
+
+            /// <summary>The point of the picture, in its pixels, it is held and turned by; where in the world as seen that is; its scale and turn.</summary>
+            public Vector2 Pivot;
+            public Vector2 At;
+            public float Scale;
+            public float Turn;
+            public bool Flipped;
+
+            /// <summary>As a Caster's: the world y, as seen, of the ground at its depth.</summary>
+            public float Foot;
+        }
+
+        /// <summary>What stands on the square and can be seen, or its shadow can, this frame.</summary>
+        public static readonly List<Stander> Standers = new List<Stander>();
+
+        /// <summary>The gargoyle, seen or not: it never moves, so the host prints its shadow on the church's wall once. No Picture when there is none.</summary>
+        public static Stander Statue;
+
+        /// <summary>The world y the square's ground ends at, where the houses' fronts rise.</summary>
+        public const float Back = 494.0f;
+
+        /// <summary>The church's front is drawn whole, its door still boarded: nothing of the ground behind it can be seen.</summary>
+        public static bool Shut;
+
         /// <summary>Told once Cast, Casters and Crowd hold the frame's figures and before the frame itself is begun: the host readies their shadows then.</summary>
         public static Action FiguresDrawn;
 
@@ -90,7 +118,9 @@ namespace PMGuanabo2x4
     public partial class Level
     {
         /// <summary>Pictures that stand on the square's flags back from his line, by Id, with the world y their foot stands at.</summary>
-        private static readonly (string Id, float Foot)[] OnSquare = { ("the gargoyle", 582.0f), (SquarePalm, 535.0f) };
+        private static readonly (string Id, float Foot)[] OnSquare = { (SquareGargoyle, 582.0f), (SquarePalm, 512.0f) };
+
+        private const string SquareGargoyle = "the gargoyle";
 
         /// <summary>The palm at the square's back, behind the people (0.145-0.1475): flat, none of them ever stood where it is; on the plane they pass before it.</summary>
         private const string SquarePalm = "square palm";
@@ -102,7 +132,17 @@ namespace PMGuanabo2x4
         private static readonly string[] SquareGrounds = { "the second street ground", SquareGround, "the church ground 0" };
 
         private const string SquareLamps = "square lamp";
+
+        /// <summary>The street's things close in front before the church, a lamp among them.</summary>
+        private const string SquareStreet = "church street front";
+
+        /// <summary>The lamps on the flags are drawn over the ground and the palm, behind the people; and the row of their picture their foot is at.</summary>
+        private const float SquareLampDepth = 0.1479f;
+        private const float LampFoot = 317.0f;
         private const string SquareChurch = "the church front";
+
+        /// <summary>Its near jamb, over him as he goes in: hidden until the door is open.</summary>
+        private const string SquareJamb = "the church front near";
 
         /// <summary>The furthest a picture is moved or, for the church, reaches west of its flat picture, with the view drawn back: kept drawn that much sooner.</summary>
         private const int SquareReach = 380;
@@ -126,11 +166,16 @@ namespace PMGuanabo2x4
         {
             SquareStage.Step(HasSquare, cameraPosition + (viewport.Width * 0.5f));
             SquareStage.Casters.Clear();
+            SquareStage.Standers.Clear();
+            SquareStage.Statue = default;
 
             if (!SquareStage.Hosted || !HasSquare)
             {
                 return;
             }
+
+            StillObject church = StillObjects.Find(s => s.Id == SquareChurch), jamb = StillObjects.Find(s => s.Id == SquareJamb);
+            SquareStage.Shut = SquareStage.Share >= 1.0f && church != null && jamb != null && jamb.Hidden && church.SideCut == null && !church.SideGone && church.Presence >= 1.0f;
 
             foreach ((string id, float foot) in OnSquare)
             {
@@ -144,6 +189,13 @@ namespace PMGuanabo2x4
                     {
                         still.DrawDepth = SquarePalmDepth;
                     }
+                    else if (id == SquareGargoyle)
+                    {
+                        //--- It stands on the eye's side of the church's front, which in 3D passes behind it.
+                        still.DrawDepth = church != null ? church.DrawDepth - (Depths.Slot * 0.5f) : still.DrawDepth;
+                    }
+
+                    AddStander(still, foot);
                 }
             }
 
@@ -151,10 +203,22 @@ namespace PMGuanabo2x4
             {
                 DepthProp prop = depthProps[i];
 
-                if (prop.Id != null && prop.Id.StartsWith(SquareLamps, StringComparison.Ordinal))
+                if (prop.Id == null || !prop.Lit)
                 {
-                    Vector2 foot = prop.Position + (new Vector2(prop.Picture.Width * 0.5f, prop.Picture.Height) * prop.Scale);
+                    continue;
+                }
+
+                if (prop.Id.StartsWith(SquareLamps, StringComparison.Ordinal))
+                {
+                    Vector2 foot = prop.Position + (new Vector2(prop.Picture.Width * 0.5f, LampFoot) * prop.Scale);
                     prop.Slide = SquareStage.Share > 0.0f ? SquareStage.Slide(foot.X, foot.Y) : (float?)null;
+                    prop.DrawAt = SquareLampDepth - (i * Depths.Tie);
+                    AddStander(prop, foot.Y);
+                }
+                else if (prop.Id.StartsWith(SquareStreet, StringComparison.Ordinal))
+                {
+                    //--- Nearer than his line, it stands where its Depth is the lens's; its foot is under the frame.
+                    AddStander(prop, SquareStage.Line + ((prop.Depth - 1.0f) * SquareStage.EyeOver));
                 }
             }
 
@@ -175,6 +239,63 @@ namespace PMGuanabo2x4
                 {
                     GraphicsDevice.SetRenderTarget(null);
                 }
+            }
+        }
+
+        private void AddStander(StillObject still, float foot)
+        {
+            Texture2D picture = still.Picture;
+            float scale = still.PictureScale;
+            Rectangle at = still.PictureRectangle;
+            var stander = new SquareStage.Stander
+            {
+                Picture = picture,
+                Pivot = new Vector2(picture.Width * 0.5f, picture.Height),
+                At = new Vector2(at.X + still.Slide + (picture.Width * scale * 0.5f), at.Y + (picture.Height * scale)),
+                Scale = scale,
+                Turn = still.Bend != null ? Breeze.Turn(still.Bend, Breeze.Seed(new Vector2(at.X, at.Y))) : 0.0f,
+                Foot = foot,
+            };
+
+            if (still.Id == SquareGargoyle)
+            {
+                SquareStage.Statue = stander;
+            }
+
+            if (still.Presence > 0.0f && !still.SideGone)
+            {
+                AddStander(stander);
+            }
+        }
+
+        private void AddStander(DepthProp prop, float foot)
+        {
+            if (prop.SideGone)
+            {
+                return;
+            }
+
+            Rectangle at = prop.Apparent(CameraVector);
+            AddStander(new SquareStage.Stander
+            {
+                Picture = prop.Picture,
+                Pivot = new Vector2(prop.Picture.Width * 0.5f, prop.Picture.Height),
+                At = new Vector2(at.X + (prop.Picture.Width * prop.Scale * 0.5f), at.Y + (prop.Picture.Height * prop.Scale)),
+                Scale = prop.Scale,
+                Flipped = prop.Flipped,
+                Foot = foot,
+            });
+        }
+
+        /// <summary>Only those whose shadow the view can see.</summary>
+        private void AddStander(SquareStage.Stander stander)
+        {
+            Rectangle view = ViewWorld;
+            float half = stander.Picture.Width * stander.Scale * 0.5f;
+
+            if (SquareStage.Share > 0.0f && stander.At.X - half < view.Right && stander.At.X + half + (CrowdFall * stander.Picture.Height * stander.Scale) > view.Left)
+            {
+                SquareStage.Standers.Add(stander);
             }
         }
 

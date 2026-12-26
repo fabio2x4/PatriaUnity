@@ -26,6 +26,7 @@ Shader "Patria/Stage"
             //--- No [branch] in here either, for the same reason: measured, 2026-12-25.
             #pragma multi_compile_local _ PATRIA_CROWD
             #include "Xna.hlsl"
+            #include "Taps.hlsl"
 
             Texture2D _MainTex;
             Texture2D _CastTex;
@@ -75,12 +76,6 @@ Shader "Patria/Stage"
                 #endif
                 return o;
             }
-
-            static const float2 Taps[12] =
-            {
-                float2(-0.326, -0.406), float2(-0.840, -0.074), float2(-0.696, 0.457), float2(-0.203, 0.621), float2(0.962, -0.195), float2(0.473, -0.480),
-                float2(0.519, 0.767), float2(0.185, -0.893), float2(0.507, 0.064), float2(0.896, 0.412), float2(-0.322, -0.933), float2(-0.792, -0.598)
-            };
 
             //--- He stands on Z 0, so the way from a point to the light crosses his figure in one place: no shadow map, and no edge to its grain.
             float Shadow(float3 p)

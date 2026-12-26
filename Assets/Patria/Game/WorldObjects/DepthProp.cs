@@ -66,6 +66,9 @@ namespace PMGuanabo2x4
 
         public bool InFront { get { return Depth > 1.0f; } }
 
+        /// <summary>A lamp: it gives a light.</summary>
+        public bool Lit { get { return glow > 0.0f; } }
+
         /// <summary>In front and standing on its foot with the foot under the frame: as the view sinks it rises only as far as that room lets it.</summary>
         private bool Grounded { get { return InFront && !Tall && pivot.Y >= texture.Height * 0.5f && Room >= 0.0f; } }
 

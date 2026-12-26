@@ -201,5 +201,23 @@ settled (it includes the GPU's, which has no memory of its own here):
   which the note above of 16.7 did not show. Now 16.7-16.8. His shadow is looked for only where he is in his square (`_CastBox`), and the others'
   lookup is only in the ground's own shader variant (`PATRIA_CROWD`). On the UHD 770, forced `[branch]` and code a pixel never uses both cost.
 - `Build/try.sh BUILD:label ...` (git-ignored) times the door, one run at a time. Alternate the builds: the GPU's speed drifts by about 0.3 ms.
-- **Open, for Fabio:** the lamps, the palm and the gargoyle cast nothing yet, and beside the people it shows more. His shadow does not climb the people.
+- **Open:** his shadow does not climb the people. (The lamps, the palm and the gargoyle: below.)
 - **Next:** the CPU copy of each picture let go after upload (memory, above); then the nave in 3D.
+
+**2026-12-25, later: the lamps, the palm and the gargoyle cast theirs; the gargoyle before the church; no Unity logo** (Fabio asked for all three).
+- **The gargoyle** stands on the eye's side of the church's front, but was drawn before it, so from the west the wall covered its wing and
+  tail. In 3D it is now drawn just over the front (`Level.StepSquare`). `--flat` keeps the old order: there they never meet.
+- **The lamps** at the back were drawn behind the ground, which hid their feet. They stand on their flag now, over the ground and the palm.
+- **Shadows** (`SquareStage.Standers`): each thrown straight from its own picture, the palm's leaning with it in the wind. The lamps' and the
+  palm's run off the square's edge and climb the houses: a second mask over the fronts, looked up in `Shaded.shader`. The near lamp's crosses the flags.
+  The gargoyle's climbs the church: neither moves, so it is printed once into the wall's picture (`Square3D.Print`, `Printed.shader`), free per frame.
+- **The ground behind the church's front is not drawn while its door is shut** (`SquareStage.Shut`): no visible change, and it pays for the new shadows.
+- **Splash off** (`SliceSetup.HideSplash`; Unity 6 allows it on Personal). `PatriaHost` shows two black frames before it loads, or the window
+  waits in white. The game is on screen about 1 to 2 s sooner.
+- **Checked:** `--flat` byte-identical at 7900 and 9200; traces the same from 7000 to the door and through it (planks, threshold, nave); 4K at the
+  door and in the middle of the square 16.7 ms.
+- **Measured on the UHD 770, not explained:** the ground through Stage.shader without `PATRIA_CROWD` is 2 ms a frame slower than with it, and the church
+  with it 1 ms slower than without. Leave each as it is. Time with vsync off: with it on, a small cost only shows as missed frames.
+- **Open:** the bollards and the railing close in front cast nothing. The houses still go by their Depth, so a shadow slides a little on them as the view moves.
+  The door once open draws the ground behind it again: not timed.
+- **Next:** as before, the CPU copy of each picture let go after upload; then the nave in 3D.

@@ -23,6 +23,7 @@ namespace Patria.Host
         private Material present;
         private double drift;
         private bool started;
+        private bool loaded;
         private int width;
         private int height;
         private bool fixedSize;
@@ -39,11 +40,19 @@ namespace Patria.Host
             }
         }
 
+        /// <summary>Frames shown black before the game loads, which holds the window for a second or two: until its first frame Windows paints it white.</summary>
+        private const int BlackFrames = 2;
+
         private void Awake()
         {
             DontDestroyOnLoad(gameObject);
-            Application.targetFrameRate = -1;
             QualitySettings.vSyncCount = 1;
+        }
+
+        private void Load()
+        {
+            loaded = true;
+            Application.targetFrameRate = -1;
             Application.runInBackground = true;
 
             Backend.ContentRoot = Path.Combine(Application.streamingAssetsPath, "Content");
@@ -95,6 +104,11 @@ namespace Patria.Host
 
         private void Update()
         {
+            if (!loaded && Time.frameCount > BlackFrames)
+            {
+                Load();
+            }
+
             if (game == null)
             {
                 return;

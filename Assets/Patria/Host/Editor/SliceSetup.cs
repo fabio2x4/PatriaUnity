@@ -34,6 +34,7 @@ namespace Patria.Host.Editor
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             //--- Mono until Visual Studio's C++ workload is installed (FOR_FABIO.md); IL2CPP is what consoles need.
             PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            HideSplash();
             SetInputHandling(1);
             AssetDatabase.SaveAssets();
             Debug.Log("[Patria] slice set up: " + ScenePath);
@@ -62,6 +63,7 @@ namespace Patria.Host.Editor
                 SetUp();
             }
 
+            HideSplash();
             var options = new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
@@ -81,6 +83,14 @@ namespace Patria.Host.Editor
             {
                 EditorApplication.Exit(1);
             }
+        }
+
+        /// <summary>No Unity logo before the game: since Unity 6 a Personal licence may leave it out too. The window waits in black, as the game opens.</summary>
+        private static void HideSplash()
+        {
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = Color.black;
         }
 
         /// <summary>Every picture decoded once into Library/PatriaPictures (only the changed ones next time) and copied beside the player's content.</summary>
