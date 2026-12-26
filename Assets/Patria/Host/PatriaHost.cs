@@ -76,6 +76,7 @@ namespace Patria.Host
             {
                 SquareStage.Hosted = true;
                 UnityGraphics.Substitute = square.Draw;
+                SquareStage.FiguresDrawn = () => graphics.Between(square.DrawFigures);
             }
 
             //--- The scene's camera is only there so the editor's Game view has one: it draws nothing, and at 4K its clear costs a tenth of an integrated GPU.
@@ -185,6 +186,7 @@ namespace Patria.Host
         {
             UnityGraphics.Substitute = null;
             SquareStage.Hosted = false;
+            SquareStage.FiguresDrawn = null;
             game?.Dispose();
         }
 

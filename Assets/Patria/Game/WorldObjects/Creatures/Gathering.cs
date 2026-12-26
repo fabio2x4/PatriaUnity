@@ -491,6 +491,24 @@ namespace PMGuanabo2x4.Creatures
             }
         }
 
+        /// <summary>The square of the world one of them fits in, a hand out or a basket on the head, and what of it is under the feet.</summary>
+        private const float CastSize = 200.0f, CastUnder = 12.0f;
+
+        public override void DrawCasts(SpriteBatch batch)
+        {
+            foreach (Person p in people)
+            {
+                Vector2 feet = Root + p.At;
+                feet.X += SquareStage.Slide(feet.X, feet.Y);
+
+                if (level.BeginCaster(new Vector2(feet.X - (CastSize * 0.5f), feet.Y + CastUnder - CastSize), CastSize, feet.Y, 1.0f))
+                {
+                    DrawPerson(batch, p);
+                    level.EndCaster();
+                }
+            }
+        }
+
         private void DrawPerson(SpriteBatch batch, Person p)
         {
             float s = Scale;

@@ -153,6 +153,14 @@ namespace Patria.Host
             return channel == 0f || channel == 1f;
         }
 
+        /// <summary>The host's own drawing into a target of its own, between the game's draws; what is drawn next binds its target again.</summary>
+        public void Between(Action<CommandBuffer, Vector4> draw)
+        {
+            FinishClear();
+            draw(commands, ClipValues());
+            current = null;
+        }
+
         /// <summary>The host's own drawing in a picture's place (Square3D), into the target already bound; false leaves the picture.</summary>
         public delegate bool Substitution(DrawCall call, Texture picture, CommandBuffer commands, Matrix4x4 matrix, Vector4 xnaClip, RenderTexture target);
 

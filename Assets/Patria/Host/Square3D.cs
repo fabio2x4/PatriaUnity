@@ -16,7 +16,8 @@ namespace Patria.Host
     /// so order, fades and the threshold's cut stay the game's, and at the frame's own pixels.
     /// - The ground: his own tread, laid back on the plane it was drawn as (tools/ballpen/oblique.py) and seen through the square's lens.
     /// - The church: a quad for each elevation (tools/church_elevations.py); the planks and the near jamb thrown on its faces from where they were drawn.
-    /// - One light that stays put, upper left and before him (the south wall's shade is in its drawing), and Martí's shadow by it.
+    /// - One light that stays put, upper left and before him (the south wall's shade is in its drawing), and by it Martí's shadow, the people's
+    ///   and the pigeons'.
     /// Game space: X and Y the world's, Z toward the eye, his line at Z 0.
     /// </summary>
     public sealed class Square3D
@@ -70,6 +71,21 @@ namespace Patria.Host
         private readonly List<int> triangles = new List<int>();
         private int meshesUsed;
         private int frame = -1;
+        private readonly Material crowdMaterial;
+        private readonly Material shadowedGround;
+        private readonly MaterialPropertyBlock crowdBlock = new MaterialPropertyBlock();
+        private readonly List<Vector4> planes = new List<Vector4>();
+        private readonly List<Vector4> cells = new List<Vector4>();
+        private RenderTexture crowd;
+        private Vector2 castFrom = Vector2.one * float.MaxValue;
+        private Vector2 castTo = Vector2.one * float.MinValue;
+        private Vector4 castBox;
+
+        /// <summary>How far outside him, in world pixels, his shadow's softness can still find him, high in a jump too.</summary>
+        private const float CastRoom = 16f;
+        private int crowdFrame = -1;
+        private Vector2 crowdAt;
+        private Vector4 crowdBounds;
         private Vector3 rest;
         private Vector2 frontAt;
         private Vector2 frontSize;
@@ -77,6 +93,9 @@ namespace Patria.Host
         private Square3D(Material material)
         {
             this.material = material;
+            crowdMaterial = new Material(Shader.Find("Patria/Crowd"));
+            shadowedGround = new Material(material);
+            shadowedGround.EnableKeyword("PATRIA_CROWD");
         }
 
         /// <summary>The square from Content/Church, or null when its files are not there.</summary>
@@ -179,6 +198,12 @@ namespace Patria.Host
                 return false;
             }
 
+            if (call.Target != null && call.Target == SquareStage.Cast)
+            {
+                AddToCast(call, corners, matrix);
+                return false;
+            }
+
             string name = NameOf(texture);
             bool ground = SquareStage.Share > 0.0f && Ground.Contains(name);
             bool front = name == Front;
@@ -189,12 +214,7 @@ namespace Patria.Host
                 return false;
             }
 
-            if (frame != Time.frameCount)
-            {
-                frame = Time.frameCount;
-                meshesUsed = 0;
-            }
-
+            NewFrame();
             block.Clear();
             block.SetMatrix("_XnaMatrix", matrix);
             block.SetVector("_XnaClip", xnaClip);
@@ -208,10 +228,19 @@ namespace Patria.Host
             if (cast)
             {
                 block.SetTexture("_CastTex", (RenderTexture)SquareStage.Cast.Native);
+                block.SetVector("_CastBox", castBox);
             }
 
             if (ground)
             {
+                if (crowdFrame == Time.frameCount)
+                {
+                    block.SetVector("_Crowd", new Vector4(crowdAt.x, crowdAt.y, ShadowDark * SquareStage.Share, 0f));
+                    block.SetVector("_CrowdSize", new Vector4(CrowdWide, CrowdHigh, 0f, 0f));
+                    block.SetVector("_CrowdBounds", crowdBounds);
+                    block.SetTexture("_CrowdTex", crowd);
+                }
+
                 block.SetVector("_Lens", new Vector4(SquareStage.Middle, SquareStage.Share, SquareStage.Offset, rest.y));
                 block.SetVector("_Picture", Vector4.zero);
                 block.SetFloat("_Straight", 0f);
@@ -246,6 +275,148 @@ namespace Patria.Host
             }
 
             return true;
+        }
+
+        /// <summary>The figures are drawn and the frame is not yet begun: his box is closed, and the others' shadows made.</summary>
+        public void DrawFigures(CommandBuffer commands, Vector4 xnaClip)
+        {
+            float room = CastRoom / SquareStage.CastSize;
+            castBox = new Vector4(castFrom.x - room, castFrom.y - room, castTo.x + room, castTo.y + room);
+            castFrom = Vector2.one * float.MaxValue;
+            castTo = Vector2.one * float.MinValue;
+            DrawCrowd(commands, xnaClip);
+        }
+
+        /// <summary>What his figure's square holds of him, 0 to 1, from the corners of all he is drawn with.</summary>
+        private void AddToCast(DrawCall call, XG.VertexPositionColorTexture[] corners, Matrix4x4 matrix)
+        {
+            for (int i = call.VertexOffset; i < call.VertexOffset + call.VertexCount; i++)
+            {
+                X.Vector3 p = corners[i].Position;
+                var at = new Vector2((((p.X * matrix.m00) + (p.Y * matrix.m10) + matrix.m30) * 0.5f) + 0.5f, 0.5f - (((p.X * matrix.m01) + (p.Y * matrix.m11) + matrix.m31) * 0.5f));
+                castFrom = Vector2.Min(castFrom, at);
+                castTo = Vector2.Max(castTo, at);
+            }
+        }
+
+        /// <summary>The world over which the others' shadows are kept, as it is seen: this wide about the view's middle, and from the square's far edge down.</summary>
+        private const float CrowdWide = 2304f, CrowdHigh = 224f, CrowdOver = 170f;
+
+        /// <summary>Its pixels for each world pixel: half a 4K frame's.</summary>
+        private const float CrowdDensity = 1.5f;
+
+        /// <summary>
+        /// The shadows of everyone but him, before the frame is begun (a change of target in the middle of a 4K frame costs an integrated GPU dearly).
+        /// Each figure stands on a plane of its own at its depth; its square is thrown along the light onto the ground and the darkest kept, so two
+        /// shadows crossing are no darker than one. Kept in the world as it is seen, so whatever the frame's matrix is the ground finds them.
+        /// </summary>
+        private void DrawCrowd(CommandBuffer commands, Vector4 xnaClip)
+        {
+            if (SquareStage.Casters.Count == 0 || !(SquareStage.Crowd?.Native is RenderTexture figures))
+            {
+                return;
+            }
+
+            NewFrame();
+            crowdFrame = Time.frameCount;
+
+            if (crowd == null)
+            {
+                crowd = new RenderTexture((int)(CrowdWide * CrowdDensity), (int)(CrowdHigh * CrowdDensity), 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear)
+                {
+                    name = "Patria crowd's shadows",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp,
+                };
+                crowd.Create();
+            }
+
+            //--- On whole pixels of its own, so an edge does not crawl as the view goes.
+            crowdAt = new Vector2(Mathf.Floor((SquareStage.Middle - (CrowdWide * 0.5f)) * CrowdDensity) / CrowdDensity, SquareStage.Line - CrowdOver);
+            points.Clear();
+            uvs.Clear();
+            inks.Clear();
+            planes.Clear();
+            cells.Clear();
+            triangles.Clear();
+            float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, foot = float.MinValue;
+
+            foreach (SquareStage.Caster caster in SquareStage.Casters)
+            {
+                float down = caster.Foot - SquareStage.Line;
+                float f = down / SquareStage.EyeOver;
+                float z = SquareStage.Distance * down / (SquareStage.EyeOver + down);
+                int first = points.Count;
+
+                for (int i = 0; i < 4; i++)
+                {
+                    //--- A corner as it is seen, back through the lens to the plane the figure stands on, then down the light to the ground.
+                    float seenX = caster.At.X + ((i & 1) * caster.Size);
+                    float seenY = caster.At.Y + ((i >> 1) * caster.Size);
+                    float x = (seenX - (f * (SquareStage.Offset - (SquareStage.Share * SquareStage.Middle)))) / (1f + (f * SquareStage.Share));
+                    float y = Mathf.Min(SquareStage.Line, (seenY + (f * rest.y)) / (1f + f));
+                    float along = (y - SquareStage.Line) / ToLight.y;
+                    var on = new Vector3(x - (ToLight.x * along), SquareStage.Line, z - (ToLight.z * along));
+                    points.Add(on);
+                    inks.Add(new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(caster.Dark))));
+                    planes.Add(new Vector4(caster.At.X, caster.At.Y, caster.Size, z));
+                    cells.Add(new Vector4((float)caster.Cell.X / figures.width, (float)caster.Cell.Y / figures.height, (float)caster.Cell.Width / figures.width, (float)caster.Cell.Height / figures.height));
+
+                    //--- And where that is seen: the ground looks for shadows only between these.
+                    float back = on.z / (SquareStage.Distance - on.z);
+                    float atX = on.x + (back * (SquareStage.Offset + (SquareStage.Share * (on.x - SquareStage.Middle))));
+                    float atY = on.y + (back * (on.y - rest.y));
+                    left = Mathf.Min(left, atX);
+                    right = Mathf.Max(right, atX);
+                    top = Mathf.Min(top, atY);
+                    foot = Mathf.Max(foot, atY);
+                }
+
+                triangles.Add(first);
+                triangles.Add(first + 1);
+                triangles.Add(first + 3);
+                triangles.Add(first);
+                triangles.Add(first + 3);
+                triangles.Add(first + 2);
+            }
+
+            crowdBounds = new Vector4(Mathf.Max(left, crowdAt.x + 1f), Mathf.Max(top, crowdAt.y + 1f), Mathf.Min(right, crowdAt.x + CrowdWide - 1f), Mathf.Min(foot + 1f, crowdAt.y + CrowdHigh - 1f));
+            Mesh mesh = NextMesh();
+            mesh.SetVertices(points);
+            mesh.SetColors(inks);
+            mesh.SetUVs(0, planes);
+            mesh.SetUVs(1, cells);
+            mesh.SetTriangles(triangles, 0, false);
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
+
+            //--- The world's rectangle to the whole target, rows top first.
+            Matrix4x4 matrix = Matrix4x4.identity;
+            matrix.m00 = 2f / CrowdWide;
+            matrix.m30 = -1f - (crowdAt.x * matrix.m00);
+            matrix.m11 = -2f / CrowdHigh;
+            matrix.m31 = 1f - (crowdAt.y * matrix.m11);
+
+            crowdBlock.Clear();
+            crowdBlock.SetMatrix("_XnaMatrix", matrix);
+            crowdBlock.SetVector("_XnaClip", xnaClip);
+            crowdBlock.SetFloat("_Distance", SquareStage.Distance);
+            crowdBlock.SetVector("_Lens", new Vector4(SquareStage.Middle, SquareStage.Share, SquareStage.Offset, rest.y));
+            crowdBlock.SetVector("_ToLight", ToLight);
+            crowdBlock.SetTexture("_MainTex", figures);
+            commands.SetRenderTarget(crowd);
+            commands.DisableScissorRect();
+            commands.ClearRenderTarget(false, true, Color.clear);
+            commands.SetViewport(new Rect(0f, 0f, crowd.width, crowd.height));
+            commands.DrawMesh(mesh, Matrix4x4.identity, crowdMaterial, 0, 0, crowdBlock);
+        }
+
+        private void NewFrame()
+        {
+            if (frame != Time.frameCount)
+            {
+                frame = Time.frameCount;
+                meshesUsed = 0;
+            }
         }
 
         /// <summary>
@@ -324,6 +495,19 @@ namespace Patria.Host
                 return;
             }
 
+            Mesh mesh = NextMesh();
+            mesh.SetVertices(points);
+            mesh.SetColors(inks);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0, false);
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
+            block.SetVector("_Normal", normal);
+            block.SetVector("_Ink", Vector4.one);
+            commands.DrawMesh(mesh, Matrix4x4.identity, crowdFrame == Time.frameCount && normal.y < 0f ? shadowedGround : material, 0, 0, block);
+        }
+
+        private Mesh NextMesh()
+        {
             if (meshesUsed == meshes.Count)
             {
                 var made = new Mesh { name = "Patria ground" };
@@ -333,14 +517,7 @@ namespace Patria.Host
 
             Mesh mesh = meshes[meshesUsed++];
             mesh.Clear();
-            mesh.SetVertices(points);
-            mesh.SetColors(inks);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0, false);
-            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 1e6f);
-            block.SetVector("_Normal", normal);
-            block.SetVector("_Ink", Vector4.one);
-            commands.DrawMesh(mesh, Matrix4x4.identity, material, 0, 0, block);
+            return mesh;
         }
 
         /// <summary>The game cuts a picture at the threshold's line by drawing part of it: the faces are cut at the same world x, on the cut side only.</summary>

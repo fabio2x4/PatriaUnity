@@ -538,6 +538,28 @@ namespace PMGuanabo2x4.Creatures
             }
         }
 
+        /// <summary>The square of the world a bird fits in, its wings up, and what of it is under its feet; and how high its shadow is lost.</summary>
+        private const float CastSize = 110.0f, CastUnder = 40.0f, CastLost = 400.0f;
+
+        public override void DrawCasts(SpriteBatch batch)
+        {
+            foreach (Bird b in birds)
+            {
+                if (b.Doing == Doing.Away)
+                {
+                    continue;
+                }
+
+                var at = new Vector2(b.At.X + SquareStage.Slide(b.At.X, b.Ground) - (CastSize * 0.5f), b.At.Y - b.Height + CastUnder - CastSize);
+
+                if (level.BeginCaster(at, CastSize, b.Ground, 1.0f - (b.Height / CastLost)))
+                {
+                    DrawBird(b, batch);
+                    level.EndCaster();
+                }
+            }
+        }
+
         private void Part(SpriteBatch batch, Bird b, Texture2D tex, Vector2 origin, Vector2 at, float angle, float layer, Color ink, Vector2 stretch)
         {
             float sx = Math.Max(0.12f, Math.Abs(b.Turn));
@@ -565,12 +587,12 @@ namespace PMGuanabo2x4.Creatures
             Color far = Color.Lerp(ink, Color.Black, 0.3f);
             float layer = b.Layer;
 
-            //--- Its shadow on the flags, paler and smaller the higher it is.
+            //--- Its blot on the flags, paler and smaller the higher it is; at half where the light throws its shadow too, as his is.
             float lift = MathHelper.Clamp(b.Height / 220.0f, 0.0f, 1.0f);
-            if (lift < 0.98f)
+            if (lift < 0.98f && !level.Casting)
             {
                 Vector2 sh = r["Shadow", "Origin"];
-                batch.Draw(b.Shadow, new Vector2(b.At.X + slide, b.Ground), null, Color.White * (0.85f * (1.0f - lift)), 0.0f, sh, s * (1.0f - (0.5f * lift)), SpriteEffects.None,
+                batch.Draw(b.Shadow, new Vector2(b.At.X + slide, b.Ground), null, Color.White * (0.85f * (1.0f - lift) * MathHelper.Lerp(1.0f, 0.5f, SquareStage.Share)), 0.0f, sh, s * (1.0f - (0.5f * lift)), SpriteEffects.None,
                            Gathering.LayerAt(b.Ground) + 0.0000004f);
             }
 

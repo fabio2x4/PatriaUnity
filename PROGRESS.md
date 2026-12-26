@@ -190,3 +190,16 @@ settled (it includes the GPU's, which has no memory of its own here):
   only 19 places in the game call GetData. Next: let the CPU copy go after upload and read it back from the .pix when asked.
 - At 4K the 3D leaves little GPU to spare on this machine: watch it as more becomes 3D.
 - `Build/measure.ps1` (git-ignored) is the sampler. Compile outputs under `Headless/` are no longer tracked.
+
+**2026-12-25, later: the people and the pigeons cast their shadows too** (PLAN.md, "Shadows on the 3D floor"), by the same light as Martí's.
+- **How:** `Level.DrawCrowd` draws each one alone in a cell of one target (`Creature.DrawCasts`, `Level.BeginCaster`). Before the frame is begun
+  `Square3D.DrawCrowd` + `Crowd.shader` throw each from the plane it stands on (its own depth, its own flag) onto the ground, into a mask kept over
+  the world as seen (1.5 px a world px). The darkest is kept, so shadows crossing never add up. Only the shadows the view can see are made.
+- Pigeons in the air cast too, softer and paler with height, gone at 400 up. Their drawn blot is at half on the square, as his is.
+- **Checked:** `--flat` byte-identical to before; traces the same from 7000 to the church door; Martí's own shadow unchanged (door, walk, jump).
+- **60 fps at the church door, really now.** The build before this missed frames there at 4K (about 17.2 ms, worst about 37, ten runs alternating),
+  which the note above of 16.7 did not show. Now 16.7-16.8. His shadow is looked for only where he is in his square (`_CastBox`), and the others'
+  lookup is only in the ground's own shader variant (`PATRIA_CROWD`). On the UHD 770, forced `[branch]` and code a pixel never uses both cost.
+- `Build/try.sh BUILD:label ...` (git-ignored) times the door, one run at a time. Alternate the builds: the GPU's speed drifts by about 0.3 ms.
+- **Open, for Fabio:** the lamps, the palm and the gargoyle cast nothing yet, and beside the people it shows more. His shadow does not climb the people.
+- **Next:** the CPU copy of each picture let go after upload (memory, above); then the nave in 3D.

@@ -49,6 +49,9 @@ namespace PMGuanabo2x4.Creatures
 
         public abstract void Draw(SpriteBatch batch);
 
+        /// <summary>On a square in 3D: each of its figures drawn alone (Level.BeginCaster), for the shadow the light throws of it. Most cast none.</summary>
+        public virtual void DrawCasts(SpriteBatch batch) { }
+
         /// <summary>What of it stands on the near side of his line, drawn after the ground's near lip and over him.</summary>
         public virtual void DrawFront(SpriteBatch batch) { }
 

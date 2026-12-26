@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using PMGuanabo2x4.Models;
@@ -41,6 +42,29 @@ namespace PMGuanabo2x4
         public static Vector2 CastAt;
         public const float CastSize = 360.0f;
         public const int CastPixels = 540;
+
+        /// <summary>One of the people or the birds this frame, alone in a cell of Crowd, for its shadow.</summary>
+        public struct Caster
+        {
+            /// <summary>Its square of the world as it is seen: corner and side.</summary>
+            public Vector2 At;
+            public float Size;
+
+            /// <summary>The world y, as it is seen, of the ground it stands on or flies over: how far back from his line it is.</summary>
+            public float Foot;
+
+            /// <summary>Its cell of Crowd, in pixels, and how dark its shadow is beside his.</summary>
+            public Rectangle Cell;
+            public float Dark;
+        }
+
+        /// <summary>Everyone else who casts a shadow on the square this frame, and the target their figures are drawn in.</summary>
+        public static readonly List<Caster> Casters = new List<Caster>();
+        public static RenderTarget2D Crowd;
+        public const int CrowdWidth = 1536, CrowdHeight = 480;
+
+        /// <summary>Told once Cast, Casters and Crowd hold the frame's figures and before the frame itself is begun: the host readies their shadows then.</summary>
+        public static Action FiguresDrawn;
 
         internal static void Step(bool here, float middle)
         {
@@ -85,7 +109,7 @@ namespace PMGuanabo2x4
 
         private bool? hasSquare;
 
-        /// <summary>True while his figure is drawn for its shadow: no contact blot in it.</summary>
+        /// <summary>True while a figure is drawn for its shadow: no contact blot in it.</summary>
         public bool Casting { get; private set; }
 
         private bool HasSquare
@@ -101,6 +125,7 @@ namespace PMGuanabo2x4
         private void StepSquare(GameTime gameTime)
         {
             SquareStage.Step(HasSquare, cameraPosition + (viewport.Width * 0.5f));
+            SquareStage.Casters.Clear();
 
             if (!SquareStage.Hosted || !HasSquare)
             {
@@ -135,7 +160,21 @@ namespace PMGuanabo2x4
 
             if (SquareStage.Share > 0.0f)
             {
+                RenderTargetBinding[] previous = GraphicsDevice.GetRenderTargets();
+                Casting = true;
                 DrawCast(gameTime);
+                DrawCrowd();
+                SquareStage.FiguresDrawn?.Invoke();
+                Casting = false;
+
+                if (previous.Length > 0)
+                {
+                    GraphicsDevice.SetRenderTargets(previous);
+                }
+                else
+                {
+                    GraphicsDevice.SetRenderTarget(null);
+                }
             }
         }
 
@@ -170,25 +209,83 @@ namespace PMGuanabo2x4
             SquareStage.Cast ??= new RenderTarget2D(GraphicsDevice, SquareStage.CastPixels, SquareStage.CastPixels, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
             Rectangle body = Player.CollisionRectangle;
             SquareStage.CastAt = new Vector2(body.Center.X, body.Center.Y) - new Vector2(SquareStage.CastSize * 0.5f);
-            RenderTargetBinding[] previous = GraphicsDevice.GetRenderTargets();
             GraphicsDevice.SetRenderTarget(SquareStage.Cast);
             GraphicsDevice.Clear(Color.Transparent);
             float density = SquareStage.CastPixels / SquareStage.CastSize;
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
                 Matrix.CreateTranslation(-SquareStage.CastAt.X, -SquareStage.CastAt.Y, 0.0f) * Matrix.CreateScale(density, density, 1.0f));
-            Casting = true;
             Player.Draw(gameTime, spriteBatch);
-            Casting = false;
             spriteBatch.End();
+        }
 
-            if (previous.Length > 0)
+        /// <summary>How far to the right a shadow falls for each px of height (the host's light, 1.3), a little over.</summary>
+        private const float CrowdFall = 1.4f;
+
+        private int crowdX, crowdY, crowdRow;
+
+        /// <summary>The people and the birds, each alone in a cell of one target. The host throws each from where it stands.</summary>
+        private void DrawCrowd()
+        {
+            crowdX = crowdY = crowdRow = 0;
+
+            foreach (Creatures.Creature creature in creatures)
             {
-                GraphicsDevice.SetRenderTargets(previous);
+                if (creature.Present)
+                {
+                    creature.DrawCasts(spriteBatch);
+                }
             }
-            else
+        }
+
+        /// <summary>
+        /// Opens a cell for one figure, to be drawn as it always is and closed with EndCaster: false when it is out of reach or there is no room left.
+        /// At and size are its square of the world as seen, foot the world y of the ground under it.
+        /// </summary>
+        internal bool BeginCaster(Vector2 at, float size, float foot, float dark)
+        {
+            const float density = SquareStage.CastPixels / SquareStage.CastSize;
+            int side = (int)Math.Ceiling(size * density);
+
+            //--- Only a shadow the view can see: at the church's door the GPU has nothing to spare for the rest.
+            Rectangle view = ViewWorld;
+
+            if (dark <= 0.0f || at.X > view.Right || at.X + size + (CrowdFall * Math.Max(0.0f, foot - at.Y)) < view.Left)
             {
-                GraphicsDevice.SetRenderTarget(null);
+                return false;
             }
+
+            if (crowdX + side > SquareStage.CrowdWidth)
+            {
+                crowdX = 0;
+                crowdY += crowdRow;
+                crowdRow = 0;
+            }
+
+            if (crowdY + side > SquareStage.CrowdHeight)
+            {
+                return false;
+            }
+
+            if (SquareStage.Casters.Count == 0)
+            {
+                SquareStage.Crowd ??= new RenderTarget2D(GraphicsDevice, SquareStage.CrowdWidth, SquareStage.CrowdHeight, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+                GraphicsDevice.SetRenderTarget(SquareStage.Crowd);
+                GraphicsDevice.Clear(Color.Transparent);
+            }
+
+            var cell = new Rectangle(crowdX, crowdY, side, side);
+            crowdX += side;
+            crowdRow = Math.Max(crowdRow, side);
+            SquareStage.Casters.Add(new SquareStage.Caster { At = at, Size = size, Foot = foot, Cell = cell, Dark = dark });
+            float scale = side / size;
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
+                Matrix.CreateTranslation(-at.X, -at.Y, 0.0f) * Matrix.CreateScale(scale, scale, 1.0f) * Matrix.CreateTranslation(cell.X, cell.Y, 0.0f));
+            return true;
+        }
+
+        internal void EndCaster()
+        {
+            spriteBatch.End();
         }
     }
 }
