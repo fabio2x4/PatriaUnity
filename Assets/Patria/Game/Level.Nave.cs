@@ -65,6 +65,9 @@ namespace PMGuanabo2x4
         /// <summary>The choir loft's deck: its height and its east edge. Under it the moon comes only between the boards. Set by the host.</summary>
         public static float DeckY = float.MaxValue, DeckEast;
 
+        /// <summary>How far back what fell in the nave and the tribune go (tools/nave.py DEEP).</summary>
+        public const float Deep = 300.0f;
+
         internal static void Step(bool inside, float from, float middle, Rectangle view, float moon)
         {
             Middle = middle;
@@ -99,6 +102,9 @@ namespace PMGuanabo2x4
         /// <summary>The bust stands back from his line: its foot's world y.</summary>
         private const string NaveBust = "the bust in the corner";
         private const float NaveBustFoot = 624.0f;
+
+        /// <summary>What has its depth behind his line in the host's room (Nave3D.BuildFallen).</summary>
+        private static readonly HashSet<string> DeepInNave = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "the fallen ceiling", "the tribune", "the fallen roof" };
 
         private bool? hasNave;
 
@@ -185,6 +191,23 @@ namespace PMGuanabo2x4
                 if (still.ActiveInScreen && still.Visible && !still.SideGone && CastsInNave(still))
                 {
                     still.Draw(gameTime, spriteBatch);
+
+                    //--- Deep behind his line, it stops the moon there too: the light that would have come through its depth falls so far on along its way.
+                    if (still.Id != null && DeepInNave.Contains(still.Id))
+                    {
+                        spriteBatch.End();
+
+                        for (float back = 75.0f; back <= NaveStage.Deep; back += 75.0f)
+                        {
+                            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
+                                Matrix.CreateTranslation((NaveStage.Fall.X * back) - NaveStage.FiguresAt.X, (NaveStage.Fall.Y * back) - NaveStage.FiguresAt.Y, 0.0f) * Matrix.CreateScale(density, density, 1.0f));
+                            still.Draw(gameTime, spriteBatch);
+                            spriteBatch.End();
+                        }
+
+                        spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, null, null, null, null,
+                            Matrix.CreateTranslation(-NaveStage.FiguresAt.X, -NaveStage.FiguresAt.Y, 0.0f) * Matrix.CreateScale(density, density, 1.0f));
+                    }
                 }
             }
 

@@ -285,3 +285,15 @@ settled (it includes the GPU's, which has no memory of its own here):
 - **Seen once, not explained:** a player crashed inside Unity while reading the frame back for a `--shot` (`AsyncGPUReadback.Request`, from `UnityGraphics.ReadBack`,
   which this did not touch), with four players and a sprite bake running. Not again in 22 runs. The dump is in `%LOCALAPPDATA%\Temp\Patria\Patria\Crashes`.
 - **Open:** the fallen ceiling, the roof jam, the tribune and the bell are cards. Fabio's eye on the nave and the loft.
+
+**2026-12-26, later: the fallen ceiling, the jammed roof and the tribune in 3D.** Fabio has not judged the look yet.
+
+- **Their drawn fronts are still the game's** (`BP795`, `BP847`, `BP797`), on his line and unchanged. Behind each, 300 deep (`Nave3D.BuildFallen`): the ceiling's coffered west face and
+  the rubble's slope laid back; the jam's two ragged sides, the end of its tie-beam, and another throw of rafters and rubble behind; the tribune's sides, a rail along its west one.
+  Their pictures and numbers are `tools/nave.py`'s (`heap_side`, `heap_slope`, `jam_side`, `jam_back`, `tribune_side`; `Fallen` in `nave.json`).
+- **Order:** drawn at the first thing in the world's batch that is not ground, so over the floor and under the chest, the webs and him.
+- **The moon** falls on the new sides (`NAVE_MOON` in `Nave.shader`), no longer on the three fronts, which are turned from it. Their shadows are thrown from their whole depth
+  (`Level.DrawNaveFigures`), and the floor behind his line under the jam is dark (`UnderJam` in `NaveFloor.shader`). So the pool that lay under the jam is gone.
+- **Checked** (`Build/check_fallen.sh OLD`, git-ignored, a minute): `--flat` byte-identical at 11780, 14300 and 17480; 3D byte-identical to the commit before at 9200 and 10120; traces the same in 3D and
+  `--flat` past the chest to the ceiling, over it from the east, under the jam and by the tribune. 4K 16.7 ms by the ceiling and by the jam, as the build before (vsync on; GPU 81 % by the jam, 79 % before).
+- **Open:** the beams in the air still go through the three. The bell, the benches and the rubble piles are cards. Fabio's eye on the nave, the loft and these.

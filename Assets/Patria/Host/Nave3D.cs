@@ -17,6 +17,7 @@ namespace Patria.Host
     /// - Behind: the night sky, the side aisle, the arcade with its thickness and its windows cut through, the end walls, the ceiling, the tie-beams.
     /// - In front: his columns turned as real shafts, standing on the floor on square plinths.
     /// - The choir loft: its drawn front on his line, and behind it the deck on its joists, two rows of posts, the balustrade that looks down the nave.
+    /// - The fallen ceiling, the jammed roof and the tribune: their drawn fronts on his line, and their depth behind (BuildFallen).
     /// - The moon: one light, from behind the far wall, high and to the left. Whatever wants to know if it is lit looks back along the light at a
     ///   picture of that wall's openings: the floor (its pools, the bars in them), what stands on his line, the dusty air (the beams).
     /// - Shadows: everything on his line is one picture (NaveStage.Figures), looked at along the same light.
@@ -66,6 +67,13 @@ namespace Patria.Host
             public float West, East, Z;
         }
 
+        /// <summary>A thing with its front on his line and its depth behind: its foot's dark and what stands furthest back, then of its sides the one the eye sees.</summary>
+        private sealed class Solid
+        {
+            public float West, East;
+            public readonly List<Piece> Behind = new List<Piece>(), ToWest = new List<Piece>(), ToEast = new List<Piece>();
+        }
+
         private readonly UnityGraphics.Substitution next;
         private readonly string folder;
         private readonly Dictionary<string, Texture2D> pictures = new Dictionary<string, Texture2D>();
@@ -77,7 +85,9 @@ namespace Patria.Host
         private readonly List<Piece> loftJoists = new List<Piece>();
         private readonly List<Piece> loftMiddle = new List<Piece>();
         private Piece loftSide;
-        private readonly Material surface, floor, lit, air, airUnder;
+        private readonly List<Solid> solids = new List<Solid>();
+        private int solidsFrame = -1;
+        private readonly Material surface, moonlitSurface, floor, lit, air, airUnder;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private readonly Dictionary<string, string> names = new Dictionary<string, string>();
         private readonly List<Vector3> points = new List<Vector3>();
@@ -102,12 +112,16 @@ namespace Patria.Host
         private Vector4 deckArea;
         private Vector2 fall;
         private string[] bays;
+        private JsonElement fallen;
+        private Vector4 jamOver;
 
         private Nave3D(string folder, UnityGraphics.Substitution next)
         {
             this.folder = folder;
             this.next = next;
             surface = new Material(Shader.Find("Patria/Nave"));
+            moonlitSurface = new Material(surface);
+            moonlitSurface.EnableKeyword("NAVE_MOON");
             floor = new Material(Shader.Find("Patria/NaveFloor"));
             lit = new Material(Shader.Find("Patria/Moonlit"));
             air = new Material(Shader.Find("Patria/Beams"));
@@ -172,6 +186,7 @@ namespace Patria.Host
             deckArea = new Vector4(area[0], area[1], 1f / area[2], 1f / area[3]);
             NaveStage.DeckY = loftBoards;
             NaveStage.DeckEast = loftEast;
+            fallen = e.GetProperty("Fallen").Clone();
             var rows = new List<float[]>(Array.ConvertAll(Lists(e.GetProperty("Column")), r => Array.ConvertAll(Lists(r), v => v.GetSingle())));
 
             //--- The moulding at its foot in finer rows, for its curve.
@@ -449,6 +464,147 @@ namespace Patria.Host
             }
 
             BuildLoft();
+            BuildFallen();
+        }
+
+        /// <summary>What the moon comes down on: their own front is turned from it, so the game's lit sprite is not used for them.</summary>
+        private static readonly HashSet<string> Fronts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "BP795FALLENCEILING", "BP797TRIBUNE", "BP847FALLENROOF" };
+
+        /// <summary>
+        /// The depth of what fell in the nave and of the tribune, behind the drawn fronts, which stay the game's: the ceiling's coffered west face and
+        /// the rubble's slope; the jammed roof's two sides, the end of its beam and more of the fall behind; the tribune's sides, its rail along the west one.
+        /// </summary>
+        private void BuildFallen()
+        {
+            float[] All(string name) { return Array.ConvertAll(Lists(fallen.GetProperty(name)), v => v.GetSingle()); }
+            float deep = fallen.GetProperty("Deep").GetSingle();
+            float heapX = fallen.GetProperty("HeapX").GetSingle(), heapY = fallen.GetProperty("HeapY").GetSingle(), rail = fallen.GetProperty("Rail").GetSingle();
+            Vector2[] slope = Outline(fallen.GetProperty("Slope"));
+            float[] tribune = All("Tribune"), jam = All("Jam"), back = All("JamBack");
+            var toEye = new Vector3(0f, 0f, deep);
+
+            var heap = new Solid { West = heapX, East = slope[1].x };
+            FootDark(heapX, slope[1].x - 40f, deep);
+            heap.Behind.Add(Made(null, false, heapX, slope[1].x, -deep));
+            Patch(new Vector3(heapX, heapY, -deep), toEye, new Vector3(0f, ground - heapY, 0f), 8, 10, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(OnFallen(p, 1.25f)));
+            heap.ToWest.Add(Made("heap_side", false, heapX, heapX, -deep));
+            Patch(new Vector3(slope[0].x, slope[0].y, -deep), new Vector3(slope[1].x - slope[0].x, slope[1].y - slope[0].y, 0f), toEye, 14, 6, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(OnFallen(p, 1.2f)));
+            heap.ToEast.Add(Made("heap_slope", false, slope[0].x, slope[1].x, -deep));
+            solids.Add(heap);
+
+            var roof = new Solid { West = jam[0], East = jam[1] };
+            Patch(new Vector3(back[0], back[1], -deep), new Vector3(back[2], 0f, 0f), new Vector3(0f, back[3], 0f), 10, 14, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(OnFallen(p, 0.8f)));
+            roof.Behind.Add(Made("jam_back", false, back[0], back[0] + back[2], -deep));
+
+            //--- A little inside the front's ragged edge, which covers where they meet.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = side < 0f ? jam[0] + 14f : jam[1] - 14f;
+                List<Piece> into = side < 0f ? roof.ToWest : roof.ToEast;
+                Patch(new Vector3(x, jam[2], -deep), toEye, new Vector3(0f, jam[3] - jam[2], 0f), 6, 20, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(OnFallen(p, 1.1f)));
+                into.Add(Made("jam_side", false, x, x, -deep));
+                //--- The tie-beam is as deep as it is tall.
+                float end = side < 0f ? jam[0] - 4f : jam[1] + 2f;
+                Patch(new Vector3(end, jam[4] - 50f, -50f), new Vector3(0f, 0f, 50f), new Vector3(0f, 50f, 0f), 1, 1, new Vector2(0f, 1f), new Vector2(0.08f, 0.5f), p => Ink(OnFallen(p, 1.2f)));
+                into.Add(Made("beam", true, end, end, -50f));
+            }
+
+            solids.Add(roof);
+            jamOver = new Vector4(jam[0], jam[1], (ground - jam[4]) / fall.y, deep);
+
+            var stand = new Solid { West = tribune[0], East = tribune[2] };
+            FootDark(tribune[0], tribune[2], deep);
+            stand.Behind.Add(Made(null, false, tribune[0], tribune[2], -deep));
+            float tall = ground - tribune[1] + rail;
+            Patch(new Vector3(tribune[0], tribune[1] - rail, -deep), toEye, new Vector3(0f, tall, 0f), 8, 8, new Vector2(0f, 1f), new Vector2(1f, 0f), p => Ink(OnFallen(p, 1.2f)));
+            Piece railed = Made("tribune_side", false, tribune[0], tribune[0], -deep);
+            Patch(new Vector3(tribune[2], tribune[1], -deep), toEye, new Vector3(0f, ground - tribune[1], 0f), 8, 6, new Vector2(1f, 1f - (rail / tall)), new Vector2(0f, 0f), p => Ink(OnFallen(p, 1f)));
+            stand.ToEast.Add(Made("tribune_side", false, tribune[2], tribune[2], -deep));
+            stand.ToWest.Add(railed);
+            solids.Add(stand);
+        }
+
+        /// <summary>The light on their sides, against the room's: they stand out in it, nearer the eye than the walls.</summary>
+        private const float FallenLight = 1.7f;
+
+        /// <summary>Their fronts are the game's, by its own warm light: the sides take the room's strength but little of its blue, or they are not of one thing with them.</summary>
+        private static readonly Vector3 FallenWarm = new Vector3(1.08f, 1f, 0.86f);
+
+        private Vector3 OnFallen(Vector3 p, float share)
+        {
+            Vector3 light = LightAt(p, share * FallenLight);
+            return Vector3.Lerp(light, FallenWarm * ((light.x * 0.3f) + (light.y * 0.59f) + (light.z * 0.11f)), 0.8f);
+        }
+
+        /// <summary>The dark on the floor round something with sides, from his line back.</summary>
+        private void FootDark(float x0, float x1, float deep)
+        {
+            const float spread = 46f;
+            Vector3[] inner = { new Vector3(x0, ground, 0f), new Vector3(x0, ground, -deep), new Vector3(x1, ground, -deep), new Vector3(x1, ground, 0f) };
+            Vector3[] outer = { new Vector3(x0 - spread, ground, 0f), new Vector3(x0 - spread, ground, -deep - spread), new Vector3(x1 + spread, ground, -deep - spread), new Vector3(x1 + spread, ground, 0f) };
+
+            for (int i = 0; i < 3; i++)
+            {
+                int at = points.Count;
+                points.Add(inner[i]);
+                points.Add(inner[i + 1]);
+                points.Add(outer[i + 1]);
+                points.Add(outer[i]);
+
+                for (int k = 0; k < 4; k++)
+                {
+                    uvs.Add(Vector2.zero);
+                    inks.Add(Ink(Vector3.zero, k < 2 ? 0.6f : 0f));
+                }
+
+                Quad(at, at + 1, at + 2, at + 3);
+            }
+        }
+
+        /// <summary>Over the floor and under all that stands on it: the chest and he go before their sides.</summary>
+        private void DrawFallen(DrawCall call, Matrix4x4 matrix, Vector4 xnaClip, RenderTexture target, CommandBuffer commands)
+        {
+            bool set = false;
+
+            foreach (Solid solid in solids)
+            {
+                Piece reach = solid.Behind[0];
+                float left = Mathf.Min(SeenX(reach.West, reach.Z), solid.West), right = Mathf.Max(SeenX(reach.East, reach.Z), solid.East);
+
+                if (left > NaveStage.View.Right || right < NaveStage.View.Left)
+                {
+                    continue;
+                }
+
+                if (!set)
+                {
+                    Set(matrix, xnaClip);
+                    Scissor(call, matrix, commands, target, NaveStage.From, NaveStage.To);
+                    set = true;
+                }
+
+                foreach (Piece piece in solid.Behind)
+                {
+                    DrawPiece(piece, commands);
+                }
+
+                //--- Between its two edges the eye sees neither side; the rubble's slope, from where the eye comes over it.
+                bool west = NaveStage.Middle < solid.West;
+
+                foreach (Piece piece in west ? solid.ToWest : solid.ToEast)
+                {
+                    if (west || piece.West != piece.East || NaveStage.Middle > solid.East)
+                    {
+                        block.SetTexture("_MainTex", piece.Texture);
+                        commands.DrawMesh(piece.Mesh, Matrix4x4.identity, moonlitSurface, 0, 0, block);
+                    }
+                }
+            }
+
+            if (set)
+            {
+                Scissor(call, matrix, commands, target, float.MinValue, float.MaxValue);
+            }
         }
 
         /// <summary>
@@ -690,6 +846,12 @@ namespace Patria.Host
                 Scissor(call, matrix, commands, target, float.MinValue, float.MaxValue);
             }
 
+            if (NaveStage.On && NaveStage.Lit && solidsFrame != Time.frameCount)
+            {
+                solidsFrame = Time.frameCount;
+                DrawFallen(call, matrix, xnaClip, target, commands);
+            }
+
             if (NaveStage.On && name == Column)
             {
                 Set(matrix, xnaClip);
@@ -702,7 +864,7 @@ namespace Patria.Host
                 return true;
             }
 
-            if (NaveStage.Lit && call.Blend == XG.BlendState.AlphaBlend && UnderMoon(call, corners))
+            if (NaveStage.Lit && call.Blend == XG.BlendState.AlphaBlend && !Fronts.Contains(name) && UnderMoon(call, corners))
             {
                 Set(matrix, xnaClip);
                 DrawLit(call, corners, picture, commands);
@@ -960,6 +1122,7 @@ namespace Patria.Host
             block.SetVector("_Floor", Vector4.Lerp(new Vector4(1f, 1f, FloorLight.z, 0f), FloorLight, NaveStage.Middle > east ? Mathf.Clamp01(1f - ((NaveStage.Middle - east) / 600f)) : 1f));
             block.SetTexture("_FiguresTex", figures ? (Texture)(RenderTexture)NaveStage.Figures.Native : Texture2D.blackTexture);
             block.SetVector("_Figures", new Vector4(NaveStage.FiguresAt.X, NaveStage.FiguresAt.Y, 1f / NaveStage.FiguresWide, 1f / NaveStage.FiguresHigh));
+            block.SetVector("_JamOver", jamOver);
             commands.DrawMesh(Moving(), Matrix4x4.identity, floor, 0, 0, block);
         }
 

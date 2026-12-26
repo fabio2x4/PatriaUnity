@@ -421,10 +421,129 @@ def moon_deck():
     image.filter(ImageFilter.GaussianBlur(2.0 * s)).resize((int(w), int(h)), Image.LANCZOS).save(OUT / "moon_deck.png")
 
 
+#--- What fell in the nave, and the tribune: each keeps its drawn front on his line (BP795, BP847, BP797) and is given its depth behind it. The
+#--- numbers are the cards'.
+DEEP = 300.0
+HEAP_X, HEAP_Y = church.HEAP_AT[0] + 20.0, church.HEAP_AT[1] + 20.0
+HEAP_FOOT = church.HEAP_AT[0] + church.HEAP[0] - 10.0
+SLOPE = [[float(church.HEAP_FLAT), church.HEAP_AT[1] + 28.0], [HEAP_FOOT, church.HEAP_AT[1] + church.HEAP[1] - 18.0]]
+TRIBUNE = [float(church.TRIBUNE_AT[0]), church.TRIBUNE_AT[1] + 110.0, float(church.TRIBUNE_AT[0] + church.TRIBUNE_SIZE[0])]
+RAIL = 80.0                 # the tribune's balustrade over its floor
+JAM_X0, JAM_X1, JAM_TOP = float(church.JAM_X), float(church.JAM_X + church.JAM_W), float(church.JAM_TOP)
+JAM_FOOT, JAM_MASS = GROUND - church.JAM_LID, GROUND - church.JAM_LID - 40.0
+
+
+def heap_side(seed):
+    """The fallen ceiling's sheer west face, running back: church.heap's coffers, three to a row, one broken through to the laths."""
+    rnd = np.random.default_rng(seed)
+    W, H = round(DEEP) * 2, round(GROUND - HEAP_Y) * 2
+    ops = [op("form", points=box(0, 0, W, H), sharp=True, fine=True, lo=0.25, hi=0.65, angle=90)]
+    for row, q in enumerate(range(36, H - 60, 146)):
+        for col, x in enumerate((24, 208, 392)):
+            s = 168
+            ops += [op("form", points=box(x, q, x + s, q + 126), sharp=True, lo=0.2, hi=0.55, width=2.0), op("form", points=box(x + 16, q + 14, x + s - 16, q + 112), sharp=True, lo=0.35, hi=0.75),
+                    op("form", points=box(x + 32, q + 28, x + s - 32, q + 98), sharp=True, lo=0.5, hi=0.9),
+                    op("shadow", points=[[x + 16, q + 14], [x + s - 16, q + 14], [x + s - 16, q + 40], [x + 40, q + 40], [x + 40, q + 112], [x + 16, q + 112]],
+                       edge=[[x + 16, q + 112], [x + 16, q + 14], [x + s - 16, q + 14]], reach=22, hi=0.9)]
+            cx, cy = x + s / 2, q + 63
+            if (row, col) in ((1, 0), (3, 1)):
+                ops.append(op("scribble", region=[[cx - 40, cy - 30], [cx + 10, cy - 38], [cx + 44, cy - 6], [cx + 30, cy + 32], [cx - 20, cy + 36], [cx - 46, cy + 4]], density=1.0))
+                ops += [pole(rnd, [cx - 44, cy - 26 + k * 18], [cx + 40, cy - 22 + k * 18], 6, bend=1.5, hi=0.6) for k in range(4)]
+                continue
+            for k in range(8):
+                t = k * math.pi / 4 + 0.2
+                ops.append(op("form", points=church.blade([cx + 12 * math.cos(t), cy + 12 * math.sin(t)], [cx + 32 * math.cos(t), cy + 30 * math.sin(t)], 14), lo=0.05, hi=0.5))
+            ops.append(op("port", at=[cx, cy], r=13, ribbed=True))
+    ops += [op("form", points=box(-4, 0, W + 4, 24), sharp=True, fine=True, lo=0.15, hi=0.7, angle=0), op("shadow", points=box(0, 24, W, 54), edge=[[0, 24], [W, 24]], reach=26, hi=0.85)]
+    return drawn("heap_side", dict(Size=[W, H], Seed=seed, Paper="brown", Ops=ops), (W // 2, H // 2))
+
+
+def ragged(rnd, length, depth, step):
+    """What is cut off a picture's edge so that it ends as broken things do: points along it, 0 to depth in."""
+    return [[q, rnd.uniform(0, depth)] for q in np.arange(-step, length + step * 2, step)]
+
+
+def heap_slope(seed):
+    """The rubble's slope down east, seen from over it: its top end left, its back edge the picture's top. Stones, tiles, laths, another beam."""
+    rnd = np.random.default_rng(seed)
+    (x0, y0), (x1, y1) = SLOPE
+    W, H = round(math.hypot(x1 - x0, y1 - y0)) * 2, round(DEEP) * 2
+    ops = [op("fill", points=boxd(-4, -4, W + 4, H + 4)), op("hatch", region=boxd(-4, -4, W + 4, H + 4), lo=0.2, hi=0.55, spacing=3.4, angle=-35, passes=2)]
+    for _ in range(110):
+        ops += chunk(rnd, rnd.uniform(10, W - 20), rnd.uniform(10, H - 10), rnd.uniform(12, 36))
+    wood = [church.shard(rnd, rnd.uniform(20, W - 80), rnd.uniform(20, H - 20), rnd.uniform(34, 60), rnd.uniform(14, 22), rnd.uniform(-40, 60)) for _ in range(30)]
+    for _ in range(8):
+        x, q = rnd.uniform(40, W - 220), rnd.uniform(40, H - 40)
+        wood.append(pole(rnd, [x, q], [x + rnd.uniform(90, 170), q + rnd.uniform(-60, 60)], 7, bend=2.0, hi=0.7, cap2="fray"))
+    a, b = (40, 150), (W - 130, 250)
+    wood += [op("shadow", points=church.strip(a, b, 58, 92), edge=church.strip(a, b, 58, 58)[:2], reach=30, hi=0.9),
+             op("form", points=church.strip(a, b, 24, 60), sharp=True, lo=0.4, hi=0.9, along=[list(a), list(b)]), op("form", points=church.strip(a, b, 0, 24), sharp=True, lo=0.08, hi=0.45, along=[list(a), list(b)])]
+    image = drawn("heap_slope_stone", dict(Size=[W, H], Seed=seed, Paper="coral", Ops=ops), (W // 2, H // 2))
+    image = over(image, drawn("heap_slope_wood", dict(Size=[W, H], Seed=seed + 1, Paper="brown", Ops=wood), (W // 2, H // 2)))
+    edge, toe = ragged(rnd, W / 2, 34, 16), ragged(rnd, H / 2, 46, 13)
+    #--- Its toe runs out into the floor unevenly, further by his line than behind.
+    return cut(image, [[[-9, -9]] + edge + [[W, -9]], [[W, -9]] + [[W / 2 - a - 40 * (1 - q / (H / 2)), q] for q, a in toe] + [[W, H]]])
+
+
+def tribune_side(seed):
+    """The tribune's side, running back: church.tribune's balustrade, cornice, blocks and plinth."""
+    rnd = np.random.default_rng(seed)
+    t = round(RAIL) * 2
+    W, H = round(DEEP) * 2, t + round(GROUND - TRIBUNE[1]) * 2
+    ops = [church.baluster(x, t - 140, t, 22) for k, x in enumerate(range(28, W - 40, 56)) if k not in (2, 7)]
+    ops += [op("form", points=[[0, t - 160], [W - 190, t - 160], [W - 172, t - 150], [W - 194, t - 140], [0, t - 140]], sharp=True, lo=0.1, hi=0.6, angle=0),
+            op("form", points=box(-4, t, W + 4, t + 18), sharp=True, lo=0.08, hi=0.5, angle=0), op("tube", spine=[[-4, t + 30], [W + 4, t + 30]], width=24, ribs=0, hi=0.9),
+            op("form", points=box(0, t + 42, W, H), sharp=True, lo=0.2, hi=0.55, angle=70)]
+    q, row = t + 42, 0
+    while q < H - 60:
+        tall, x = rnd.uniform(52, 64), -rnd.uniform(0, 60) if row % 2 else 0
+        while x < W:
+            wide = rnd.uniform(90, 130)
+            a, b = max(0, x), min(W, x + wide)
+            if b - a > 8:
+                ops.append(op("form", points=box(a + 2, q + 2, b - 2, min(q + tall, H - 60) - 2), sharp=True, lo=rnd.uniform(0.1, 0.25), hi=rnd.uniform(0.45, 0.7), angle=float(rnd.uniform(50, 75)), width=1.4))
+            x += wide
+        q += tall
+        row += 1
+    ops.append(op("shadow", points=box(0, t + 42, W, t + 90), edge=[[0, t + 42], [W, t + 42]], reach=40, hi=0.85))
+    ops += [stain(x, t + 42, rnd.uniform(120, 300), 10) for x in (90, 260, 410, 530)]
+    ops += [op("tube", spine=[[-4, H - 52], [W + 4, H - 52]], width=22, ribs=0, hi=0.9), op("form", points=box(-4, H - 40, W + 4, H), sharp=True, lo=0.25, hi=0.75)]
+    return drawn("tribune_side", dict(Size=[W, H], Seed=seed, Paper="coral", Ops=ops), (W // 2, H // 2))
+
+
+def jam_side(seed):
+    """The jammed roof's side, running back: church.fallen_roof's dark mass, tiles and rafters, its back edge ragged (the picture's left)."""
+    rnd = np.random.default_rng(seed)
+    W, H = round(DEEP), round(JAM_MASS - JAM_TOP)
+    area = boxd(-4, -4, W + 4, H + 4)
+    ops = [op("fill", points=area), op("hatch", region=area, lo=0.72, hi=1.0, passes=4, spacing=2.2), op("scribble", region=area, density=0.5)]
+    for _ in range(9):
+        cx, cy, a = rnd.uniform(40, W - 20), rnd.uniform(60, H - 80), rnd.uniform(-0.9, 0.9)
+        sw, sh, c, s = rnd.uniform(90, 160), rnd.uniform(60, 110), math.cos(a), math.sin(a)
+        ops.append(op("tiles", points=[r1([cx + c * px - s * py, cy + s * px + c * py]) for px, py in ((-sw / 2, -sh / 2), (sw / 2, -sh / 2), (sw / 2, sh / 2), (-sw / 2, sh / 2))],
+                      width=12, angle=round(90 + math.degrees(a), 1), hi=0.85))
+    ops += [op("pebble", at=[float(rnd.uniform(20, W)), float(rnd.uniform(20, H - 20))], r=float(rnd.uniform(8, 20)), flat=0.6) for _ in range(26)]
+    for _ in range(15):
+        a, long = rnd.uniform(0.3, math.pi - 0.3), rnd.uniform(160, 330)
+        cx, cy = rnd.uniform(60, W - 40), rnd.uniform(40, H - 160)
+        dx, dy = math.cos(a) * long / 2, math.sin(a) * long / 2
+        ops.append(op("tube", spine=[r1([cx - dx, cy - dy]), r1([cx + dx, cy + dy])], width=float(rnd.uniform(16, 28)), style="groove", ribs=0.3, cap="fray", cap2="fray", hi=0.85))
+    image = drawn("jam_side", dict(Size=[W, H], Seed=seed, Paper="brown", Ops=ops), (W, H))
+    return cut(image, [[[-9, -99]] + [[b, a] for a, b in ragged(rnd, H, 40, 34)] + [[-9, H + 99]], [[-9, H + 9]] + [[a, H - b] for a, b in ragged(rnd, W, 22, 24)] + [[W + 40, H + 9]]])
+
+
+def jam_back(seed):
+    """More of the same fall behind it: church's own jam and rubble in another throw, a pixel to a unit, as far off and dark as it is."""
+    W, H = church.JAM
+    return over(drawn("jam_back_roof", church.fallen_roof(seed), (W / 2, H / 2)), drawn("jam_back_rubble", church.jam_rubble(seed + 1), (W / 2, H / 2)))
+
+
 BAYPICS = {"o0": ("o", 31011), "o1": ("o", 31022), "s0": ("s", 31031), "s1": ("s", 31042), "h0": ("h", 31051), "b0": ("b", 31061), "b1": ("b", 31073)}
 PICTURES = {f"bay_{k}": (lambda v=v: bay(*v)) for k, v in BAYPICS.items()}
 PICTURES.update(aisle=lambda: aisle(31101), slope=lambda: slope(31111), slope_b=lambda: slope_broken(Image.open(OUT / 'slope.png')), beam=lambda: beam(31121), jamb=lambda: jamb(31131), end=lambda: end(31141), sky=lambda: sky(31151), column=column,
-                loft_deck=lambda: loft_deck(31161), loft_side=lambda: loft_side(31171), loft_post=lambda: loft_post(31181))
+                loft_deck=lambda: loft_deck(31161), loft_side=lambda: loft_side(31171), loft_post=lambda: loft_post(31181),
+                heap_side=lambda: heap_side(31191), heap_slope=lambda: heap_slope(31201), tribune_side=lambda: tribune_side(31211), jam_side=lambda: jam_side(31221),
+                jam_back=lambda: jam_back(31231))
 
 
 def bays():
@@ -492,6 +611,8 @@ def main() -> int:
         "Column": profile(), "Moon": list(MOON), "MoonTop": MOON_TOP, "MoonFoot": MOON_FOOT,
         "Loft": {"West": LOFT_WEST, "East": LOFT_EAST, "Rail": LOFT_RAIL, "Boards": LOFT_BOARDS, "Joists": LOFT_JOISTS, "Posts": LOFT_POSTS, "JoistAt": JOIST_AT,
                  "JoistWide": JOIST_WIDE, "Mid": LOFT_MID, "MoonArea": list(DECK_AREA)},
+        "Fallen": {"Deep": DEEP, "HeapX": HEAP_X, "HeapY": HEAP_Y, "Slope": SLOPE, "Tribune": TRIBUNE, "Rail": RAIL, "Jam": [JAM_X0, JAM_X1, JAM_TOP, JAM_MASS, JAM_FOOT],
+                   "JamBack": [JAM_X0 - church.JAM_OVER, JAM_TOP, church.JAM[0], church.JAM[1]]},
     }
     (CHURCH / "nave.json").write_text(json.dumps(doc, indent=1), encoding="utf-8")
     return 0

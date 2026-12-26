@@ -31,6 +31,8 @@ Shader "Patria/NaveFloor"
             float4 _Figures;    // the corner of the world his line's figures are kept from, and one over that piece's size
             float4 _Floor;      // the light with no moon by his line and at the far wall's foot; how far that takes; how dark a shadow is out of the moon
 
+            float4 _JamOver;    // the jammed roof over the floor: its west and east sides, how far back along the light its foot is, how deep it goes
+
             struct Pixel
             {
                 float4 position : SV_POSITION;
@@ -75,12 +77,20 @@ Shader "Patria/NaveFloor"
                 return sum / 13.0;
             }
 
+            //--- Behind his line the figures say nothing; there the roof hanging over the floor stops the moon, wherever its light would come through that depth.
+            float UnderJam(float3 p)
+            {
+                float most = _JamOver.w + p.z;
+                float x0 = _JamOver.x + (_MoonFall.x * _JamOver.z), x1 = _JamOver.y + (_MoonFall.x * most);
+                return saturate((p.x - x0) / 16.0) * saturate((x1 - p.x) / 16.0) * saturate((most - _JamOver.z) / 30.0) * step(p.z, 0.0);
+            }
+
             float4 frag(Pixel i) : SV_Target
             {
                 float4 c = _MainTex.Sample(floor_trilinear_clamp_aniso8_sampler, i.uv) * i.color;
                 //--- The earth's face under the near edge is turned from the moon.
                 float face = step(i.at.y, 660.5);
-                float shade = Shadow(i.at) * face;
+                float shade = max(Shadow(i.at), UnderJam(i.at)) * face;
                 float still = lerp(_Floor.x, _Floor.y, saturate(-i.at.z / _Floor.z)) * (1.0 - (_Floor.w * shade));
 #if defined(NAVE_LOFT)
                 //--- Under the loft the room's own light is less too.
